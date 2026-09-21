@@ -65,4 +65,20 @@ const loginUser = async (req, res) => {
   }
 };
 
-export { registerUser, loginUser };
+// Get currently authenticated user
+const getCurrentUser = (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Authenticated user retrieved successfully",
+    data: {
+      userId: req.user.userId,
+      role: req.user.role
+    }
+  });
+};
+
+export {
+  registerUser,
+  loginUser,
+  getCurrentUser
+};
