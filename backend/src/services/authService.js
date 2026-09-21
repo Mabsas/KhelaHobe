@@ -1,7 +1,9 @@
-
 import bcrypt from "bcrypt";
 import pool from "../db/pool.js";
+import generateToken from "../utils/jwtUtils.js";
 
+
+//Registration
 const registerUser = async ({ name, email, password }) => {
   // 1. Check whether the email already exists
   const existingUser = await pool.query(
@@ -30,4 +32,64 @@ const registerUser = async ({ name, email, password }) => {
   return result.rows[0];
 };
 
-export default registerUser;
+
+//Login
+const loginUser = async ({ email, password }) => {
+  // 1. Find the user by email
+  const result = await pool.query(
+    `SELECT id, name, email, password_hash, role, status
+     FROM users
+     WHERE email = $1`,
+    [email]
+  );
+
+  // 2. Check whether the user exists
+  if (result.rows.length === 0) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const user = result.rows[0];
+
+  // 3. Check whether the account is active
+  if (user.status !== "ACTIVE") {
+    const error = new Error("Your account is not active");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // 4. Compare the entered password with the stored hash
+  const isPasswordCorrect = await bcrypt.compare(
+    password,
+    user.password_hash
+  );
+
+  // 5. Reject incorrect passwords
+  if (!isPasswordCorrect) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // Generate JWT token after successful password verification
+const token = generateToken({
+  userId: user.id,
+  role: user.role
+});
+
+// Return safe user information and token
+return {
+  user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    status: user.status
+  },
+  token
+};
+
+};
+
+export { registerUser, loginUser };

@@ -1,9 +1,13 @@
-import registerUserService from "../services/authService.js";
+import {
+  registerUser as registerUserService,
+  loginUser as loginUserService
+} from "../services/authService.js";
 import validateRegistrationInput from "../validators/authValidator.js";
 
+// Registration controller
 const registerUser = async (req, res) => {
   try {
-    // Validate the incoming registration data
+    // Validate registration input
     const validation = validateRegistrationInput(req.body);
 
     if (!validation.isValid) {
@@ -14,17 +18,15 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Get validated registration data
     const { name, email, password } = req.body;
 
-    // Call the registration service
+    // Call registration service
     const user = await registerUserService({
       name,
       email,
       password
     });
 
-    // Send a successful response
     res.status(201).json({
       success: true,
       message: "User registered successfully",
@@ -38,4 +40,29 @@ const registerUser = async (req, res) => {
   }
 };
 
-export default registerUser;
+// Login controller
+const loginUser = async (req, res) => {
+  try {
+    // Get login data from the request body
+    const { email, password } = req.body;
+
+    // Call login service
+    const user = await loginUserService({
+      email,
+      password
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: user
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong"
+    });
+  }
+};
+
+export { registerUser, loginUser };
