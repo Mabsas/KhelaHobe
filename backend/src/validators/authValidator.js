@@ -26,4 +26,29 @@ const validateRegistrationInput = ({ name, email, password }) => {
   };
 };
 
-export default validateRegistrationInput;
+// Login validation
+const validateLoginInput = ({ email, password }) => {
+  const errors = {};
+
+  // Validate email
+  if (!email || typeof email !== "string") {
+    errors.email = "Email is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = "Please provide a valid email address";
+  }
+
+  // Validate password
+  if (!password || typeof password !== "string") {
+    errors.password = "Password is required";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
+export {
+  validateRegistrationInput,
+  validateLoginInput
+};

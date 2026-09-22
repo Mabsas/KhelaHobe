@@ -2,7 +2,10 @@ import {
   registerUser as registerUserService,
   loginUser as loginUserService
 } from "../services/authService.js";
-import validateRegistrationInput from "../validators/authValidator.js";
+import {
+  validateRegistrationInput,
+  validateLoginInput
+} from "../validators/authValidator.js";
 
 // Registration controller
 const registerUser = async (req, res, next) => {
@@ -38,8 +41,19 @@ const registerUser = async (req, res, next) => {
 };
 
 // Login controller
-const loginUser = async (req, res) => {
+const loginUser = async (req, res, next) => {
   try {
+    // Validate login input
+    const validation = validateLoginInput(req.body);
+
+    if (!validation.isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = validation.errors;
+
+      return next(error);
+    }
+
     // Get login data from the request body
     const { email, password } = req.body;
 
@@ -55,10 +69,7 @@ const loginUser = async (req, res) => {
       data: user
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Something went wrong"
-    });
+    next(error);
   }
 };
 
