@@ -138,4 +138,56 @@ const updateCurrentUserName = async (userId, name) => {
   return result.rows[0];
 };
 
-export { registerUser, loginUser, getCurrentUser, updateCurrentUserName };
+//* Change current user's password
+
+const changeCurrentUserPassword = async (
+  userId,
+  currentPassword,
+  newPassword
+) => {
+  // 1. Retrieve the user's current password hash
+  const result = await pool.query(
+    `SELECT password_hash
+     FROM users
+     WHERE id = $1`,
+    [userId]
+  );
+
+  if (result.rows.length === 0) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const user = result.rows[0];
+
+  // 2. Compare the current password with the stored hash
+  const isPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.password_hash
+  );
+
+  if (!isPasswordValid) {
+    const error = new Error("Current password is incorrect");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // 3. Hash the new password
+  const newPasswordHash = await bcrypt.hash(newPassword, 12);
+
+  // 4. Update the password hash in the database
+  await pool.query(
+    `UPDATE users
+     SET password_hash = $1
+     WHERE id = $2`,
+    [newPasswordHash, userId]
+  );
+};
+export {
+  registerUser,
+  loginUser,
+  getCurrentUser,
+  updateCurrentUserName,
+  changeCurrentUserPassword
+};

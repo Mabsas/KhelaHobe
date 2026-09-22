@@ -2,12 +2,14 @@ import {
   registerUser as registerUserService,
   loginUser as loginUserService,
   getCurrentUser as getCurrentUserService,
-  updateCurrentUserName as updateCurrentUserNameService
+  updateCurrentUserName as updateCurrentUserNameService,
+  changeCurrentUserPassword as changeCurrentUserPasswordService
 } from "../services/authService.js";
 import {
   validateRegistrationInput,
   validateLoginInput,
-  validateUpdateProfileInput
+  validateUpdateProfileInput,
+  validateChangePasswordInput
 } from "../validators/authValidator.js";
 
 // Registration controller
@@ -130,9 +132,46 @@ const updateCurrentUserProfile = async (req, res, next) => {
   }
 };
 
+//* Change current user's password
+
+const changeCurrentUserPassword = async (req, res, next) => {
+  try {
+    const validation = validateChangePasswordInput(req.body);
+
+    if (!validation.isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = validation.errors;
+      return next(error);
+    }
+
+    const userId = req.user.userId;
+
+    const {
+      currentPassword,
+      newPassword
+    } = req.body;
+
+    await changeCurrentUserPasswordService(
+      userId,
+      currentPassword,
+      newPassword
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Password changed successfully"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 export {
   registerUser,
   loginUser,
   getCurrentUser,
-  updateCurrentUserProfile
+  updateCurrentUserProfile,
+  changeCurrentUserPassword
 };

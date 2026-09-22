@@ -68,8 +68,57 @@ const validateUpdateProfileInput = (data) => {
   };
 };
 
+//* Validate change password input
+
+const validateChangePasswordInput = (data) => {
+  const errors = {};
+
+  const {
+    currentPassword,
+    newPassword,
+    confirmPassword
+  } = data;
+
+  // Validate current password
+  if (
+    !currentPassword ||
+    typeof currentPassword !== "string"
+  ) {
+    errors.currentPassword = "Current password is required";
+  }
+
+  // Validate new password
+  if (
+    !newPassword ||
+    typeof newPassword !== "string"
+  ) {
+    errors.newPassword = "New password is required";
+  } else if (newPassword.length < 6) {
+    errors.newPassword =
+      "New password must be at least 6 characters long";
+  }
+
+  // Validate confirmation password
+  if (
+    !confirmPassword ||
+    typeof confirmPassword !== "string"
+  ) {
+    errors.confirmPassword =
+      "Password confirmation is required";
+  } else if (newPassword !== confirmPassword) {
+    errors.confirmPassword =
+      "New password and confirmation password must match";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
 export {
   validateRegistrationInput,
   validateLoginInput,
-  validateUpdateProfileInput
+  validateUpdateProfileInput,
+  validateChangePasswordInput
 };

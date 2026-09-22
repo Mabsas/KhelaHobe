@@ -3,7 +3,8 @@ import {
   registerUser,
   loginUser,
   getCurrentUser,
-  updateCurrentUserProfile
+  updateCurrentUserProfile,
+  changeCurrentUserPassword
 } from "../controllers/authController.js";
 import authenticateUser from "../middleware/authMiddleware.js";
 
@@ -18,5 +19,11 @@ router.post("/login", loginUser);
 // Protected route: requires a valid JWT token
 router.get("/me", authenticateUser, getCurrentUser);
 router.patch("/me", authenticateUser, updateCurrentUserProfile);
+
+router.patch(
+  "/change-password",
+  authenticateUser,
+  changeCurrentUserPassword
+);
 
 export default router;
