@@ -2,6 +2,7 @@
 import express from "express";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import testRoutes from "./routes/testRoutes.js";
 
 const app = express();
 
@@ -11,5 +12,6 @@ app.use(express.json());
 // API routes
 app.use("/api/v1", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/test", testRoutes);
 
 export default app;
