@@ -1,6 +1,7 @@
 import {
   registerUser as registerUserService,
-  loginUser as loginUserService
+  loginUser as loginUserService,
+  getCurrentUser as getCurrentUserService
 } from "../services/authService.js";
 import {
   validateRegistrationInput,
@@ -73,16 +74,30 @@ const loginUser = async (req, res, next) => {
   }
 };
 
-// Get currently authenticated user
-const getCurrentUser = (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Authenticated user retrieved successfully",
-    data: {
-      userId: req.user.userId,
-      role: req.user.role
-    }
-  });
+// *Get currently authenticated user*
+
+const getCurrentUser = async (req, res, next) => {
+  try {
+    // *1. Get the authenticated user's ID from the JWT*
+
+    const userId = req.user.userId;
+
+    // *2. Call profile service*
+
+    const user = await getCurrentUserService(userId);
+
+    // *3. Return the user's profile*
+
+    res.status(200).json({
+      success: true,
+      message: "Authenticated user retrieved successfully",
+      data: user
+    });
+  } catch (error) {
+    // *4. Forward errors to centralized error middleware*
+
+    next(error);
+  }
 };
 
 export {

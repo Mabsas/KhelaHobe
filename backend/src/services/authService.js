@@ -92,4 +92,30 @@ return {
 
 };
 
-export { registerUser, loginUser };
+
+//*Get current user profile*
+
+const getCurrentUser = async (userId) => {
+  // *1. Retrieve the user's profile from the database*
+
+  const result = await pool.query(
+    `SELECT id, name, email, role, status, created_at
+     FROM users
+     WHERE id = $1`,
+    [userId]
+  );
+
+  // *2. Check whether the user exists*
+
+  if (result.rows.length === 0) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // *3. Return the user's profile*
+
+  return result.rows[0];
+};
+
+export { registerUser, loginUser, getCurrentUser };
