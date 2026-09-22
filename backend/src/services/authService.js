@@ -118,4 +118,24 @@ const getCurrentUser = async (userId) => {
   return result.rows[0];
 };
 
-export { registerUser, loginUser, getCurrentUser };
+//* Update current user's profile name
+
+const updateCurrentUserName = async (userId, name) => {
+  const result = await pool.query(
+    `UPDATE users
+     SET name = $1
+     WHERE id = $2
+     RETURNING id, name, email, role, status, created_at`,
+    [name.trim(), userId]
+  );
+
+  if (result.rows.length === 0) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return result.rows[0];
+};
+
+export { registerUser, loginUser, getCurrentUser, updateCurrentUserName };

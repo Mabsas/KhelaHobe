@@ -48,7 +48,28 @@ const validateLoginInput = ({ email, password }) => {
   };
 };
 
+
+// *Validate profile update input*
+
+const validateUpdateProfileInput = (data) => {
+  const errors = {};
+
+  const { name } = data;
+
+  // *Validate name*
+
+  if (!name || typeof name !== "string" || name.trim().length === 0) {
+    errors.name = "Name is required";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
 export {
   validateRegistrationInput,
-  validateLoginInput
+  validateLoginInput,
+  validateUpdateProfileInput
 };

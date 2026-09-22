@@ -1,11 +1,13 @@
 import {
   registerUser as registerUserService,
   loginUser as loginUserService,
-  getCurrentUser as getCurrentUserService
+  getCurrentUser as getCurrentUserService,
+  updateCurrentUserName as updateCurrentUserNameService
 } from "../services/authService.js";
 import {
   validateRegistrationInput,
-  validateLoginInput
+  validateLoginInput,
+  validateUpdateProfileInput
 } from "../validators/authValidator.js";
 
 // Registration controller
@@ -100,8 +102,37 @@ const getCurrentUser = async (req, res, next) => {
   }
 };
 
+//* Update current user's profile
+
+const updateCurrentUserProfile = async (req, res, next) => {
+  try {
+    const validation = validateUpdateProfileInput(req.body);
+
+    if (!validation.isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = validation.errors;
+      return next(error);
+    }
+
+    const userId = req.user.userId;
+    const { name } = req.body;
+
+    const user = await updateCurrentUserNameService(userId, name);
+
+    res.status(200).json({
+      success: true,
+      message: "User profile updated successfully",
+      data: user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   registerUser,
   loginUser,
-  getCurrentUser
+  getCurrentUser,
+  updateCurrentUserProfile
 };
