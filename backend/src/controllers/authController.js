@@ -5,17 +5,17 @@ import {
 import validateRegistrationInput from "../validators/authValidator.js";
 
 // Registration controller
-const registerUser = async (req, res) => {
+const registerUser = async (req, res, next) => {
   try {
     // Validate registration input
     const validation = validateRegistrationInput(req.body);
 
     if (!validation.isValid) {
-      return res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        errors: validation.errors
-      });
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = validation.errors;
+
+      return next(error);
     }
 
     const { name, email, password } = req.body;
@@ -33,10 +33,7 @@ const registerUser = async (req, res) => {
       data: user
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Something went wrong"
-    });
+    next(error);
   }
 };
 
