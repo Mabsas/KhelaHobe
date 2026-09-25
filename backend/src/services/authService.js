@@ -184,10 +184,76 @@ const changeCurrentUserPassword = async (
     [newPasswordHash, userId]
   );
 };
+
+// *Deactivate current user account*
+
+const deactivateCurrentUser = async (userId, currentPassword) => {
+  // *1. Find the user by ID*
+
+  const result = await pool.query(
+    `
+      SELECT id, password_hash, status
+      FROM users
+      WHERE id = $1
+    `,
+    [userId]
+  );
+
+  // *2. Check whether the user exists*
+
+  if (result.rows.length === 0) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const user = result.rows[0];
+
+  // *3. Make sure only ACTIVE accounts can self-deactivate*
+
+  if (user.status !== "ACTIVE") {
+    const error = new Error("Only active accounts can be deactivated");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // *4. Verify the current password*
+
+  const isPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.password_hash
+  );
+
+  if (!isPasswordValid) {
+    const error = new Error("Current password is incorrect");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // *5. Change account status to DEACTIVATED*
+
+  const updateResult = await pool.query(
+    `
+      UPDATE users
+      SET status = 'DEACTIVATED',
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      RETURNING id, name, email, role, status, created_at, updated_at
+    `,
+    [userId]
+  );
+
+  // *6. Return safe user information*
+
+  return updateResult.rows[0];
+};
+
+
 export {
   registerUser,
   loginUser,
   getCurrentUser,
   updateCurrentUserName,
-  changeCurrentUserPassword
+  changeCurrentUserPassword,
+  deactivateCurrentUser
 };

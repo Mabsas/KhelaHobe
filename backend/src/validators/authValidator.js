@@ -116,9 +116,31 @@ const validateChangePasswordInput = (data) => {
   };
 };
 
+// * Validate account deactivation input *
+
+const validateDeactivateAccountInput = (data) => {
+  const errors = {};
+
+  const { currentPassword } = data;
+
+  // * Validate current password *
+
+  if (
+    !currentPassword ||
+    typeof currentPassword !== "string"
+  ) {
+    errors.currentPassword = "Current password is required";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
 export {
   validateRegistrationInput,
   validateLoginInput,
   validateUpdateProfileInput,
-  validateChangePasswordInput
+  validateChangePasswordInput,
+  validateDeactivateAccountInput
 };

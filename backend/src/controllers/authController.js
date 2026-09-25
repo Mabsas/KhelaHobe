@@ -3,13 +3,15 @@ import {
   loginUser as loginUserService,
   getCurrentUser as getCurrentUserService,
   updateCurrentUserName as updateCurrentUserNameService,
-  changeCurrentUserPassword as changeCurrentUserPasswordService
+  changeCurrentUserPassword as changeCurrentUserPasswordService,
+  deactivateCurrentUser as deactivateCurrentUserService
 } from "../services/authService.js";
 import {
   validateRegistrationInput,
   validateLoginInput,
   validateUpdateProfileInput,
-  validateChangePasswordInput
+  validateChangePasswordInput,
+  validateDeactivateAccountInput
 } from "../validators/authValidator.js";
 
 // Registration controller
@@ -168,10 +170,53 @@ const changeCurrentUserPassword = async (req, res, next) => {
 };
 
 
+// *Deactivate current user account*
+
+const deactivateCurrentUser = async (req, res, next) => {
+  try {
+    // *1. Validate request body*
+
+    const { isValid, errors } = validateDeactivateAccountInput(req.body);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    // *2. Get authenticated user ID from JWT*
+
+    const userId = req.user.userId;
+
+    // *3. Get current password from request body*
+
+    const { currentPassword } = req.body;
+
+    // *4. Call service*
+
+    const user = await deactivateCurrentUserService(
+      userId,
+      currentPassword
+    );
+
+    // *5. Send success response*
+
+    res.status(200).json({
+      success: true,
+      message: "Account deactivated successfully",
+      user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   registerUser,
   loginUser,
   getCurrentUser,
   updateCurrentUserProfile,
-  changeCurrentUserPassword
+  changeCurrentUserPassword,
+  deactivateCurrentUser
 };
