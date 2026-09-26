@@ -4,14 +4,16 @@ import {
   getCurrentUser as getCurrentUserService,
   updateCurrentUserName as updateCurrentUserNameService,
   changeCurrentUserPassword as changeCurrentUserPasswordService,
-  deactivateCurrentUser as deactivateCurrentUserService
+  deactivateCurrentUser as deactivateCurrentUserService,
+  reactivateUser
 } from "../services/authService.js";
 import {
   validateRegistrationInput,
   validateLoginInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
-  validateDeactivateAccountInput
+  validateDeactivateAccountInput,
+  validateReactivateAccountInput
 } from "../validators/authValidator.js";
 
 // Registration controller
@@ -212,11 +214,52 @@ const deactivateCurrentUser = async (req, res, next) => {
   }
 };
 
+// *Reactivate user account*
+
+const reactivateUserAccount = async (req, res, next) => {
+  try {
+    // *1. Validate request body*
+
+    const { isValid, errors } = validateReactivateAccountInput(
+      req.body
+    );
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    // *2. Get email and password from request body*
+
+    const { email, password } = req.body;
+
+    // *3. Call service*
+
+    const user = await reactivateUser(
+      email,
+      password
+    );
+
+    // *4. Send success response*
+
+    res.status(200).json({
+      success: true,
+      message: "Account reactivated successfully",
+      user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   registerUser,
   loginUser,
   getCurrentUser,
   updateCurrentUserProfile,
   changeCurrentUserPassword,
-  deactivateCurrentUser
+  deactivateCurrentUser,
+  reactivateUserAccount
 };

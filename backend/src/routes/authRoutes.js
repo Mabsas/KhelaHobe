@@ -5,7 +5,8 @@ import {
   getCurrentUser,
   updateCurrentUserProfile,
   changeCurrentUserPassword,
-  deactivateCurrentUser
+  deactivateCurrentUser,
+  reactivateUserAccount
 } from "../controllers/authController.js";
 import authenticateUser from "../middleware/authMiddleware.js";
 
@@ -31,6 +32,11 @@ router.patch(
   "/deactivate",
   authenticateUser,
   deactivateCurrentUser
+);
+
+router.post(
+  "/reactivate",
+  reactivateUserAccount
 );
 
 export default router;

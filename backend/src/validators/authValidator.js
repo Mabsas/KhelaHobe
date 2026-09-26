@@ -137,10 +137,37 @@ const validateDeactivateAccountInput = (data) => {
     errors
   };
 };
+
+// * Validate account reactivation input *
+
+const validateReactivateAccountInput = (data) => {
+  const errors = {};
+
+  const { email, password } = data;
+
+  // * Validate email *
+
+  if (!email || typeof email !== "string") {
+    errors.email = "Email is required";
+  }
+
+  // * Validate password *
+
+  if (!password || typeof password !== "string") {
+    errors.password = "Password is required";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
 export {
   validateRegistrationInput,
   validateLoginInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
-  validateDeactivateAccountInput
+  validateDeactivateAccountInput,
+  validateReactivateAccountInput
 };
