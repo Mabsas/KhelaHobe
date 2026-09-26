@@ -1,4 +1,6 @@
-import { suspendUser } from "../services/superAdminService.js";
+import { suspendUser,
+         reactivateUser
+ } from "../services/superAdminService.js";
 import { validateUserId } from "../validators/superAdminValidator.js";
 
 const suspendUserAccount = async (req, res, next) => {
@@ -27,6 +29,29 @@ const suspendUserAccount = async (req, res, next) => {
   }
 };
 
+const reactivateUserAccount = async (req, res, next) => {
+  try {
+    const { isValid, errors } = validateUserId(req.params.userId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const user = await reactivateUser(req.params.userId);
+
+    res.status(200).json({
+      success: true,
+      message: "User reactivated successfully",
+      user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 export {
-  suspendUserAccount
+  suspendUserAccount,
+  reactivateUserAccount
 };
