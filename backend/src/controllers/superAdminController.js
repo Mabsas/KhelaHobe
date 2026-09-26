@@ -1,0 +1,32 @@
+import { suspendUser } from "../services/superAdminService.js";
+import { validateUserId } from "../validators/superAdminValidator.js";
+
+const suspendUserAccount = async (req, res, next) => {
+  try {
+    // 1. Validate the user ID from the URL
+    const { isValid, errors } = validateUserId(req.params.userId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    // 2. Suspend the target user
+    const user = await suspendUser(req.params.userId);
+
+    // 3. Send successful response
+    res.status(200).json({
+      success: true,
+      message: "User suspended successfully",
+      user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  suspendUserAccount
+};
