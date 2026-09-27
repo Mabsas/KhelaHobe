@@ -5,7 +5,8 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 
 import {
   suspendUserAccount,
-  reactivateUserAccount
+  reactivateUserAccount,
+  getAllUsersAccount
 } from "../controllers/superAdminController.js";
 
 const router = Router();
@@ -24,4 +25,10 @@ router.patch(
   reactivateUserAccount
 );
 
+router.get(
+  "/users",
+  authenticateUser,
+  authorizeRoles("SUPER_ADMIN"),
+  getAllUsersAccount
+);
 export default router;

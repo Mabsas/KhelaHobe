@@ -1,5 +1,6 @@
 import { suspendUser,
-         reactivateUser
+         reactivateUser,
+         getAllUsers
  } from "../services/superAdminService.js";
 import { validateUserId } from "../validators/superAdminValidator.js";
 
@@ -51,7 +52,23 @@ const reactivateUserAccount = async (req, res, next) => {
     next(error);
   }
 };
+
+const getAllUsersAccount = async (req, res, next) => {
+  try {
+    const users = await getAllUsers();
+
+    res.status(200).json({
+      success: true,
+      message: "Users retrieved successfully",
+      users
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   suspendUserAccount,
-  reactivateUserAccount
+  reactivateUserAccount,
+  getAllUsersAccount
 };

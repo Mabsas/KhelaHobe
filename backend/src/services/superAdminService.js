@@ -98,7 +98,20 @@ const reactivateUser = async (userId) => {
   return updateResult.rows[0];
 };
 
+const getAllUsers = async () => {
+  const result = await pool.query(
+    `
+      SELECT id, name, email, role, status, created_at, updated_at
+      FROM users
+      ORDER BY id ASC
+    `
+  );
+
+  return result.rows;
+};
+
 export {
   suspendUser,
-  reactivateUser
+  reactivateUser,
+  getAllUsers
 };
