@@ -1,4 +1,9 @@
-const validateRegistrationInput = ({ name, email, password }) => {
+const validateRegistrationInput = ({
+  name,
+  email,
+  password,
+  role
+}) => {
   const errors = {};
 
   // Validate name
@@ -18,6 +23,13 @@ const validateRegistrationInput = ({ name, email, password }) => {
     errors.password = "Password is required";
   } else if (password.length < 6) {
     errors.password = "Password must be at least 6 characters long";
+  }
+
+    // Validate role
+  if (role !== undefined) {
+    if (!["CUSTOMER", "OWNER"].includes(role)) {
+      errors.role = "Role must be CUSTOMER or OWNER";
+    }
   }
 
   return {

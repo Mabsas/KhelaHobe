@@ -30,13 +30,14 @@ const registerUser = async (req, res, next) => {
       return next(error);
     }
 
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     // Call registration service
     const user = await registerUserService({
       name,
       email,
-      password
+      password,
+      role
     });
 
     res.status(201).json({
