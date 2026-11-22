@@ -1,6 +1,6 @@
 
 import jwt from "jsonwebtoken";
-import pool from "../db/pool.js";   // using pool so that middleware can retrieve account status from PstgreSQL
+import pool from "../db/pool.js"; // using pool so that middleware can retrieve account status from PstgreSQL  
 import { JWT_SECRET } from "../config/jwt.js";
 
 const authenticateUser = async (req, res, next) => {

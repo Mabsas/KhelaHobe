@@ -8,6 +8,7 @@ import superAdminRoutes from "./routes/superAdminRoutes.js";
 import activityRequestRoutes from "./routes/activityRequestRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
+import areaRoutes from "./routes/areaRoutes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/api/v1/super-admin", superAdminRoutes);
 app.use("/api/v1/owner", activityRequestRoutes);
 app.use("/api/v1/super-admin", categoryRoutes);
 app.use("/api/v1/super-admin", activityRoutes);
+app.use("/api/v1/super-admin", areaRoutes);
 
 
 
