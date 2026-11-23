@@ -9,6 +9,7 @@ import activityRequestRoutes from "./routes/activityRequestRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import areaRoutes from "./routes/areaRoutes.js";
+import areaRequestRoutes from "./routes/areaRequestRoutes.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/api/v1/owner", activityRequestRoutes);
 app.use("/api/v1/super-admin", categoryRoutes);
 app.use("/api/v1/super-admin", activityRoutes);
 app.use("/api/v1/super-admin", areaRoutes);
+app.use("/api/v1/owner", areaRequestRoutes);
 
 
 
