@@ -119,7 +119,24 @@ const approveAreaRequest = async ({
       [areaRequest.district_id, finalName]
     );
 
-    // Update the request
+    const newArea = areaResult.rows[0];
+
+    // Update all linked Venue drafts
+    const updatedVenues = await client.query(
+      `
+        UPDATE venues
+        SET
+          area_id = $1,
+          area_request_id = NULL,
+          updated_at = NOW()
+        WHERE area_request_id = $2
+          AND status = 'DRAFT'
+        RETURNING id
+      `,
+      [newArea.id, requestId]
+    );
+
+    // Update the Area Request
     const updatedRequest = await client.query(
       `
         UPDATE area_requests
@@ -136,8 +153,9 @@ const approveAreaRequest = async ({
     await client.query("COMMIT");
 
     return {
-      area: areaResult.rows[0],
-      areaRequest: updatedRequest.rows[0]
+      area: newArea,
+      areaRequest: updatedRequest.rows[0],
+      updatedVenueCount: updatedVenues.rowCount
     };
   } catch (error) {
     await client.query("ROLLBACK");
