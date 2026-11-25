@@ -1,11 +1,14 @@
 
 import {
-  validateCreateVenue
+  validateCreateVenue,
+  validateUpdateVenue
 } from "../validators/venueValidator.js";
 
 import {
   createVenue,
-  getOwnerVenues
+  getOwnerVenues,
+  getOwnerVenueById,
+  updateOwnerVenue
 } from "../services/venueService.js";
 
 const createVenueController = async (req, res, next) => {
@@ -58,7 +61,77 @@ const getOwnerVenuesController = async (req, res, next) => {
   }
 };
 
+
+const getOwnerVenueByIdController = async (req, res, next) => {
+  try {
+    const venue = await getOwnerVenueById(
+      req.user.userId,
+      req.params.venueId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Venue details retrieved successfully",
+      data: venue
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+const updateOwnerVenueController = async (req, res, next) => {
+  try {
+    const validation = validateUpdateVenue(req.body);
+
+    if (!validation.isValid) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: validation.errors
+      });
+    }
+
+    const allowedFields = [
+      "activityId",
+      "activityRequestId",
+      "areaId",
+      "areaRequestId",
+      "name",
+      "description",
+      "fullAddress",
+      "phone",
+      "slotDurationMinutes"
+    ];
+
+    const updates = {};
+
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    const venue = await updateOwnerVenue(
+      req.user.userId,
+      req.params.venueId,
+      updates
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Venue updated successfully",
+      data: venue
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createVenueController,
-  getOwnerVenuesController
+  getOwnerVenuesController,
+  getOwnerVenueByIdController,
+  updateOwnerVenueController
 };

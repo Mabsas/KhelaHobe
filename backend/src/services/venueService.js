@@ -209,7 +209,314 @@ const getOwnerVenues = async (ownerId) => {
   return result.rows;
 };
 
+
+const getOwnerVenueById = async (ownerId, venueId) => {
+  const result = await pool.query(
+    `
+      SELECT
+        id,
+        owner_id,
+        activity_id,
+        activity_request_id,
+        area_id,
+        area_request_id,
+        name,
+        description,
+        full_address,
+        phone,
+        slot_duration_minutes,
+        status,
+        created_at,
+        updated_at
+      FROM venues
+      WHERE id = $1
+        AND owner_id = $2
+    `,
+    [venueId, ownerId]
+  );
+
+  if (result.rows.length === 0) {
+    const error = new Error(
+      "Venue not found or you do not have permission to access it"
+    );
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return result.rows[0];
+};
+
+
+
+const updateOwnerVenue = async (ownerId, venueId, updates) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Check that the Venue belongs to this Owner.
+    const existingVenue = await client.query(
+      `
+        SELECT id
+        FROM venues
+        WHERE id = $1
+          AND owner_id = $2
+      `,
+      [venueId, ownerId]
+    );
+
+    if (existingVenue.rows.length === 0) {
+      const error = new Error(
+        "Venue not found or you do not have permission to access it"
+      );
+      error.statusCode = 404;
+      throw error;
+    }
+
+    // 2. Verify the new Activity reference, if provided.
+    if (updates.activityId !== undefined) {
+      const activityResult = await client.query(
+        `
+          SELECT id
+          FROM activities
+          WHERE id = $1
+        `,
+        [updates.activityId]
+      );
+
+      if (activityResult.rows.length === 0) {
+        const error = new Error("Activity not found");
+        error.statusCode = 404;
+        throw error;
+      }
+    }
+
+    // 3. Verify the new Activity request, if provided.
+    if (updates.activityRequestId !== undefined) {
+      const requestResult = await client.query(
+        `
+          SELECT id, status
+          FROM activity_requests
+          WHERE id = $1
+            AND requested_by = $2
+          FOR UPDATE
+        `,
+        [updates.activityRequestId, ownerId]
+      );
+
+      if (requestResult.rows.length === 0) {
+        const error = new Error(
+          "Activity request not found or does not belong to you"
+        );
+        error.statusCode = 404;
+        throw error;
+      }
+
+      if (requestResult.rows[0].status !== "PENDING") {
+        const error = new Error(
+          "Activity request is no longer pending"
+        );
+        error.statusCode = 409;
+        throw error;
+      }
+    }
+
+    // 4. Verify the new official Area, if provided.
+    if (updates.areaId !== undefined) {
+      const areaResult = await client.query(
+        `
+          SELECT id
+          FROM areas
+          WHERE id = $1
+        `,
+        [updates.areaId]
+      );
+
+      if (areaResult.rows.length === 0) {
+        const error = new Error("Area not found");
+        error.statusCode = 404;
+        throw error;
+      }
+    }
+
+    // 5. Verify the new Area request, if provided.
+    if (updates.areaRequestId !== undefined) {
+      const requestResult = await client.query(
+        `
+          SELECT id, status
+          FROM area_requests
+          WHERE id = $1
+            AND requested_by = $2
+          FOR UPDATE
+        `,
+        [updates.areaRequestId, ownerId]
+      );
+
+      if (requestResult.rows.length === 0) {
+        const error = new Error(
+          "Area request not found or does not belong to you"
+        );
+        error.statusCode = 404;
+        throw error;
+      }
+
+      if (requestResult.rows[0].status !== "PENDING") {
+        const error = new Error(
+          "Area request is no longer pending"
+        );
+        error.statusCode = 409;
+        throw error;
+      }
+    }
+
+    // 6. Lock the Venue and check its current status.
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+          AND owner_id = $2
+        FOR UPDATE
+      `,
+      [venueId, ownerId]
+    );
+
+  const editableStatuses = [
+     "DRAFT",
+     "APPROVED",
+     "REJECTED"
+  ];
+
+  const currentStatus = venueResult.rows[0].status;
+
+  if (!editableStatuses.includes(currentStatus)) {
+  const error = new Error(
+    "This venue cannot be edited in its current status"
+  );
+  error.statusCode = 409;
+  throw error;
+}
+
+// Pending requests can only be assigned to DRAFT venues.
+if (
+  currentStatus !== "DRAFT" &&
+  (
+    updates.activityRequestId !== undefined ||
+    updates.areaRequestId !== undefined
+  )
+) {
+  const error = new Error(
+    "Pending Activity or Area requests can only be assigned to DRAFT venues"
+  );
+  error.statusCode = 409;
+  throw error;
+}
+
+    // 7. Build the update using only allowed fields.
+    const fields = [];
+    const values = [];
+
+    const addField = (column, value) => {
+      values.push(value);
+      fields.push(`${column} = $${values.length}`);
+    };
+
+    if (updates.activityId !== undefined) {
+      addField("activity_id", updates.activityId);
+      addField("activity_request_id", null);
+    } else if (updates.activityRequestId !== undefined) {
+      addField("activity_id", null);
+      addField("activity_request_id", updates.activityRequestId);
+    }
+
+    if (updates.areaId !== undefined) {
+      addField("area_id", updates.areaId);
+      addField("area_request_id", null);
+    } else if (updates.areaRequestId !== undefined) {
+      addField("area_id", null);
+      addField("area_request_id", updates.areaRequestId);
+    }
+
+    if (updates.name !== undefined) {
+      addField("name", updates.name.trim());
+    }
+
+    if (updates.description !== undefined) {
+      addField(
+        "description",
+        updates.description === null
+          ? null
+          : updates.description.trim() || null
+      );
+    }
+
+    if (updates.fullAddress !== undefined) {
+      addField("full_address", updates.fullAddress.trim());
+    }
+
+    if (updates.phone !== undefined) {
+      addField(
+        "phone",
+        updates.phone === null
+          ? null
+          : updates.phone.trim() || null
+      );
+    }
+
+    if (updates.slotDurationMinutes !== undefined) {
+      addField(
+        "slot_duration_minutes",
+        Number(updates.slotDurationMinutes)
+      );
+    }
+
+    // 8. Save the changes.
+    values.push(venueId, ownerId);
+
+    const result = await client.query(
+      `
+        UPDATE venues
+        SET
+          ${fields.join(", ")},
+          updated_at = NOW()
+        WHERE id = $${values.length - 1}
+          AND owner_id = $${values.length}
+        RETURNING
+          id,
+          owner_id,
+          activity_id,
+          activity_request_id,
+          area_id,
+          area_request_id,
+          name,
+          description,
+          full_address,
+          phone,
+          slot_duration_minutes,
+          status,
+          created_at,
+          updated_at
+      `,
+      values
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
 export {
   createVenue,
-  getOwnerVenues
+  getOwnerVenues,
+  getOwnerVenueById,
+  updateOwnerVenue
 };

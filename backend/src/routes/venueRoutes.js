@@ -5,7 +5,9 @@ import authenticateUser from "../middleware/authMiddleware.js";
 
 import {
   createVenueController,
-  getOwnerVenuesController
+  getOwnerVenuesController,
+  getOwnerVenueByIdController,
+  updateOwnerVenueController
 } from "../controllers/venueController.js";
 
 const router = express.Router();
@@ -42,6 +44,40 @@ router.get(
     next();
   },
   getOwnerVenuesController
+);
+
+router.get(
+  "/venues/:venueId",
+  authenticateUser,
+  (req, res, next) => {
+    if (req.user.role !== "OWNER") {
+      return res.status(403).json({
+        success: false,
+        message: "Only Owners can view their Venues"
+      });
+    }
+
+    next();
+  },
+  getOwnerVenueByIdController
+);
+
+
+// Only authenticated Owners can update their Venues.
+router.patch(
+  "/venues/:venueId",
+  authenticateUser,
+  (req, res, next) => {
+    if (req.user.role !== "OWNER") {
+      return res.status(403).json({
+        success: false,
+        message: "Only Owners can update their Venues"
+      });
+    }
+
+    next();
+  },
+  updateOwnerVenueController
 );
 
 export default router;
