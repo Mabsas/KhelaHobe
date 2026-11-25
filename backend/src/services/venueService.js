@@ -180,6 +180,36 @@ const createVenue = async ({
   }
 };
 
+
+const getOwnerVenues = async (ownerId) => {
+  const result = await pool.query(
+    `
+      SELECT
+        id,
+        owner_id,
+        activity_id,
+        activity_request_id,
+        area_id,
+        area_request_id,
+        name,
+        description,
+        full_address,
+        phone,
+        slot_duration_minutes,
+        status,
+        created_at,
+        updated_at
+      FROM venues
+      WHERE owner_id = $1
+      ORDER BY created_at DESC
+    `,
+    [ownerId]
+  );
+
+  return result.rows;
+};
+
 export {
-  createVenue
+  createVenue,
+  getOwnerVenues
 };

@@ -4,7 +4,8 @@ import {
 } from "../validators/venueValidator.js";
 
 import {
-  createVenue
+  createVenue,
+  getOwnerVenues
 } from "../services/venueService.js";
 
 const createVenueController = async (req, res, next) => {
@@ -31,6 +32,7 @@ const createVenueController = async (req, res, next) => {
       phone: req.body.phone,
       slotDurationMinutes: req.body.slotDurationMinutes
     });
+    
 
     return res.status(201).json({
       success: true,
@@ -42,4 +44,21 @@ const createVenueController = async (req, res, next) => {
   }
 };
 
-export { createVenueController };
+const getOwnerVenuesController = async (req, res, next) => {
+  try {
+    const venues = await getOwnerVenues(req.user.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Owner venues retrieved successfully",
+      data: venues
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  createVenueController,
+  getOwnerVenuesController
+};
