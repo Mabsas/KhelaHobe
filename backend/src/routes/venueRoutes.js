@@ -7,7 +7,8 @@ import {
   createVenueController,
   getOwnerVenuesController,
   getOwnerVenueByIdController,
-  updateOwnerVenueController
+  updateOwnerVenueController,
+  submitVenueForApprovalController
 } from "../controllers/venueController.js";
 
 const router = express.Router();
@@ -78,6 +79,23 @@ router.patch(
     next();
   },
   updateOwnerVenueController
+);
+
+// Only authenticated Owners can submit their Venues for approval.
+router.post(
+  "/venues/:venueId/submit",
+  authenticateUser,
+  (req, res, next) => {
+    if (req.user.role !== "OWNER") {
+      return res.status(403).json({
+        success: false,
+        message: "Only Owners can submit Venues for approval"
+      });
+    }
+
+    next();
+  },
+  submitVenueForApprovalController
 );
 
 export default router;

@@ -8,7 +8,8 @@ import {
   createVenue,
   getOwnerVenues,
   getOwnerVenueById,
-  updateOwnerVenue
+  updateOwnerVenue,
+  submitVenueForApproval
 } from "../services/venueService.js";
 
 const createVenueController = async (req, res, next) => {
@@ -129,9 +130,35 @@ const updateOwnerVenueController = async (req, res, next) => {
   }
 };
 
+const submitVenueForApprovalController = async (req, res, next) => {
+  try {
+    const { venueId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(venueId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Venue ID must be a positive integer"
+      });
+    }
+
+    const venue = await submitVenueForApproval(
+      req.user.userId,
+      venueId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Venue submitted for approval successfully",
+      data: venue
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 export {
   createVenueController,
   getOwnerVenuesController,
   getOwnerVenueByIdController,
-  updateOwnerVenueController
+  updateOwnerVenueController,
+  submitVenueForApprovalController
 };

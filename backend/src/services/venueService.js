@@ -514,9 +514,123 @@ if (
 };
 
 
+const submitVenueForApproval = async (ownerId, venueId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Find and lock the Owner's Venue.
+    const venueResult = await client.query(
+      `
+        SELECT
+          id,
+          owner_id,
+          activity_id,
+          activity_request_id,
+          area_id,
+          area_request_id,
+          name,
+          full_address,
+          slot_duration_minutes,
+          status
+        FROM venues
+        WHERE id = $1
+          AND owner_id = $2
+        FOR UPDATE
+      `,
+      [venueId, ownerId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error(
+        "Venue not found or you do not have permission to access it"
+      );
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    // 2. Only DRAFT Venues can be submitted.
+    if (venue.status !== "DRAFT") {
+      const error = new Error(
+        "Only DRAFT Venues can be submitted for approval"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // 3. Check that official Activity and Area exist.
+    if (
+      venue.activity_id === null ||
+      venue.activity_request_id !== null
+    ) {
+      const error = new Error(
+        "Venue must have an approved Activity before submission"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (
+      venue.area_id === null ||
+      venue.area_request_id !== null
+    ) {
+      const error = new Error(
+        "Venue must have an approved Area before submission"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // 4. Check required text fields.
+    if (
+      !venue.name?.trim() ||
+      !venue.full_address?.trim() ||
+      !Number.isInteger(Number(venue.slot_duration_minutes)) ||
+      Number(venue.slot_duration_minutes) <= 0
+    ) {
+      const error = new Error(
+        "Venue is missing required information"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // 5. Change the Venue status.
+    const result = await client.query(
+      `
+        UPDATE venues
+        SET
+          status = 'PENDING_APPROVAL',
+          updated_at = NOW()
+        WHERE id = $1
+          AND owner_id = $2
+        RETURNING *
+      `,
+      [venueId, ownerId]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
+
 export {
   createVenue,
   getOwnerVenues,
   getOwnerVenueById,
-  updateOwnerVenue
+  updateOwnerVenue,
+  submitVenueForApproval
 };
