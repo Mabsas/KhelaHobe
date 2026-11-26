@@ -552,14 +552,14 @@ const submitVenueForApproval = async (ownerId, venueId) => {
 
     const venue = venueResult.rows[0];
 
-    // 2. Only DRAFT Venues can be submitted.
-    if (venue.status !== "DRAFT") {
-      const error = new Error(
-        "Only DRAFT Venues can be submitted for approval"
-      );
-      error.statusCode = 409;
-      throw error;
-    }
+    // 2. Only DRAFT & REJECTED Venues can be submitted.
+if (!["DRAFT", "REJECTED"].includes(venue.status)) {
+  const error = new Error(
+    "Only draft or rejected venues can be submitted for approval"
+  );
+  error.statusCode = 409;
+  throw error;
+}
 
     // 3. Check that official Activity and Area exist.
     if (
@@ -601,13 +601,14 @@ const submitVenueForApproval = async (ownerId, venueId) => {
     // 5. Change the Venue status.
     const result = await client.query(
       `
-        UPDATE venues
-        SET
+       UPDATE venues
+       SET
           status = 'PENDING_APPROVAL',
+          rejection_reason = NULL,
           updated_at = NOW()
-        WHERE id = $1
-          AND owner_id = $2
-        RETURNING *
+       WHERE id = $1
+           AND owner_id = $2
+       RETURNING *
       `,
       [venueId, ownerId]
     );
