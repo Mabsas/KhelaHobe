@@ -1,5 +1,6 @@
 
 import pool from "../db/pool.js";
+import { deleteImage } from "../utils/cloudinaryImage.js";
 
 const createResource = async ({
   ownerId,
@@ -425,12 +426,16 @@ const updateResourceStatus = async ({
 
 
 
+
 const deleteResource = async ({
   ownerId,
   venueId,
-  resourceId
+  resourceId,
 }) => {
   const client = await pool.connect();
+
+  let imageStorageKeys = [];
+  let deletedResource;
 
   try {
     await client.query("BEGIN");
@@ -501,7 +506,22 @@ const deleteResource = async ({
       throw error;
     }
 
-    // 5. Delete the Resource.
+    // 5. Collect Cloudinary storage keys before deleting the Resource.
+    const imageResult = await client.query(
+      `
+        SELECT storage_key
+        FROM resource_images
+        WHERE resource_id = $1
+      `,
+      [resourceId]
+    );
+
+    imageStorageKeys = imageResult.rows.map(
+      (image) => image.storage_key
+    );
+
+    // 6. Delete the Resource.
+    // PostgreSQL automatically deletes its resource_images records.
     const result = await client.query(
       `
         DELETE FROM resources
@@ -512,9 +532,9 @@ const deleteResource = async ({
       [resourceId, venueId]
     );
 
-    await client.query("COMMIT");
+    deletedResource = result.rows[0];
 
-    return result.rows[0];
+    await client.query("COMMIT");
 
   } catch (error) {
     await client.query("ROLLBACK");
@@ -523,6 +543,20 @@ const deleteResource = async ({
   } finally {
     client.release();
   }
+
+  // 7. Delete the actual images from Cloudinary.
+  for (const storageKey of imageStorageKeys) {
+    try {
+      await deleteImage(storageKey);
+    } catch (cleanupError) {
+      console.error(
+        `Failed to delete Cloudinary image ${storageKey}:`,
+        cleanupError.message
+      );
+    }
+  }
+
+  return deletedResource;
 };
 
 export {
