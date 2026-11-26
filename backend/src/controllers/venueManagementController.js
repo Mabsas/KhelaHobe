@@ -3,7 +3,9 @@ import {
   getVenues,
   getVenueById,
   approveVenue,
-  rejectVenue
+  rejectVenue,
+  suspendVenue,
+  reactivateVenue
 } from "../services/venueManagementService.js";
 
 import {
@@ -111,9 +113,54 @@ const rejectVenueController = async (req, res) => {
   });
 };
 
+
+const suspendVenueController = async (req, res) => {
+  const validation = validateVenueId(req.params.venueId);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: validation.errors
+    });
+  }
+
+  const venue = await suspendVenue(req.params.venueId);
+
+  return res.status(200).json({
+    success: true,
+    message: "Venue suspended successfully",
+    data: venue
+  });
+};
+
+
+const reactivateVenueController = async (req, res) => {
+  const validation = validateVenueId(req.params.venueId);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: validation.errors
+    });
+  }
+
+  const venue = await reactivateVenue(req.params.venueId);
+
+  return res.status(200).json({
+    success: true,
+    message: "Venue reactivated successfully",
+    data: venue
+  });
+};
+
+
 export {
   getVenuesController,
   getVenueByIdController,
   approveVenueController,
-  rejectVenueController
+  rejectVenueController,
+  suspendVenueController,
+  reactivateVenueController
 };

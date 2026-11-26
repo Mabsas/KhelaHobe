@@ -258,9 +258,129 @@ const rejectVenue = async (venueId, rejectionReason) => {
 };
 
 
+const suspendVenue = async (venueId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+          AND status <> 'DRAFT'
+        FOR UPDATE
+      `,
+      [venueId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error("Venue not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    if (venue.status !== "APPROVED") {
+      const error = new Error(
+        "Only approved venues can be suspended"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updatedResult = await client.query(
+      `
+        UPDATE venues
+        SET
+          status = 'SUSPENDED',
+          updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+      `,
+      [venueId]
+    );
+
+    await client.query("COMMIT");
+
+    return updatedResult.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
+const reactivateVenue = async (venueId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+          AND status <> 'DRAFT'
+        FOR UPDATE
+      `,
+      [venueId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error("Venue not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    if (venue.status !== "SUSPENDED") {
+      const error = new Error(
+        "Only suspended venues can be reactivated"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updatedResult = await client.query(
+      `
+        UPDATE venues
+        SET
+          status = 'APPROVED',
+          updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+      `,
+      [venueId]
+    );
+
+    await client.query("COMMIT");
+
+    return updatedResult.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
 export {
   getVenues,
   getVenueById,
   approveVenue,
-  rejectVenue
+  rejectVenue,
+  suspendVenue,
+  reactivateVenue
 };

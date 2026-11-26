@@ -5,7 +5,9 @@ import {
   getVenuesController,
   getVenueByIdController,
   approveVenueController,
-  rejectVenueController
+  rejectVenueController,
+  suspendVenueController,
+  reactivateVenueController
 } from "../controllers/venueManagementController.js";
 
 import authenticateUser from "../middleware/authMiddleware.js";
@@ -33,6 +35,18 @@ router.patch(
 router.patch(
   "/venues/:venueId/reject",
   rejectVenueController
+);
+
+// Suspend an approved Venue
+router.patch(
+  "/venues/:venueId/suspend",
+  suspendVenueController
+);
+
+// Reactivate a suspended Venue
+router.patch(
+  "/venues/:venueId/reactivate",
+  reactivateVenueController
 );
 
 export default router;
