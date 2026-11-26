@@ -14,6 +14,7 @@ import areaRequestManagementRoutes from "./routes/areaRequestManagementRoutes.js
 import locationRoutes from "./routes/locationRoutes.js";
 import venueRoutes from "./routes/venueRoutes.js";
 import activityRequestManagementRoutes from "./routes/activityRequestManagementRoutes.js";
+import venueManagementRoutes from "./routes/venueManagementRoutes.js";
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use("/api/v1/super-admin", areaRequestManagementRoutes);
 app.use("/api/v1/locations", locationRoutes);
 app.use("/api/v1/owner", venueRoutes);
 app.use("/api/v1/super-admin", activityRequestManagementRoutes);
+app.use("/api/v1/super-admin", venueManagementRoutes);
 
 
 
