@@ -73,7 +73,108 @@ const validateVenueId = (venueId) => {
 };
 
 
+const validateUpdateResource = (data = {}) => {
+  const errors = {};
+
+  const allowedFields = [
+    "name",
+    "description",
+    "capacity",
+    "basePrice",
+    "pricingType"
+  ];
+
+  // Reject empty request bodies.
+  if (Object.keys(data).length === 0) {
+    errors.body = "At least one field must be provided";
+  }
+
+  // Reject unsupported fields.
+  for (const field of Object.keys(data)) {
+    if (!allowedFields.includes(field)) {
+      errors[field] = "This field cannot be updated";
+    }
+  }
+
+  // Validate name if provided.
+  if (data.name !== undefined) {
+    if (
+      typeof data.name !== "string" ||
+      data.name.trim() === ""
+    ) {
+      errors.name = "Resource name cannot be empty";
+    } else if (data.name.trim().length > 150) {
+      errors.name = "Resource name cannot exceed 150 characters";
+    }
+  }
+
+  // Validate description if provided.
+  if (
+    data.description !== undefined &&
+    data.description !== null &&
+    typeof data.description !== "string"
+  ) {
+    errors.description = "Description must be a string or null";
+  }
+
+  // Validate capacity if provided.
+  if (
+    data.capacity !== undefined &&
+    data.capacity !== null &&
+    (
+      String(data.capacity).trim() === "" ||
+      !Number.isInteger(Number(data.capacity)) ||
+      Number(data.capacity) < 1
+    )
+  ) {
+    errors.capacity = "Capacity must be a positive integer or null";
+  }
+
+  // Validate base price if provided.
+  if (
+    data.basePrice !== undefined &&
+    (
+      data.basePrice === null ||
+      String(data.basePrice).trim() === "" ||
+      !Number.isFinite(Number(data.basePrice)) ||
+      Number(data.basePrice) < 0
+    )
+  ) {
+    errors.basePrice = "Base price must be a number greater than or equal to zero";
+  }
+
+  // Validate pricing type if provided.
+  if (
+    data.pricingType !== undefined &&
+    !["PER_SLOT", "PER_HOUR"].includes(data.pricingType)
+  ) {
+    errors.pricingType = "Pricing type must be PER_SLOT or PER_HOUR";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
+
+const validateResourceStatus = ({ status } = {}) => {
+  const errors = {};
+
+  if (!["ACTIVE", "INACTIVE"].includes(status)) {
+    errors.status = "Status must be ACTIVE or INACTIVE";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
 export {
   validateCreateResource,
-  validateVenueId
+  validateUpdateResource,
+  validateVenueId,
+  validateResourceStatus
+
 };
