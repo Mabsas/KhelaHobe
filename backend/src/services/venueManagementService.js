@@ -131,7 +131,136 @@ const getVenueById = async (venueId) => {
 };
 
 
+const approveVenue = async (venueId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Find and lock the Venue.
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+        AND status <> 'DRAFT'
+        FOR UPDATE
+      `,
+      [venueId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error("Venue not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    // Only pending venues can be approved.
+    if (venue.status !== "PENDING_APPROVAL") {
+      const error = new Error(
+        "Only pending venues can be approved"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // Update Venue status.
+    const updatedResult = await client.query(
+      `
+        UPDATE venues
+        SET
+          status = 'APPROVED',
+          rejection_reason = NULL,
+          updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+      `,
+      [venueId]
+    );
+
+    await client.query("COMMIT");
+
+    return updatedResult.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
+// Reject a Venue.
+const rejectVenue = async (venueId, rejectionReason) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Find and lock the Venue.
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+        AND status <> 'DRAFT'
+        FOR UPDATE
+      `,
+      [venueId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error("Venue not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    // Only pending venues can be rejected.
+    if (venue.status !== "PENDING_APPROVAL") {
+      const error = new Error(
+        "Only pending venues can be rejected"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // Update Venue status and rejection reason.
+    const updatedResult = await client.query(
+      `
+        UPDATE venues
+        SET
+          status = 'REJECTED',
+          rejection_reason = $1,
+          updated_at = NOW()
+        WHERE id = $2
+        RETURNING *
+      `,
+      [rejectionReason, venueId]
+    );
+
+    await client.query("COMMIT");
+
+    return updatedResult.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
+
+
 export {
   getVenues,
-  getVenueById
+  getVenueById,
+  approveVenue,
+  rejectVenue
 };

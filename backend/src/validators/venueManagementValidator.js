@@ -38,7 +38,27 @@ const validateVenueId = (venueId) => {
 };
 
 
+const validateRejectVenue = (body = {}) => {
+  const errors = {};
+
+  const { rejectionReason } = body;
+
+  if (
+    typeof rejectionReason !== "string" ||
+    !rejectionReason.trim()
+  ) {
+    errors.rejectionReason = "Rejection reason is required";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+    rejectionReason: rejectionReason?.trim()
+  };
+};
+
 export {
   validateGetVenuesQuery,
-  validateVenueId
+  validateVenueId,
+  validateRejectVenue
 };

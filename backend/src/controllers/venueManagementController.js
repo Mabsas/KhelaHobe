@@ -1,12 +1,15 @@
 
 import {
   getVenues,
-  getVenueById
+  getVenueById,
+  approveVenue,
+  rejectVenue
 } from "../services/venueManagementService.js";
 
 import {
   validateGetVenuesQuery,
-  validateVenueId
+  validateVenueId,
+  validateRejectVenue
 } from "../validators/venueManagementValidator.js";
 
 
@@ -53,7 +56,64 @@ const getVenueByIdController = async (req, res) => {
 };
 
 
+const approveVenueController = async (req, res) => {
+  const validation = validateVenueId(req.params.venueId);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: validation.errors
+    });
+  }
+
+  const venue = await approveVenue(req.params.venueId);
+
+  return res.status(200).json({
+    success: true,
+    message: "Venue approved successfully",
+    data: venue
+  });
+};
+
+
+// Reject a Venue.
+const rejectVenueController = async (req, res) => {
+  const venueIdValidation = validateVenueId(req.params.venueId);
+
+  if (!venueIdValidation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: venueIdValidation.errors
+    });
+  }
+
+  const bodyValidation = validateRejectVenue(req.body);
+
+  if (!bodyValidation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: bodyValidation.errors
+    });
+  }
+
+  const venue = await rejectVenue(
+    req.params.venueId,
+    bodyValidation.rejectionReason
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Venue rejected successfully",
+    data: venue
+  });
+};
+
 export {
   getVenuesController,
-  getVenueByIdController
+  getVenueByIdController,
+  approveVenueController,
+  rejectVenueController
 };

@@ -3,7 +3,9 @@ import express from "express";
 
 import {
   getVenuesController,
-  getVenueByIdController
+  getVenueByIdController,
+  approveVenueController,
+  rejectVenueController
 } from "../controllers/venueManagementController.js";
 
 import authenticateUser from "../middleware/authMiddleware.js";
@@ -20,5 +22,17 @@ router.get("/venues", getVenuesController);
 
 // GET one venue's details
 router.get("/venues/:venueId", getVenueByIdController);
+
+// Approve a Venue
+router.patch(
+  "/venues/:venueId/approve",
+  approveVenueController
+);
+
+// Reject a Venue
+router.patch(
+  "/venues/:venueId/reject",
+  rejectVenueController
+);
 
 export default router;
