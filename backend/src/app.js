@@ -19,6 +19,7 @@ import resourceRoutes from "./routes/resourceRoutes.js";
 import resourceImageRoutes from "./routes/resourceImageRoutes.js";
 import gameRoutes from "./routes/gameRoutes.js";
 import resourceGameRoutes from "./routes/resourceGameRoutes.js";
+import operatingHoursRoutes from "./routes/operatingHoursRoutes.js";
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api/v1/owner", resourceRoutes);
 app.use("/api/v1/owner", resourceImageRoutes);
 app.use("/api/v1/owner", gameRoutes);
 app.use("/api/v1/owner", resourceGameRoutes);
+app.use("/api/v1/owner", operatingHoursRoutes);
 
 
 
