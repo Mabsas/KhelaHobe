@@ -9,7 +9,8 @@ const createResource = async ({
   description,
   capacity,
   basePrice,
-  pricingType
+  pricingType,
+  advanceBookingDays
 }) => {
   const client = await pool.connect();
 
@@ -55,9 +56,10 @@ const createResource = async ({
           capacity,
           base_price,
           pricing_type,
+          advance_booking_days,
           status
         )
-        VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE')
+        VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')
         RETURNING
           id,
           venue_id,
@@ -66,6 +68,7 @@ const createResource = async ({
           capacity,
           base_price,
           pricing_type,
+          advance_booking_days,
           status,
           created_at,
           updated_at
@@ -76,7 +79,8 @@ const createResource = async ({
         description?.trim() || null,
         capacity ?? null,
         Number(basePrice),
-        pricingType
+        pricingType,
+        advanceBookingDays ?? 7
       ]
     );
 
@@ -92,7 +96,6 @@ const createResource = async ({
     client.release();
   }
 };
-
 
 
 const getResourcesByVenue = async ({ ownerId, venueId }) => {
@@ -126,6 +129,7 @@ const getResourcesByVenue = async ({ ownerId, venueId }) => {
         capacity,
         base_price,
         pricing_type,
+        advance_booking_days,
         status,
         created_at,
         updated_at
@@ -175,6 +179,7 @@ const getResourceById = async ({
         capacity,
         base_price,
         pricing_type,
+        advance_booking_days,
         status,
         created_at,
         updated_at
@@ -253,13 +258,14 @@ const updateResource = async ({
       throw error;
     }
 
-    // 4. Build the update query using only supplied fields.
+    // 4. Map API field names to database column names.
     const columnMap = {
       name: "name",
       description: "description",
       capacity: "capacity",
       basePrice: "base_price",
-      pricingType: "pricing_type"
+      pricingType: "pricing_type",
+      advanceBookingDays: "advance_booking_days"
     };
 
     const fields = Object.keys(updates).filter(
@@ -284,13 +290,17 @@ const updateResource = async ({
         value = Number(value);
       }
 
+      if (field === "advanceBookingDays") {
+        value = Number(value);
+      }
+
       values.push(value);
       setClauses.push(
         `${columnMap[field]} = $${index + 1}`
       );
     });
 
-    // 5. Update the timestamp.
+    // 5. Update the Resource and its timestamp.
     values.push(resourceId);
 
     const result = await client.query(
@@ -308,6 +318,7 @@ const updateResource = async ({
           capacity,
           base_price,
           pricing_type,
+          advance_booking_days,
           status,
           created_at,
           updated_at
@@ -404,6 +415,7 @@ const updateResourceStatus = async ({
           capacity,
           base_price,
           pricing_type,
+          advance_booking_days,
           status,
           created_at,
           updated_at
@@ -425,12 +437,10 @@ const updateResourceStatus = async ({
 };
 
 
-
-
 const deleteResource = async ({
   ownerId,
   venueId,
-  resourceId,
+  resourceId
 }) => {
   const client = await pool.connect();
 
@@ -558,6 +568,7 @@ const deleteResource = async ({
 
   return deletedResource;
 };
+
 
 export {
   createResource,

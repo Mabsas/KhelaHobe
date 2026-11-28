@@ -4,7 +4,8 @@ const validateCreateResource = ({
   description,
   capacity,
   basePrice,
-  pricingType
+  pricingType,
+  advanceBookingDays
 } = {}) => {
   const errors = {};
 
@@ -58,6 +59,18 @@ const validateCreateResource = ({
     errors.pricingType = "Pricing type must be PER_SLOT or PER_HOUR";
   }
 
+  // Advance booking days: optional, defaults to 7 in the database.
+  if (
+    advanceBookingDays !== undefined &&
+    (
+      String(advanceBookingDays).trim() === "" ||
+      !Number.isInteger(Number(advanceBookingDays)) ||
+      Number(advanceBookingDays) < 1
+    )
+  ) {
+    errors.advanceBookingDays = "Advance booking days must be a positive integer";
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors
@@ -81,7 +94,8 @@ const validateUpdateResource = (data = {}) => {
     "description",
     "capacity",
     "basePrice",
-    "pricingType"
+    "pricingType",
+    "advanceBookingDays"
   ];
 
   // Reject empty request bodies.
@@ -151,6 +165,18 @@ const validateUpdateResource = (data = {}) => {
     errors.pricingType = "Pricing type must be PER_SLOT or PER_HOUR";
   }
 
+  // Validate advance booking days if provided.
+  if (
+    data.advanceBookingDays !== undefined &&
+    (
+      String(data.advanceBookingDays).trim() === "" ||
+      !Number.isInteger(Number(data.advanceBookingDays)) ||
+      Number(data.advanceBookingDays) < 1
+    )
+  ) {
+    errors.advanceBookingDays = "Advance booking days must be a positive integer";
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors
@@ -176,5 +202,4 @@ export {
   validateUpdateResource,
   validateVenueId,
   validateResourceStatus
-
 };
