@@ -163,6 +163,7 @@ const getResourceAvailability = async ({
       resourceName: resource.resource_name,
       slotDurationMinutes: resource.slot_duration_minutes,
       advanceBookingDays: resource.advance_booking_days,
+      isOpen: false,
       openingTime: null,
       closingTime: null,
       slots: []
@@ -355,6 +356,7 @@ const getResourceAvailability = async ({
     resourceName: resource.resource_name,
     slotDurationMinutes: slotDuration,
     advanceBookingDays: resource.advance_booking_days,
+    isOpen: true,
     openingTime: opening_time,
     closingTime: closing_time,
     slots
