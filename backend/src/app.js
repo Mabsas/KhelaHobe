@@ -24,6 +24,7 @@ import blockedSlotRoutes from "./routes/blockedSlotRoutes.js";
 import availabilityRoutes from "./routes/availabilityRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import ownerBookingRoutes from "./routes/ownerBookingRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use("/api/v1/owner", blockedSlotRoutes);
 app.use("/api/v1", availabilityRoutes);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/owner", ownerBookingRoutes);
+app.use("/api/v1", reviewRoutes);
 
 
 
