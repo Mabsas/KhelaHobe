@@ -3,6 +3,8 @@ import pool from "../db/pool.js";
 
 const TIME_ZONE = "Asia/Dhaka";
 const TIME_ZONE_OFFSET = "+06:00";
+const BOOKING_INTERVAL_MINUTES = 15;
+const MINIMUM_BOOKING_DURATION_MINUTES = 60;
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -91,7 +93,6 @@ const getResourceAvailability = async ({
       SELECT
         v.id AS venue_id,
         v.status AS venue_status,
-        v.slot_duration_minutes,
 
         r.id AS resource_id,
         r.name AS resource_name,
@@ -161,7 +162,8 @@ const getResourceAvailability = async ({
       date,
       resourceId: resource.resource_id,
       resourceName: resource.resource_name,
-      slotDurationMinutes: resource.slot_duration_minutes,
+      bookingIntervalMinutes: BOOKING_INTERVAL_MINUTES,
+      minimumBookingDurationMinutes: MINIMUM_BOOKING_DURATION_MINUTES,
       advanceBookingDays: resource.advance_booking_days,
       isOpen: false,
       openingTime: null,
@@ -179,10 +181,6 @@ const getResourceAvailability = async ({
   const openingMinutes = timeToMinutes(opening_time);
   const closingMinutes = timeToMinutes(closing_time);
 
-  const slotDuration = Number(
-    resource.slot_duration_minutes
-  );
-
   const operatingStart = createBangladeshTimestamp(
     date,
     opening_time
@@ -195,7 +193,6 @@ const getResourceAvailability = async ({
 
 
   // 7. Retrieve Venue-wide and Resource-specific blocks.
-  // Also retrieve the reason provided by the Owner.
   const blockedSlotsResult = await pool.query(
     `
       SELECT
@@ -259,16 +256,24 @@ const getResourceAvailability = async ({
   );
 
 
-  // 10. Generate and evaluate time slots.
+  // 10. Generate 15-minute starting intervals.
+  // Each starting interval must allow at least
+  // 60 minutes of booking before Venue closing.
   const slots = [];
 
   for (
     let currentMinutes = openingMinutes;
-    currentMinutes + slotDuration <= closingMinutes;
-    currentMinutes += slotDuration
+    currentMinutes + MINIMUM_BOOKING_DURATION_MINUTES <= closingMinutes;
+    currentMinutes += BOOKING_INTERVAL_MINUTES
   ) {
 
-    const endMinutes = currentMinutes + slotDuration;
+    // This is the 15-minute starting interval shown in availability.
+    const intervalEndMinutes =
+      currentMinutes + BOOKING_INTERVAL_MINUTES;
+
+    // This is the earliest possible complete booking period.
+    const minimumBookingEndMinutes =
+      currentMinutes + MINIMUM_BOOKING_DURATION_MINUTES;
 
     const startTime = createBangladeshTimestamp(
       date,
@@ -277,37 +282,45 @@ const getResourceAvailability = async ({
 
     const endTime = createBangladeshTimestamp(
       date,
-      minutesToTime(endMinutes)
+      minutesToTime(intervalEndMinutes)
+    );
+
+    // Used internally to check whether a minimum 60-minute
+    // booking can fit from this starting time.
+    const minimumBookingEndTime = createBangladeshTimestamp(
+      date,
+      minutesToTime(minimumBookingEndMinutes)
     );
 
     const slotStart = new Date(startTime);
-    const slotEnd = new Date(endTime);
+    const minimumBookingEnd = new Date(minimumBookingEndTime);
 
     let available = true;
     let unavailableReason = null;
     let blockReason = null;
 
 
-    // Reject slots that have already started.
+    // Reject starting intervals that have already started.
     if (slotStart < now) {
       available = false;
       unavailableReason = "PAST";
     }
 
 
-    // Reject slots beyond the advance-booking window.
-    else if (slotStart > advanceBookingLimit) {
+    // The minimum 60-minute booking must finish within
+    // the advance-booking window.
+    else if (minimumBookingEnd > advanceBookingLimit) {
       available = false;
       unavailableReason = "ADVANCE_BOOKING_LIMIT";
     }
 
 
-    // Check Venue-wide and Resource-specific blocks.
+    // Check blocks against the complete minimum booking period.
     else {
       const matchingBlock = blockedSlotsResult.rows.find((block) =>
         hasOverlap(
           startTime,
-          endTime,
+          minimumBookingEndTime,
           block.start_time,
           block.end_time
         )
@@ -321,12 +334,13 @@ const getResourceAvailability = async ({
     }
 
 
-    // Check existing bookings.
+    // Check existing bookings against the complete minimum
+    // booking period.
     if (available) {
       const isBooked = bookingsResult.rows.some((booking) =>
         hasOverlap(
           startTime,
-          endTime,
+          minimumBookingEndTime,
           booking.start_time,
           booking.end_time
         )
@@ -354,7 +368,8 @@ const getResourceAvailability = async ({
     date,
     resourceId: resource.resource_id,
     resourceName: resource.resource_name,
-    slotDurationMinutes: slotDuration,
+    bookingIntervalMinutes: BOOKING_INTERVAL_MINUTES,
+    minimumBookingDurationMinutes: MINIMUM_BOOKING_DURATION_MINUTES,
     advanceBookingDays: resource.advance_booking_days,
     isOpen: true,
     openingTime: opening_time,
