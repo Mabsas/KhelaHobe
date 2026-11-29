@@ -1,7 +1,9 @@
 
 const validateCreateBooking = ({
   startTime,
-  durationMinutes
+  durationMinutes,
+  paymentMethod,
+  transactionId
 } = {}) => {
   const errors = {};
 
@@ -9,7 +11,6 @@ const validateCreateBooking = ({
   if (typeof startTime !== "string") {
     errors.startTime = "Start time is required";
   } else {
-    // Require an ISO timestamp with Bangladesh's +06:00 offset.
     const timestampPattern =
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00(?:\.000)?\+06:00$/;
 
@@ -70,12 +71,103 @@ const validateCreateBooking = ({
     }
   }
 
+  // 3. Validate payment method.
+  if (
+    typeof paymentMethod !== "string" ||
+    paymentMethod.trim() === ""
+  ) {
+    errors.paymentMethod = "Payment method is required";
+  } else if (paymentMethod.trim().length > 30) {
+    errors.paymentMethod =
+      "Payment method cannot exceed 30 characters";
+  }
+
+  // 4. Validate transaction ID.
+  if (
+    typeof transactionId !== "string" ||
+    transactionId.trim() === ""
+  ) {
+    errors.transactionId = "Transaction ID is required";
+  } else if (transactionId.trim().length > 150) {
+    errors.transactionId =
+      "Transaction ID cannot exceed 150 characters";
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors
   };
 };
 
+
+const validateGetBookings = ({
+  status,
+  period
+} = {}) => {
+  const errors = {};
+
+  const allowedStatuses = [
+    "PENDING",
+    "CONFIRMED",
+    "REJECTED",
+    "COMPLETED",
+    "CANCELLED",
+    "EXPIRED"
+  ];
+
+  const allowedPeriods = [
+    "upcoming",
+    "past"
+  ];
+
+  if (status !== undefined) {
+    if (
+      typeof status !== "string" ||
+      !allowedStatuses.includes(status)
+    ) {
+      errors.status =
+        "Invalid booking status";
+    }
+  }
+
+  if (period !== undefined) {
+    if (
+      typeof period !== "string" ||
+      !allowedPeriods.includes(period)
+    ) {
+      errors.period =
+        "Period must be either upcoming or past";
+    }
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
+
+const validateBookingId = (bookingId) => {
+  const errors = {};
+
+  const parsedBookingId = Number(bookingId);
+
+  if (
+    !Number.isInteger(parsedBookingId) ||
+    parsedBookingId <= 0
+  ) {
+    errors.bookingId = "Invalid Booking ID";
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
+
 export {
-  validateCreateBooking
+  validateCreateBooking,
+  validateGetBookings,
+  validateBookingId
 };

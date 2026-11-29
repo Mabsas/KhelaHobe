@@ -5,6 +5,7 @@ const TIME_ZONE = "Asia/Dhaka";
 const BOOKING_INTERVAL_MINUTES = 15;
 const MINIMUM_BOOKING_DURATION_MINUTES = 60;
 const DURATION_INCREMENT_MINUTES = 30;
+const ADVANCE_PAYMENT_PERCENTAGE = 50;
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -82,7 +83,9 @@ const createBooking = async ({
   userId,
   resourceId,
   startTime,
-  durationMinutes
+  durationMinutes,
+  paymentMethod,
+  transactionId
 }) => {
   const parsedResourceId = Number(resourceId);
   const parsedDuration = Number(durationMinutes);
@@ -105,6 +108,26 @@ const createBooking = async ({
       400
     );
   }
+
+  // Validate payment information.
+  if (
+    typeof paymentMethod !== "string" ||
+    !paymentMethod.trim() ||
+    paymentMethod.trim().length > 30
+  ) {
+    throw createError("Valid payment method is required", 400);
+  }
+
+  if (
+    typeof transactionId !== "string" ||
+    !transactionId.trim() ||
+    transactionId.trim().length > 150
+  ) {
+    throw createError("Valid transaction ID is required", 400);
+  }
+
+  const parsedPaymentMethod = paymentMethod.trim();
+  const parsedTransactionId = transactionId.trim();
 
   const bookingStart = new Date(startTime);
 
@@ -305,12 +328,13 @@ const createBooking = async ({
     }
 
     // 13. Check for existing overlapping bookings.
+    // PENDING bookings also reserve their selected slots.
     const existingBookingResult = await client.query(
       `
         SELECT id
         FROM bookings
         WHERE resource_id = $1
-          AND status IN ('CONFIRMED', 'COMPLETED')
+          AND status IN ('PENDING', 'CONFIRMED', 'COMPLETED')
           AND start_time < $3
           AND end_time > $2
         LIMIT 1
@@ -329,22 +353,34 @@ const createBooking = async ({
       );
     }
 
-    // 14. Calculate the price.
-    // base_price is the hourly price.
-    // Example: 500 per hour for 90 minutes = 750.
+    // 14. Calculate the total price and 50% advance payment.
     const priceResult = await client.query(
       `
-        SELECT ROUND(
-          $1::numeric * $2::numeric / 60,
-          2
-        ) AS total_price
+        SELECT
+          ROUND(
+            $1::numeric * $2::numeric / 60,
+            2
+          ) AS total_price,
+
+          ROUND(
+            ROUND(
+              $1::numeric * $2::numeric / 60,
+              2
+            ) * $3::numeric / 100,
+            2
+          ) AS advance_amount
       `,
-      [resource.base_price, parsedDuration]
+      [
+        resource.base_price,
+        parsedDuration,
+        ADVANCE_PAYMENT_PERCENTAGE
+      ]
     );
 
     const totalPrice = priceResult.rows[0].total_price;
+    const advanceAmount = priceResult.rows[0].advance_amount;
 
-    // 15. Create the booking and confirm it immediately.
+    // 15. Create a pending booking with submitted payment details.
     const bookingResult = await client.query(
       `
         INSERT INTO bookings (
@@ -353,15 +389,23 @@ const createBooking = async ({
           start_time,
           end_time,
           total_price,
+          advance_amount,
+          payment_method,
+          transaction_id,
+          payment_status,
           status
         )
-        VALUES ($1, $2, $3, $4, $5, 'CONFIRMED')
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'PENDING', 'PENDING')
         RETURNING
           id,
           resource_id AS "resourceId",
           start_time AS "startTime",
           end_time AS "endTime",
           total_price AS "totalPrice",
+          advance_amount AS "advanceAmount",
+          payment_method AS "paymentMethod",
+          transaction_id AS "transactionId",
+          payment_status AS "paymentStatus",
           status,
           created_at AS "createdAt"
       `,
@@ -370,7 +414,10 @@ const createBooking = async ({
         parsedResourceId,
         startTime,
         bookingEnd.toISOString(),
-        totalPrice
+        totalPrice,
+        advanceAmount,
+        parsedPaymentMethod,
+        parsedTransactionId
       ]
     );
 
