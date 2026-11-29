@@ -49,14 +49,9 @@ const validateCreateResource = ({
     errors.basePrice = "Base price must be a number greater than or equal to zero";
   }
 
-  // Pricing type: required.
-  const allowedPricingTypes = ["PER_SLOT", "PER_HOUR"];
-
-  if (
-    typeof pricingType !== "string" ||
-    !allowedPricingTypes.includes(pricingType)
-  ) {
-    errors.pricingType = "Pricing type must be PER_SLOT or PER_HOUR";
+  // Pricing type: PER_HOUR only.
+  if (pricingType !== "PER_HOUR") {
+    errors.pricingType = "Pricing type must be PER_HOUR";
   }
 
   // Advance booking days: optional, defaults to 7 in the database.
@@ -160,9 +155,9 @@ const validateUpdateResource = (data = {}) => {
   // Validate pricing type if provided.
   if (
     data.pricingType !== undefined &&
-    !["PER_SLOT", "PER_HOUR"].includes(data.pricingType)
+    data.pricingType !== "PER_HOUR"
   ) {
-    errors.pricingType = "Pricing type must be PER_SLOT or PER_HOUR";
+    errors.pricingType = "Pricing type must be PER_HOUR";
   }
 
   // Validate advance booking days if provided.
