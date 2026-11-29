@@ -14,6 +14,10 @@ import {
   getCustomerBookingById
 } from "../services/bookingRetrievalService.js";
 
+import {
+  cancelCustomerBooking
+} from "../services/bookingCancellationService.js";
+
 // Create a new booking.
 const createBookingController = async (req, res, next) => {
   try {
@@ -105,8 +109,37 @@ const getCustomerBookingByIdController = async (req, res, next) => {
   }
 };
 
+// Cancel a pending booking belonging to the authenticated customer.
+const cancelCustomerBookingController = async (req, res, next) => {
+  try {
+    const validation = validateBookingId(req.params.bookingId);
+
+    if (!validation.isValid) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: validation.errors
+      });
+    }
+
+    const booking = await cancelCustomerBooking({
+      userId: req.user.userId,
+      bookingId: Number(req.params.bookingId)
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully. The advance payment is non-refundable.",
+      data: booking
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createBookingController,
   getCustomerBookingsController,
-  getCustomerBookingByIdController
+  getCustomerBookingByIdController,
+  cancelCustomerBookingController
 };
