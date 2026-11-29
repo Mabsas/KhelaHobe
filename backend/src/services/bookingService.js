@@ -2,7 +2,9 @@
 import pool from "../db/pool.js";
 
 const TIME_ZONE = "Asia/Dhaka";
-const BOOKING_INTERVAL_MINUTES = 30;
+const BOOKING_INTERVAL_MINUTES = 15;
+const MINIMUM_BOOKING_DURATION_MINUTES = 60;
+const DURATION_INCREMENT_MINUTES = 30;
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -92,6 +94,27 @@ const createBooking = async ({
     throw createError("Invalid Resource ID", 400);
   }
 
+  // Validate booking duration independently of the validator.
+  if (
+    !Number.isInteger(parsedDuration) ||
+    parsedDuration < MINIMUM_BOOKING_DURATION_MINUTES ||
+    parsedDuration % DURATION_INCREMENT_MINUTES !== 0
+  ) {
+    throw createError(
+      "Booking duration must be at least 60 minutes and increase in 30-minute increments",
+      400
+    );
+  }
+
+  const bookingStart = new Date(startTime);
+
+  if (
+    typeof startTime !== "string" ||
+    Number.isNaN(bookingStart.getTime())
+  ) {
+    throw createError("Invalid booking start time", 400);
+  }
+
   const client = await pool.connect();
 
   try {
@@ -139,8 +162,6 @@ const createBooking = async ({
     }
 
     // 4. Calculate the booking's end time.
-    const bookingStart = new Date(startTime);
-
     const bookingEnd = new Date(
       bookingStart.getTime() + parsedDuration * 60 * 1000
     );
@@ -237,14 +258,14 @@ const createBooking = async ({
       );
     }
 
-    // 11. Make sure the start time follows the 30-minute
+    // 11. Make sure the start time follows the 15-minute
     // interval used by this Venue's availability schedule.
     if (
       (bookingStartMinutes - openingMinutes) %
         BOOKING_INTERVAL_MINUTES !== 0
     ) {
       throw createError(
-        "Booking start time must follow the available 30-minute intervals",
+        "Booking start time must follow the available 15-minute intervals",
         400
       );
     }

@@ -39,9 +39,9 @@ const validateCreateBooking = ({
 
         if (!isValidDate) {
           errors.startTime = "Please provide a valid calendar date";
-        } else if (minutes % 30 !== 0) {
+        } else if (minutes % 15 !== 0) {
           errors.startTime =
-            "Start time must be on a 30-minute interval";
+            "Start time must be on a 15-minute interval";
         } else if (hours > 23 || minutes > 59) {
           errors.startTime = "Please provide a valid start time";
         }
