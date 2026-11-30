@@ -1,5 +1,6 @@
 
 import express from "express";
+import cors from "cors";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import testRoutes from "./routes/testRoutes.js";
@@ -25,8 +26,19 @@ import availabilityRoutes from "./routes/availabilityRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import ownerBookingRoutes from "./routes/ownerBookingRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import publicActivityRoutes from "./routes/publicActivityRoutes.js";
+import publicVenueRoutes from "./routes/publicVenueRoutes.js";
 
 const app = express();
+
+// Allow frontend application to access the backend
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
 
 // Parse incoming JSON request bodies
 app.use(express.json());
@@ -56,8 +68,8 @@ app.use("/api/v1", availabilityRoutes);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/owner", ownerBookingRoutes);
 app.use("/api/v1", reviewRoutes);
-
-
+app.use("/api/v1", publicActivityRoutes);
+app.use("/api/v1/public", publicVenueRoutes);
 
 
 
