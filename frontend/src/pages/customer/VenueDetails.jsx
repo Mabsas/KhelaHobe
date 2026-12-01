@@ -446,7 +446,11 @@ function VenueDetails() {
 
                         <BookingSummary
                             selectedResource={selectedResource}
+                            selectedDate={selectedDate}
+                            selectedSlot={selectedSlot}
+                            selectedDuration={selectedDuration}
                             formatPrice={formatPrice}
+                            formatTime={formatTime}
                             handleContinueBooking={handleContinueBooking}
                             bookingNotice={bookingNotice}
                         />
