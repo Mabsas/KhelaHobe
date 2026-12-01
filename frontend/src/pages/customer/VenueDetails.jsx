@@ -184,10 +184,10 @@ function VenueDetails() {
       <Navbar />
 
       {/* Breadcrumb */}
-      <div className="border-b border-blue-100/70 bg-white/75 backdrop-blur-xl">
+      <div className="bg-white/75 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-6 py-5 lg:px-8">
           <Link
-            to="/"
+            to="/Venues"
             className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
           >
             <ArrowLeft size={17} />

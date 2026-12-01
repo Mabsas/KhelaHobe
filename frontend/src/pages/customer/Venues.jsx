@@ -1,0 +1,489 @@
+
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Search,
+  MapPin,
+  Building2,
+  SlidersHorizontal,
+  ArrowRight,
+  ChevronRight,
+  RefreshCw,
+} from "lucide-react";
+
+import Navbar from "../../components/Navbar";
+import LocationSelector from "../../components/LocationSelector";
+import api from "../../services/api";
+
+const getActivityEmoji = (name = "") => {
+  const value = name.toLowerCase();
+
+  if (value.includes("badminton")) return "🏸";
+  if (value.includes("football")) return "⚽";
+  if (value.includes("cricket")) return "🏏";
+  if (value.includes("basketball")) return "🏀";
+  if (value.includes("gaming")) return "🎮";
+  if (value.includes("table tennis")) return "🏓";
+  if (value.includes("swimming")) return "🏊";
+
+  return "🏆";
+};
+
+const formatPrice = (price) => {
+  if (price === null || price === undefined) {
+    return "Price unavailable";
+  }
+
+  return `৳${Number(price).toLocaleString("en-BD")} / hour`;
+};
+
+function Venues() {
+  const [activities, setActivities] = useState([]);
+  const [venues, setVenues] = useState([]);
+
+  const [selectedActivityId, setSelectedActivityId] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState({
+    divisionId: "",
+    districtId: "",
+    areaId: "",
+  });
+
+  const [searchText, setSearchText] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [activityResponse, venueResponse] = await Promise.all([
+          api.get("/activities"),
+          api.get("/public/venues"),
+        ]);
+
+        setActivities(activityResponse.data.activities || []);
+        setVenues(venueResponse.data.data || []);
+      } catch (err) {
+        console.error("Failed to load venue discovery:", err);
+
+        setError(
+          err.response?.data?.message ||
+            "Unable to load venues. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInitialData();
+  }, []);
+
+  const handleSearch = async (event) => {
+    event.preventDefault();
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const params = {};
+
+      if (selectedActivityId) {
+        params.activityId = selectedActivityId;
+      }
+
+      if (selectedLocation.divisionId) {
+        params.divisionId = selectedLocation.divisionId;
+      }
+
+      if (selectedLocation.districtId) {
+        params.districtId = selectedLocation.districtId;
+      }
+
+      if (selectedLocation.areaId) {
+        params.areaId = selectedLocation.areaId;
+      }
+
+      if (searchText.trim()) {
+        params.search = searchText.trim();
+      }
+
+      const response = await api.get("/public/venues", { params });
+
+      setVenues(response.data.data || []);
+    } catch (err) {
+      console.error("Venue search failed:", err);
+
+      setVenues([]);
+      setError(
+        err.response?.data?.message ||
+          "Unable to search venues. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = async () => {
+    setSelectedActivityId("");
+    setSelectedLocation({
+      divisionId: "",
+      districtId: "",
+      areaId: "",
+    });
+    setSearchText("");
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/public/venues");
+      setVenues(response.data.data || []);
+    } catch (err) {
+      setError("Unable to reload venues.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <Navbar />
+
+      {/* Page heading */}
+      <section className="border-b border-slate-100 bg-slate-50/70">
+        <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+            <Link to="/" className="transition hover:text-blue-600">
+              Home
+            </Link>
+            <ChevronRight size={15} />
+            <span className="font-semibold text-slate-700">
+              Explore venues
+            </span>
+          </div>
+
+          <div className="mt-7 max-w-2xl">
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Discover your next game
+            </p>
+
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
+              Find your perfect
+              <span className="text-blue-600"> playing space.</span>
+            </h1>
+
+            <p className="mt-4 text-base leading-7 text-slate-500">
+              Explore approved sports and gaming venues across Bangladesh.
+              Find the right place, check its resources, and get ready to play.
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-8">
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">
+                {loading ? "..." : venues.length}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">Venues found</p>
+            </div>
+
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">
+                {activities.length || "..."}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">Activities</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Search and filters */}
+      <section className="mx-auto max-w-7xl px-6 pt-10 lg:px-8">
+        <form
+          onSubmit={handleSearch}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        >
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
+                <SlidersHorizontal size={20} />
+              </div>
+
+              <div>
+                <h2 className="font-bold text-slate-900">
+                  Find a venue
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Narrow down your search using filters.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
+            >
+              <RefreshCw size={15} />
+              Reset filters
+            </button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-4">
+              <label
+                htmlFor="activity"
+                className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500"
+              >
+                Activity
+              </label>
+
+              <select
+                id="activity"
+                value={selectedActivityId}
+                onChange={(event) =>
+                  setSelectedActivityId(event.target.value)
+                }
+                className="w-full bg-transparent text-sm font-medium text-slate-800 outline-none"
+              >
+                <option value="">All activities</option>
+
+                {activities.map((activity) => (
+                  <option key={activity.id} value={activity.id}>
+                    {activity.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 p-4">
+              <label
+                htmlFor="venue-search"
+                className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"
+              >
+                <Search size={14} />
+                Venue name or address
+              </label>
+
+              <input
+                id="venue-search"
+                type="text"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="Search by venue name or address..."
+                className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+              Location
+            </p>
+
+            <LocationSelector onChange={setSelectedLocation} />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-bold text-white shadow-lg shadow-blue-600/15 transition hover:bg-blue-700 disabled:opacity-60"
+          >
+            <Search size={19} />
+            {loading ? "Searching..." : "Search venues"}
+          </button>
+        </form>
+      </section>
+
+      {/* Venue listing */}
+      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Explore KhelaHobe
+            </p>
+
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+              Available venues
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {loading
+                ? "Loading venues..."
+                : `${venues.length} ${venues.length === 1 ? "venue" : "venues"} available`}
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="animate-pulse overflow-hidden rounded-2xl border border-slate-200"
+              >
+                <div className="h-52 bg-slate-200" />
+                <div className="space-y-3 p-5">
+                  <div className="h-5 w-2/3 rounded bg-slate-200" />
+                  <div className="h-3 w-1/2 rounded bg-slate-100" />
+                  <div className="h-10 rounded bg-slate-100" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center">
+            <Building2 size={32} className="mx-auto text-red-500" />
+            <h3 className="mt-4 font-bold text-red-800">
+              Unable to load venues
+            </h3>
+            <p className="mt-2 text-sm text-red-600">{error}</p>
+
+            <button
+              onClick={handleReset}
+              className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+            >
+              Try again
+            </button>
+          </div>
+        ) : venues.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-16 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <Building2 size={30} />
+            </div>
+
+            <h3 className="mt-5 text-xl font-bold text-slate-900">
+              No venues found
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+              We couldn't find any approved venues matching your filters.
+              Try another activity or location.
+            </p>
+
+            <button
+              onClick={handleReset}
+              className="mt-6 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+            >
+              Show all venues
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {venues.map((venue) => (
+              <article
+                key={venue.id}
+                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
+              >
+                <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#071426] via-blue-800 to-blue-500">
+                  {venue.primary_image ? (
+                    <img
+                      src={venue.primary_image}
+                      alt={venue.name}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center text-white">
+                      <span className="text-6xl">
+                        {getActivityEmoji(venue.activity_name)}
+                      </span>
+                      <span className="mt-3 text-sm font-semibold text-blue-100">
+                        {venue.activity_name}
+                      </span>
+                    </div>
+                  )}
+
+                  <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                    {venue.activity_name}
+                  </span>
+                </div>
+
+                <div className="p-5">
+                  <h3 className="text-xl font-bold text-slate-900 transition group-hover:text-blue-600">
+                    {venue.name}
+                  </h3>
+
+                  <div className="mt-3 flex items-start gap-2 text-sm text-slate-500">
+                    <MapPin
+                      size={17}
+                      className="mt-0.5 shrink-0 text-blue-600"
+                    />
+                    <span>
+                      {[
+                        venue.area_name,
+                        venue.district_name,
+                        venue.division_name,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") || venue.full_address}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">
+                    {venue.description ||
+                      venue.full_address ||
+                      "Explore this venue on KhelaHobe."}
+                  </p>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <div>
+                      <p className="text-xs text-slate-400">
+                        Starting price
+                      </p>
+                      <p className="mt-1 font-bold text-slate-900">
+                        {formatPrice(venue.starting_price)}
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="text-lg font-bold text-slate-900">
+                        {venue.resource_count ?? 0}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        Active resources
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={`/venues/${venue.id}`}
+                    className="mt-5 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                  >
+                    View venue details
+                    <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="bg-[#071426]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-12 text-center md:flex-row md:text-left lg:px-8">
+          <div>
+            <h2 className="text-2xl font-bold text-white">
+              Your next game is waiting.
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Discover a venue and make your next match happen.
+            </p>
+          </div>
+
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-400"
+          >
+            Back to home
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default Venues;

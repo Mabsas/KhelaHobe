@@ -1,0 +1,106 @@
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import api from "../services/api";
+
+const AuthContext = createContext(null);
+
+const TOKEN_KEY = "khelahobe_token";
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // Restore the user's session when the application loads.
+  useEffect(() => {
+    const restoreSession = async () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+
+      if (!token) {
+        setAuthLoading(false);
+        return;
+      }
+
+      try {
+        const response = await api.get("/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        setUser(response.data.data);
+      } catch (error) {
+        console.error("Session restoration failed:", error);
+        localStorage.removeItem(TOKEN_KEY);
+        setUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
+
+  // Log in an existing user.
+  const login = async (email, password) => {
+    const response = await api.post("/auth/login", {
+      email,
+      password,
+    });
+
+    const { user: loggedInUser, token } = response.data.data;
+
+    localStorage.setItem(TOKEN_KEY, token);
+    setUser(loggedInUser);
+
+    return loggedInUser;
+  };
+
+  // Register a new CUSTOMER or OWNER.
+  const register = async (name, email, password, role = "CUSTOMER") => {
+    const response = await api.post("/auth/register", {
+      name,
+      email,
+      password,
+      role,
+    });
+
+    return response.data.data;
+  };
+
+  // Log out the current user.
+  const logout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+  };
+
+  const value = {
+    user,
+    authLoading,
+    isAuthenticated: Boolean(user),
+    login,
+    register,
+    logout,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// Access authentication from any component.
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
+  return context;
+}
