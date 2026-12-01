@@ -1,12 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail, Trophy } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import { useAuth } from "../../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -39,13 +40,24 @@ function Login() {
     try {
       setLoading(true);
 
-      await login(formData.email.trim(), formData.password);
+      const loggedInUser = await login(
+        formData.email.trim(),
+        formData.password
+      );
 
-      navigate("/");
+      const redirectTo = location.state?.from?.pathname;
+
+      if (redirectTo) {
+        navigate(redirectTo, { replace: true });
+      } else if (loggedInUser.role === "CUSTOMER") {
+        navigate("/customer/dashboard", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Login failed. Please check your credentials and try again."
+        "Login failed. Please check your credentials and try again."
       );
     } finally {
       setLoading(false);
