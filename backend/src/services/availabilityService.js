@@ -320,7 +320,7 @@ const getResourceAvailability = async ({
       const matchingBlock = blockedSlotsResult.rows.find((block) =>
         hasOverlap(
           startTime,
-          minimumBookingEndTime,
+          endTime,
           block.start_time,
           block.end_time
         )
