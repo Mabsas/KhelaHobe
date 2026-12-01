@@ -1,4 +1,6 @@
+
 import { Clock3, ShieldCheck } from "lucide-react";
+import DurationSelector from "./DurationSelector";
 
 function AvailabilityPicker({
     selectedResource,
@@ -15,6 +17,8 @@ function AvailabilityPicker({
     selectedSlot,
     setSelectedSlot,
     formatTime,
+    selectedDuration,
+    setSelectedDuration,
 }) {
     return (
         <div className="rounded-2xl border border-white bg-white p-5 shadow-sm lg:col-span-2">
@@ -83,6 +87,7 @@ function AvailabilityPicker({
                                 onChange={(event) => {
                                     setSelectedDate(event.target.value);
                                     setSelectedSlot(null);
+                                    setSelectedDuration(60);
                                 }}
                                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:max-w-xs"
                             />
@@ -143,7 +148,10 @@ function AvailabilityPicker({
                                                         type="button"
                                                         key={slot.startTime}
                                                         disabled={!slot.available}
-                                                        onClick={() => setSelectedSlot(slot)}
+                                                        onClick={() => {
+                                                            setSelectedSlot(slot);
+                                                            setSelectedDuration(60);
+                                                        }}
                                                         title={
                                                             slot.unavailableReason ||
                                                             slot.blockReason ||
@@ -184,6 +192,15 @@ function AvailabilityPicker({
                                                     No booking slots are available for this date.
                                                 </p>
                                             )}
+                                        </div>
+
+                                        <div className="border-t border-slate-100 pt-5">
+                                            <DurationSelector
+                                                selectedSlot={selectedSlot}
+                                                selectedDuration={selectedDuration}
+                                                setSelectedDuration={setSelectedDuration}
+                                                availability={availability}
+                                            />
                                         </div>
                                     </>
                                 )}

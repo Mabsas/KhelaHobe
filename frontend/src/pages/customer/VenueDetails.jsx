@@ -110,6 +110,7 @@ function VenueDetails() {
     const [availabilityLoading, setAvailabilityLoading] = useState(false);
     const [availabilityError, setAvailabilityError] = useState("");
     const [selectedSlot, setSelectedSlot] = useState(null);
+    const [selectedDuration, setSelectedDuration] = useState(60);
 
     // Fetch venue details and reviews.
     useEffect(() => {
@@ -123,6 +124,7 @@ function VenueDetails() {
                 // Reset booking and gallery state when the venue changes.
                 setSelectedResourceId(null);
                 setSelectedSlot(null);
+                setSelectedDuration(60);
                 setBookingNotice("");
                 setActiveImage(0);
                 setAvailability(null);
@@ -147,7 +149,7 @@ function VenueDetails() {
                 if (isMounted) {
                     setError(
                         err.response?.data?.message ||
-                            "Unable to load this venue. Please try again."
+                        "Unable to load this venue. Please try again."
                     );
                 }
             } finally {
@@ -203,7 +205,7 @@ function VenueDetails() {
                 if (isMounted) {
                     setAvailabilityError(
                         err.response?.data?.message ||
-                            "Unable to load availability. Please try again."
+                        "Unable to load availability. Please try again."
                     );
                 }
             } finally {
@@ -286,9 +288,9 @@ function VenueDetails() {
     const handleSelectResource = (resourceId) => {
         setSelectedResourceId(resourceId);
         setSelectedSlot(null);
+        setSelectedDuration(60);
         setBookingNotice("");
     };
-
     const handleContinueBooking = () => {
         if (!selectedResource) {
             document
@@ -438,6 +440,8 @@ function VenueDetails() {
                             selectedSlot={selectedSlot}
                             setSelectedSlot={setSelectedSlot}
                             formatTime={formatTime}
+                            selectedDuration={selectedDuration}
+                            setSelectedDuration={setSelectedDuration}
                         />
 
                         <BookingSummary
