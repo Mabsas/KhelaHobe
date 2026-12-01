@@ -69,6 +69,31 @@ function LoadingPage() {
     );
 }
 
+const getBangladeshDate = () => {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
+};
+
+const addDaysToDate = (dateString, days) => {
+    const [year, month, day] = dateString.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day + days));
+
+    return date.toISOString().split("T")[0];
+};
+
+const formatTime = (dateTime) => {
+    return new Date(dateTime).toLocaleTimeString("en-BD", {
+        timeZone: "Asia/Dhaka",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    });
+};
+
 function VenueDetails() {
     const { venueId } = useParams();
     const navigate = useNavigate();
@@ -83,6 +108,12 @@ function VenueDetails() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [activeImage, setActiveImage] = useState(0);
+
+    const [selectedDate, setSelectedDate] = useState(getBangladeshDate());
+    const [availability, setAvailability] = useState(null);
+    const [availabilityLoading, setAvailabilityLoading] = useState(false);
+    const [availabilityError, setAvailabilityError] = useState("");
+    const [selectedSlot, setSelectedSlot] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -125,6 +156,59 @@ function VenueDetails() {
         };
     }, [venueId]);
 
+    const resources = venue?.resources || [];
+
+    const selectedResource = resources.find(
+        (resource) => String(resource.id) === String(selectedResourceId)
+    );
+
+    useEffect(() => {
+        if (!selectedResource || !user || user.role !== "CUSTOMER") {
+            setAvailability(null);
+            setAvailabilityError("");
+            setAvailabilityLoading(false);
+            return;
+        }
+
+        let isMounted = true;
+
+        const fetchAvailability = async () => {
+            try {
+                setAvailabilityLoading(true);
+                setAvailabilityError("");
+                setAvailability(null);
+
+                const response = await api.get(
+                    `/venues/${venueId}/resources/${selectedResource.id}/availability`,
+                    {
+                        params: { date: selectedDate },
+                    }
+                );
+
+                if (isMounted) {
+                    setAvailability(response.data.data);
+                }
+            } catch (err) {
+                if (isMounted) {
+                    setAvailabilityError(
+                        err.response?.data?.message ||
+                        "Unable to load availability. Please try again."
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setAvailabilityLoading(false);
+                }
+            }
+        };
+
+        fetchAvailability();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [venueId, selectedResourceId, selectedDate, user]);
+
     if (loading) return <LoadingPage />;
 
     if (error || !venue) {
@@ -158,7 +242,6 @@ function VenueDetails() {
     }
 
     const venueImages = venue.images || [];
-    const resources = venue.resources || [];
     const reviewList = reviews?.reviews || [];
 
     const averageRating = Number(reviews?.summary?.averageRating || 0);
@@ -186,12 +269,10 @@ function VenueDetails() {
         });
     };
 
-    const selectedResource = resources.find(
-        (resource) => String(resource.id) === String(selectedResourceId)
-    );
 
     const handleSelectResource = (resourceId) => {
         setSelectedResourceId(resourceId);
+        setSelectedSlot(null);
         setBookingNotice("");
     };
 
@@ -480,139 +561,139 @@ function VenueDetails() {
                 </div>
 
                 {/* Resources */}
-                    <div id="available-resources" className="border-t border-slate-100 pt-8">
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
-                                    What you can book
-                                </p>
-                                <h2 className="mt-2 text-2xl font-bold text-slate-950">
-                                    Available resources
-                                </h2>
-                            </div>
-
-                            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700">
-                                {resources.length} {resources.length === 1 ? "resource" : "resources"}
-                            </span>
+                <div id="available-resources" className="border-t border-slate-100 pt-8">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                                What you can book
+                            </p>
+                            <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                                Available resources
+                            </h2>
                         </div>
 
-                        {resources.length === 0 ? (
-                            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-12 text-center">
-                                <Gamepad2 size={32} className="mx-auto text-slate-400" />
-                                <h3 className="mt-4 font-bold text-slate-800">
-                                    No resources available
-                                </h3>
-                                <p className="mt-2 text-sm text-slate-500">
-                                    This venue has not added any bookable resources yet.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                                {resources.map((resource) => (
-                                    <article
-                                        key={resource.id}
-                                        className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition ${String(selectedResourceId) === String(resource.id)
-                                                ? "border-blue-500 ring-2 ring-blue-100 shadow-lg shadow-blue-100/40"
-                                                : "border-slate-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/40"
-                                            }`}
-                                    >
-                                        <div className="relative h-48 bg-gradient-to-br from-[#071426] to-blue-800">
-                                            {resource.images?.[0]?.image_url ? (
-                                                <img
-                                                    src={resource.images[0].image_url}
-                                                    alt={resource.name}
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="flex h-full items-center justify-center text-5xl">
-                                                    {getActivityEmoji(venue.activity_name)}
-                                                </div>
-                                            )}
+                        <span className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700">
+                            {resources.length} {resources.length === 1 ? "resource" : "resources"}
+                        </span>
+                    </div>
 
-                                            <span className="absolute left-4 top-4 rounded-full bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
-                                                Available resource
-                                            </span>
-                                        </div>
-
-                                        <div className="flex flex-1 flex-col p-5">
-                                            <h3 className="text-lg font-bold text-slate-900">
-                                                {resource.name}
-                                            </h3>
-
-                                            {resource.description && (
-                                                <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
-                                                    {resource.description}
-                                                </p>
-                                            )}
-
-                                            <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
-                                                {resource.capacity && (
-                                                    <span className="flex items-center gap-1.5">
-                                                        <Users size={15} />
-                                                        Capacity: {resource.capacity}
-                                                    </span>
-                                                )}
-
-                                                {resource.games?.length > 0 && (
-                                                    <span className="flex items-center gap-1.5">
-                                                        <Gamepad2 size={15} />
-                                                        {resource.games.length} games
-                                                    </span>
-                                                )}
+                    {resources.length === 0 ? (
+                        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-12 text-center">
+                            <Gamepad2 size={32} className="mx-auto text-slate-400" />
+                            <h3 className="mt-4 font-bold text-slate-800">
+                                No resources available
+                            </h3>
+                            <p className="mt-2 text-sm text-slate-500">
+                                This venue has not added any bookable resources yet.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                            {resources.map((resource) => (
+                                <article
+                                    key={resource.id}
+                                    className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition ${String(selectedResourceId) === String(resource.id)
+                                        ? "border-blue-500 ring-2 ring-blue-100 shadow-lg shadow-blue-100/40"
+                                        : "border-slate-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/40"
+                                        }`}
+                                >
+                                    <div className="relative h-48 bg-gradient-to-br from-[#071426] to-blue-800">
+                                        {resource.images?.[0]?.image_url ? (
+                                            <img
+                                                src={resource.images[0].image_url}
+                                                alt={resource.name}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full items-center justify-center text-5xl">
+                                                {getActivityEmoji(venue.activity_name)}
                                             </div>
+                                        )}
+
+                                        <span className="absolute left-4 top-4 rounded-full bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                                            Available resource
+                                        </span>
+                                    </div>
+
+                                    <div className="flex flex-1 flex-col p-5">
+                                        <h3 className="text-lg font-bold text-slate-900">
+                                            {resource.name}
+                                        </h3>
+
+                                        {resource.description && (
+                                            <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
+                                                {resource.description}
+                                            </p>
+                                        )}
+
+                                        <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
+                                            {resource.capacity && (
+                                                <span className="flex items-center gap-1.5">
+                                                    <Users size={15} />
+                                                    Capacity: {resource.capacity}
+                                                </span>
+                                            )}
 
                                             {resource.games?.length > 0 && (
-                                                <div className="mt-4 flex flex-wrap gap-2">
-                                                    {resource.games.map((game) => (
-                                                        <span
-                                                            key={game.id}
-                                                            className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700"
-                                                        >
-                                                            {game.name}
-                                                        </span>
-                                                    ))}
-                                                </div>
+                                                <span className="flex items-center gap-1.5">
+                                                    <Gamepad2 size={15} />
+                                                    {resource.games.length} games
+                                                </span>
                                             )}
-                                            <div className="mt-auto border-t border-slate-100 pt-4">
-                                                <div className="flex items-end justify-between">
-                                                    <div>
-                                                        <p className="text-xs text-slate-400">Starting from</p>
-                                                        <p className="mt-1 text-xl font-extrabold text-slate-950">
-                                                            {formatPrice(resource.base_price)}
-                                                            <span className="ml-1 text-xs font-medium text-slate-400">
-                                                                / hour
-                                                            </span>
-                                                        </p>
-                                                    </div>
+                                        </div>
 
-                                                    <span className="text-xs font-semibold text-emerald-600">
-                                                        Active
+                                        {resource.games?.length > 0 && (
+                                            <div className="mt-4 flex flex-wrap gap-2">
+                                                {resource.games.map((game) => (
+                                                    <span
+                                                        key={game.id}
+                                                        className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700"
+                                                    >
+                                                        {game.name}
                                                     </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                        <div className="mt-auto border-t border-slate-100 pt-4">
+                                            <div className="flex items-end justify-between">
+                                                <div>
+                                                    <p className="text-xs text-slate-400">Starting from</p>
+                                                    <p className="mt-1 text-xl font-extrabold text-slate-950">
+                                                        {formatPrice(resource.base_price)}
+                                                        <span className="ml-1 text-xs font-medium text-slate-400">
+                                                            / hour
+                                                        </span>
+                                                    </p>
                                                 </div>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleSelectResource(resource.id)}
-                                                    className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${String(selectedResourceId) === String(resource.id)
-                                                            ? "bg-blue-600 text-white hover:bg-blue-700"
-                                                            : "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
-                                                        }`}
-                                                >
-                                                    {String(selectedResourceId) === String(resource.id)
-                                                        ? "Selected"
-                                                        : "Select this resource"}
-
-                                                    {String(selectedResourceId) === String(resource.id) && (
-                                                        <ShieldCheck size={17} />
-                                                    )}
-                                                </button>
+                                                <span className="text-xs font-semibold text-emerald-600">
+                                                    Active
+                                                </span>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleSelectResource(resource.id)}
+                                                className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${String(selectedResourceId) === String(resource.id)
+                                                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                                                    : "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                                    }`}
+                                            >
+                                                {String(selectedResourceId) === String(resource.id)
+                                                    ? "Selected"
+                                                    : "Select this resource"}
+
+                                                {String(selectedResourceId) === String(resource.id) && (
+                                                    <ShieldCheck size={17} />
+                                                )}
+                                            </button>
                                         </div>
-                                    </article>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </div>
 
                 {/* Full-width booking workspace. Availability controls will be added next. */}
                 <section
@@ -655,24 +736,155 @@ function VenueDetails() {
                             <p className="text-sm font-bold text-slate-900">
                                 Booking availability
                             </p>
-                            <div className="mt-4 flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-blue-200 bg-blue-50/50 px-5 py-8 text-center">
-                                <Clock3 size={28} className="text-blue-500" />
-                                <h3 className="mt-3 font-bold text-slate-800">
-                                    {selectedResource ? "Availability calendar coming next" : "Choose a resource first"}
-                                </h3>
-                                <p className="mt-2 max-w-lg text-sm leading-6 text-slate-500">
-                                    {selectedResource
-                                        ? "Once we connect the availability API, you will be able to choose a date and see live available time slots here."
-                                        : "Select one of the resources above. Its booking calendar and available time slots will appear here."}
-                                </p>
-                                {!selectedResource && (
-                                    <button
-                                        type="button"
-                                        onClick={() => document.getElementById("available-resources")?.scrollIntoView({ behavior: "smooth", block: "center" })}
-                                        className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-                                    >
-                                        Browse resources
-                                    </button>
+                            <div className="mt-4 space-y-5">
+
+                                {!selectedResource ? (
+                                    <div className="rounded-xl border border-dashed border-blue-200 bg-blue-50/50 px-5 py-10 text-center">
+                                        <Clock3 size={28} className="mx-auto text-blue-500" />
+                                        <h3 className="mt-3 font-bold text-slate-800">
+                                            Choose a resource first
+                                        </h3>
+                                        <p className="mt-2 text-sm text-slate-500">
+                                            Select a resource above to see its booking availability.
+                                        </p>
+                                    </div>
+                                ) : !user || user.role !== "CUSTOMER" ? (
+                                    <div className="rounded-xl border border-dashed border-blue-200 bg-blue-50/50 px-5 py-10 text-center">
+                                        <ShieldCheck size={28} className="mx-auto text-blue-500" />
+                                        <h3 className="mt-3 font-bold text-slate-800">
+                                            Customer login required
+                                        </h3>
+                                        <p className="mt-2 text-sm text-slate-500">
+                                            Log in with a customer account to check live availability.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate("/login", {
+                                                state: { from: routerLocation },
+                                            })}
+                                            className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+                                        >
+                                            Log in
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div>
+                                            <label
+                                                htmlFor="booking-date"
+                                                className="mb-2 block text-sm font-semibold text-slate-700"
+                                            >
+                                                Select booking date
+                                            </label>
+
+                                            <input
+                                                id="booking-date"
+                                                type="date"
+                                                value={selectedDate}
+                                                min={getBangladeshDate()}
+                                                max={addDaysToDate(
+                                                    getBangladeshDate(),
+                                                    availability?.advanceBookingDays ??
+                                                    selectedResource.advance_booking_days ??
+                                                    7
+                                                )}
+                                                onChange={(event) => {
+                                                    setSelectedDate(event.target.value);
+                                                    setSelectedSlot(null);
+                                                }}
+                                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:max-w-xs"
+                                            />
+                                        </div>
+
+                                        {availabilityLoading && (
+                                            <div className="rounded-xl bg-blue-50 px-5 py-8 text-center">
+                                                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+                                                <p className="mt-3 text-sm font-medium text-slate-600">
+                                                    Checking live availability...
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        {availabilityError && (
+                                            <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+                                                {availabilityError}
+                                            </div>
+                                        )}
+
+                                        {!availabilityLoading && availability && (
+                                            <>
+                                                {!availability.isOpen ? (
+                                                    <div className="rounded-xl border border-amber-100 bg-amber-50 p-5 text-center">
+                                                        <Clock3 className="mx-auto text-amber-600" size={26} />
+                                                        <h3 className="mt-2 font-bold text-amber-900">
+                                                            Venue closed on this date
+                                                        </h3>
+                                                        <p className="mt-1 text-sm text-amber-700">
+                                                            Please choose another date.
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <div className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                                                            Operating hours:{" "}
+                                                            <strong>
+                                                                {availability.openingTime?.slice(0, 5)}
+                                                                {" – "}
+                                                                {availability.closingTime?.slice(0, 5)}
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <h3 className="text-sm font-bold text-slate-900">
+                                                                Available starting times
+                                                            </h3>
+
+                                                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                                                                {availability.slots.map((slot) => (
+                                                                    <button
+                                                                        type="button"
+                                                                        key={slot.startTime}
+                                                                        disabled={!slot.available}
+                                                                        onClick={() => setSelectedSlot(slot)}
+                                                                        title={
+                                                                            slot.unavailableReason ||
+                                                                            slot.blockReason ||
+                                                                            ""
+                                                                        }
+                                                                        className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold transition duration-200 ${!slot.available
+                                                                            ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                                                                            : selectedSlot?.startTime === slot.startTime
+                                                                                ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-600/20 ring-2 ring-blue-200"
+                                                                                : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-blue-400 hover:bg-blue-50"
+                                                                            }`}
+                                                                    >
+                                                                        {formatTime(slot.startTime)}
+
+                                                                        <p className={`mt-1 text-[10px] font-medium ${selectedSlot?.startTime === slot.startTime
+                                                                            ? "text-blue-100"
+                                                                            : ""
+                                                                            }`}>
+                                                                            {!slot.available
+                                                                                ? "Unavailable"
+                                                                                : selectedSlot?.startTime === slot.startTime
+                                                                                    ? "Selected"
+                                                                                    : "Available"}
+                                                                        </p>
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+
+                                                            {availability.slots.length === 0 && (
+                                                                <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                                                                    No booking slots are available for this date.
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         </div>
