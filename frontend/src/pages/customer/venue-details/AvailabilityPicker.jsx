@@ -1,6 +1,66 @@
 
-import { Clock3, ShieldCheck } from "lucide-react";
+import {
+    Clock3,
+    ShieldCheck,
+    CalendarDays,
+    Ban,
+    CheckCircle2,
+} from "lucide-react";
+
 import DurationSelector from "./DurationSelector";
+
+function getSlotStatus(slot) {
+    if (slot.available) {
+        return {
+            label: "Available",
+            className:
+                "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-100",
+            icon: null,
+        };
+    }
+
+    switch (slot.unavailableReason) {
+        case "BOOKED":
+            return {
+                label: "Booked",
+                className:
+                    "cursor-not-allowed border-red-200 bg-red-50 text-red-700",
+                icon: CalendarDays,
+            };
+
+        case "BLOCKED":
+            return {
+                label: "Blocked by owner",
+                className:
+                    "cursor-not-allowed border-red-200 bg-red-50 text-red-700",
+                icon: Ban,
+            };
+
+        case "PAST":
+            return {
+                label: "Past",
+                className:
+                    "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400",
+                icon: Clock3,
+            };
+
+        case "ADVANCE_BOOKING_LIMIT":
+            return {
+                label: "Outside booking window",
+                className:
+                    "cursor-not-allowed border-amber-200 bg-amber-50 text-amber-700",
+                icon: Clock3,
+            };
+
+        default:
+            return {
+                label: "Unavailable",
+                className:
+                    "cursor-not-allowed border-red-200 bg-red-50 text-red-700",
+                icon: Ban,
+            };
+    }
+}
 
 function AvailabilityPicker({
     selectedResource,
@@ -143,54 +203,101 @@ function AvailabilityPicker({
                                             </h3>
 
                                             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                                                {availability.slots.map((slot) => (
-                                                    <button
-                                                        type="button"
-                                                        key={slot.startTime}
-                                                        disabled={!slot.available}
-                                                        onClick={() => {
-                                                            setSelectedSlot(slot);
-                                                            setSelectedDuration(60);
-                                                        }}
-                                                        title={
-                                                            slot.unavailableReason ||
-                                                            slot.blockReason ||
-                                                            ""
-                                                        }
-                                                        className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold transition duration-200 ${
-                                                            !slot.available
-                                                                ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
-                                                                : selectedSlot?.startTime ===
-                                                                    slot.startTime
-                                                                  ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-600/20 ring-2 ring-blue-200"
-                                                                  : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-blue-400 hover:bg-blue-50"
-                                                        }`}
-                                                    >
-                                                        {formatTime(slot.startTime)}
+                                                {availability.slots.map((slot) => {
+                                                    const status = getSlotStatus(slot);
+                                                    const StatusIcon = status.icon;
 
-                                                        <p
-                                                            className={`mt-1 text-[10px] font-medium ${
-                                                                selectedSlot?.startTime ===
-                                                                slot.startTime
-                                                                    ? "text-blue-100"
-                                                                    : ""
+                                                    const isSelected =
+                                                        selectedSlot?.startTime ===
+                                                        slot.startTime;
+
+                                                    return (
+                                                        <button
+                                                            type="button"
+                                                            key={slot.startTime}
+                                                            disabled={!slot.available}
+                                                            onClick={() => {
+                                                                setSelectedSlot(slot);
+                                                                setSelectedDuration(60);
+                                                            }}
+                                                            title={
+                                                                slot.unavailableReason ||
+                                                                slot.blockReason ||
+                                                                ""
+                                                            }
+                                                            className={`rounded-xl border px-3 py-3 text-center transition duration-200 ${
+                                                                isSelected
+                                                                    ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-600/20 ring-2 ring-blue-200"
+                                                                    : status.className
                                                             }`}
                                                         >
-                                                            {!slot.available
-                                                                ? "Unavailable"
-                                                                : selectedSlot?.startTime ===
-                                                                    slot.startTime
-                                                                  ? "Selected"
-                                                                  : "Available"}
-                                                        </p>
-                                                    </button>
-                                                ))}
+                                                            <span className="block text-sm font-semibold">
+                                                                {formatTime(slot.startTime)}
+                                                            </span>
+
+                                                            <span
+                                                                className={`mt-1 flex items-center justify-center gap-1 text-[10px] font-medium ${
+                                                                    isSelected
+                                                                        ? "text-blue-100"
+                                                                        : ""
+                                                                }`}
+                                                            >
+                                                                {isSelected ? (
+                                                                    <>
+                                                                        <CheckCircle2 size={11} />
+                                                                        Selected
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        {StatusIcon && (
+                                                                            <StatusIcon size={11} />
+                                                                        )}
+                                                                        {status.label}
+                                                                    </>
+                                                                )}
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
 
                                             {availability.slots.length === 0 && (
                                                 <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
                                                     No booking slots are available for this date.
                                                 </p>
+                                            )}
+
+                                            {/* Availability legend */}
+                                            {availability.slots.length > 0 && (
+                                                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 border-t border-slate-100 pt-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="h-3 w-3 rounded-sm border border-emerald-300 bg-emerald-100" />
+                                                        <span className="text-xs text-slate-600">
+                                                            Available
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="h-3 w-3 rounded-sm border border-red-300 bg-red-100" />
+                                                        <span className="text-xs text-slate-600">
+                                                            Booked
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        <Ban size={13} className="text-red-600" />
+                                                        <span className="text-xs text-slate-600">
+                                                            Blocked by owner
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="h-3 w-3 rounded-sm border border-blue-500 bg-blue-600" />
+                                                        <span className="text-xs text-slate-600">
+                                                            Selected
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             )}
                                         </div>
 
