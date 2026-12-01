@@ -234,7 +234,7 @@ const getResourceAvailability = async ({
 
       WHERE resource_id = $1
 
-        AND status IN ('CONFIRMED', 'COMPLETED')
+        AND status IN ('PENDING','CONFIRMED', 'COMPLETED')
 
         AND start_time < $3::timestamptz
         AND end_time > $2::timestamptz
