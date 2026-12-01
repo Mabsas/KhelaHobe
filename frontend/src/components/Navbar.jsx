@@ -1,22 +1,47 @@
 
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { Trophy, Menu, X, ArrowUpRight } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  Trophy,
+  Menu,
+  X,
+  ArrowUpRight,
+  LayoutDashboard,
+  LogOut,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Explore Venues", path: "/venues" },
   ];
 
+  const dashboardPath = {
+    CUSTOMER: "/customer/dashboard",
+    OWNER: "/owner/dashboard",
+    SUPER_ADMIN: "/admin/dashboard",
+  };
+
+  const userDashboard = dashboardPath[user?.role] || "/";
+
   const linkClass = ({ isActive }) =>
-    `text-sm font-semibold transition-colors duration-200 ${
-      isActive
-        ? "text-blue-600"
-        : "text-slate-600 hover:text-blue-600"
+    `text-sm font-semibold transition-colors duration-200 ${isActive
+      ? "text-blue-600"
+      : "text-slate-600 hover:text-blue-600"
     }`;
+
+  const handleLogout = () => {
+    logout();
+    setMobileMenuOpen(false);
+    navigate("/", { replace: true });
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
@@ -56,7 +81,7 @@ function Navbar() {
           ))}
 
           <a
-            href="#activities"
+            href="/#activities"
             className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
           >
             Activities
@@ -64,25 +89,76 @@ function Navbar() {
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600"
-          >
-            Log in
-          </Link>
+        <AnimatePresence mode="wait" initial={false}>
+          {!isAuthenticated ? (
+            <motion.div
+              key="guest-actions"
+              className="hidden items-center gap-3 md:flex"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Link
+                to="/login"
+                className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
+              >
+                Log in
+              </Link>
 
-          <Link
-            to="/register"
-            className="group flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-600/25"
-          >
-            Get Started
-            <ArrowUpRight
-              size={16}
-              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
-        </div>
+              <Link
+                to="/register"
+                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700"
+              >
+                Get Started
+              </Link>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="user-actions"
+              className="hidden items-center gap-4 md:flex"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            >
+              {/* Dashboard */}
+              <Link
+                to={userDashboard}
+                className="flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:text-blue-600"
+              >
+                <LayoutDashboard size={16} />
+                Dashboard
+              </Link>
+
+              {/* User Profile */}
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white shadow-sm">
+                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="max-w-[130px] truncate text-sm font-bold text-slate-800">
+                    {user?.name || "User"}
+                  </span>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    {user?.role?.replace("_", " ")}
+                  </span>
+                </div>
+              </div>
+
+              {/* Logout */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-red-600"
+              >
+                <LogOut size={16} />
+                Logout
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Mobile Menu Toggle */}
         <button
@@ -113,29 +189,68 @@ function Navbar() {
             ))}
 
             <a
-              href="#activities"
+              href="/#activities"
               onClick={() => setMobileMenuOpen(false)}
               className="text-sm font-semibold text-slate-600"
             >
               Activities
             </a>
 
-            <div className="flex gap-3 border-t border-slate-100 pt-4">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-700"
-              >
-                Log in
-              </Link>
+            <div className="border-t border-slate-100 pt-4">
+              {isAuthenticated ? (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3 rounded-xl bg-blue-50 p-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-bold text-white">
+                      {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
 
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 rounded-xl bg-blue-600 py-3 text-center text-sm font-bold text-white"
-              >
-                Get Started
-              </Link>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-800">
+                        {user?.name}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {user?.role?.replace("_", " ")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={userDashboard}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700"
+                  >
+                    <LayoutDashboard size={17} />
+                    Dashboard
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600"
+                  >
+                    <LogOut size={17} />
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-3">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-700"
+                  >
+                    Log in
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-xl bg-blue-600 py-3 text-center text-sm font-bold text-white"
+                  >
+                    Get Started
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Home from "./pages/Home";
 import VenueDetails from "./pages/customer/VenueDetails";
@@ -7,6 +7,7 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
 
 function CustomerDashboardTest() {
   return (
@@ -34,25 +35,32 @@ function NotFound() {
 }
 
 function App() {
+  const location = useLocation();
+
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<Home />} />
-      <Route path="/venues" element={<Venues />} />
-      <Route path="/venues/:venueId" element={<VenueDetails />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+    <div key={location.pathname} className="kh-page-transition">
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/venues" element={<Venues />} />
+        <Route path="/venues/:venueId" element={<VenueDetails />} />
+        {/* Guest-only authentication routes */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
 
-      {/* Protected customer routes */}
-      <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
-        <Route
-          path="/customer/dashboard"
-          element={<CustomerDashboardTest />}
-        />
-      </Route>
+        {/* Protected customer routes */}
+        <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
+          <Route
+            path="/customer/dashboard"
+            element={<CustomerDashboardTest />}
+          />
+        </Route>
 
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </div>
   );
 }
 
