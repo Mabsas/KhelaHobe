@@ -340,7 +340,7 @@ const getResourceAvailability = async ({
       const isBooked = bookingsResult.rows.some((booking) =>
         hasOverlap(
           startTime,
-          minimumBookingEndTime,
+          endTime,
           booking.start_time,
           booking.end_time
         )
