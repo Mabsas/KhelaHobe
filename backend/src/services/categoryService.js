@@ -1,14 +1,31 @@
+
 import pool from "../db/pool.js";
 
 const createCategory = async ({ name }) => {
-  // 1. Check whether the category already exists
+  // 1. Normalize and validate the category name
+  const normalizedName =
+    typeof name === "string" ? name.trim().toLowerCase() : "";
+
+  if (!["indoor", "outdoor"].includes(normalizedName)) {
+    const error = new Error(
+      "Category must be either Indoor or Outdoor"
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // 2. Use the canonical category name
+  const categoryName =
+    normalizedName === "indoor" ? "Indoor" : "Outdoor";
+
+  // 3. Check whether the category already exists
   const existingCategory = await pool.query(
     `
       SELECT id
       FROM categories
       WHERE LOWER(TRIM(name)) = LOWER(TRIM($1))
     `,
-    [name]
+    [categoryName]
   );
 
   if (existingCategory.rows.length > 0) {
@@ -17,7 +34,7 @@ const createCategory = async ({ name }) => {
     throw error;
   }
 
-  // 2. Create the category
+  // 4. Create the category
   const result = await pool.query(
     `
       INSERT INTO categories (name)
@@ -28,7 +45,7 @@ const createCategory = async ({ name }) => {
         created_at,
         updated_at
     `,
-    [name.trim()]
+    [categoryName]
   );
 
   return result.rows[0];
@@ -51,7 +68,23 @@ const getAllCategories = async () => {
 };
 
 const updateCategory = async ({ categoryId, name }) => {
-  // 1. Check whether the category exists
+  // 1. Normalize and validate the category name
+  const normalizedName =
+    typeof name === "string" ? name.trim().toLowerCase() : "";
+
+  if (!["indoor", "outdoor"].includes(normalizedName)) {
+    const error = new Error(
+      "Category must be either Indoor or Outdoor"
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // 2. Use the canonical category name
+  const categoryName =
+    normalizedName === "indoor" ? "Indoor" : "Outdoor";
+
+  // 3. Check whether the category exists
   const existingCategory = await pool.query(
     `
       SELECT id, name
@@ -67,7 +100,7 @@ const updateCategory = async ({ categoryId, name }) => {
     throw error;
   }
 
-  // 2. Check whether another category already has this name
+  // 4. Check whether another category already has this name
   const duplicateCategory = await pool.query(
     `
       SELECT id
@@ -75,7 +108,7 @@ const updateCategory = async ({ categoryId, name }) => {
       WHERE LOWER(TRIM(name)) = LOWER(TRIM($1))
         AND id <> $2
     `,
-    [name, categoryId]
+    [categoryName, categoryId]
   );
 
   if (duplicateCategory.rows.length > 0) {
@@ -84,7 +117,7 @@ const updateCategory = async ({ categoryId, name }) => {
     throw error;
   }
 
-  // 3. Update the category
+  // 5. Update the category
   const result = await pool.query(
     `
       UPDATE categories
@@ -97,11 +130,12 @@ const updateCategory = async ({ categoryId, name }) => {
         created_at,
         updated_at
     `,
-    [name.trim(), categoryId]
+    [categoryName, categoryId]
   );
 
   return result.rows[0];
 };
+
 export {
   createCategory,
   getAllCategories,
