@@ -24,6 +24,7 @@ import AvailabilityPicker from "./venue-details/AvailabilityPicker";
 import BookingSummary from "./venue-details/BookingSummary";
 import VenueReviews from "./venue-details/VenueReviews";
 import VenueCTA from "./venue-details/VenueCTA";
+import BookingForm from "./venue-details/BookingForm";
 
 
 const formatPrice = (price) => {
@@ -109,8 +110,15 @@ function VenueDetails() {
     const [availability, setAvailability] = useState(null);
     const [availabilityLoading, setAvailabilityLoading] = useState(false);
     const [availabilityError, setAvailabilityError] = useState("");
+    const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [selectedDuration, setSelectedDuration] = useState(60);
+    const [showBookingForm, setShowBookingForm] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState("");
+    const [transactionId, setTransactionId] = useState("");
+    const [bookingSubmitting, setBookingSubmitting] = useState(false);
+    const [bookingError, setBookingError] = useState("");
+    const [bookingSuccess, setBookingSuccess] = useState(null);
 
     // Fetch venue details and reviews.
     useEffect(() => {
@@ -220,7 +228,7 @@ function VenueDetails() {
         return () => {
             isMounted = false;
         };
-    }, [venueId, selectedResourceId, selectedDate, user]);
+    }, [venueId, selectedResourceId, selectedDate, user, availabilityRefreshKey]);
 
     if (loading) {
         return <LoadingPage />;
@@ -293,14 +301,12 @@ function VenueDetails() {
     };
     const handleContinueBooking = () => {
         if (!selectedResource) {
-            document
-                .getElementById("available-resources")
-                ?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center",
-                });
-
             setBookingNotice("Please select a resource first.");
+            return;
+        }
+
+        if (!selectedSlot) {
+            setBookingNotice("Please select a starting time first.");
             return;
         }
 
@@ -318,14 +324,44 @@ function VenueDetails() {
             return;
         }
 
-        document
-            .getElementById("booking-workspace")
-            ?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
+        setBookingNotice("");
+        setBookingError("");
+        setShowBookingForm(true);
+    };
+
+    const handleSubmitBooking = async () => {
+        if (!selectedResource || !selectedSlot) {
+            setBookingError("Please select a resource and starting time.");
+            return;
+        }
+
+        if (!paymentMethod || !transactionId.trim()) {
+            setBookingError("Please provide your payment method and transaction ID.");
+            return;
+        }
+
+        try {
+            setBookingSubmitting(true);
+            setBookingError("");
+
+            const response = await api.post("/bookings", {
+                resourceId: Number(selectedResource.id),
+                startTime: selectedSlot.startTime,
+                durationMinutes: selectedDuration,
+                paymentMethod,
+                transactionId: transactionId.trim(),
             });
 
-        setBookingNotice("Resource selected successfully.");
+            setBookingSuccess(response.data.data);
+            setAvailabilityRefreshKey((current) => current + 1);
+        } catch (err) {
+            setBookingError(
+                err.response?.data?.message ||
+                "Unable to submit your booking. Please try again."
+            );
+        } finally {
+            setBookingSubmitting(false);
+        }
     };
 
     return (
@@ -444,16 +480,82 @@ function VenueDetails() {
                             setSelectedDuration={setSelectedDuration}
                         />
 
-                        <BookingSummary
-                            selectedResource={selectedResource}
-                            selectedDate={selectedDate}
-                            selectedSlot={selectedSlot}
-                            selectedDuration={selectedDuration}
-                            formatPrice={formatPrice}
-                            formatTime={formatTime}
-                            handleContinueBooking={handleContinueBooking}
-                            bookingNotice={bookingNotice}
-                        />
+                        {bookingSuccess ? (
+                            <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <span className="text-2xl">✓</span>
+                                </div>
+
+                                <h3 className="mt-4 text-xl font-bold text-slate-900">
+                                    Booking request submitted!
+                                </h3>
+
+                                <p className="mt-2 text-sm leading-6 text-slate-500">
+                                    Your booking is pending. The venue owner will verify your advance payment.
+                                </p>
+
+                                <div className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-sm">
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Booking ID</span>
+                                        <strong>#{bookingSuccess.id}</strong>
+                                    </div>
+
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Total amount</span>
+                                        <strong>{formatPrice(bookingSuccess.totalPrice)}</strong>
+                                    </div>
+
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Advance payment</span>
+                                        <strong>{formatPrice(bookingSuccess.advanceAmount)}</strong>
+                                    </div>
+
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Booking status</span>
+                                        <strong className="text-amber-600">
+                                            {bookingSuccess.status}
+                                        </strong>
+                                    </div>
+
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Payment status</span>
+                                        <strong className="text-amber-600">
+                                            {bookingSuccess.paymentStatus}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : showBookingForm ? (
+                            <BookingForm
+                                advanceAmount={
+                                    Number(selectedResource.base_price) *
+                                    selectedDuration / 60 * 0.5
+                                }
+                                formatPrice={formatPrice}
+                                paymentMethod={paymentMethod}
+                                setPaymentMethod={setPaymentMethod}
+                                transactionId={transactionId}
+                                setTransactionId={setTransactionId}
+                                onSubmit={handleSubmitBooking}
+                                onBack={() => {
+                                    setShowBookingForm(false);
+                                    setBookingError("");
+                                }}
+                                submitting={bookingSubmitting}
+                                error={bookingError}
+                            />
+                        ) : (
+                            <BookingSummary
+                                selectedResource={selectedResource}
+                                selectedDate={selectedDate}
+                                selectedSlot={selectedSlot}
+                                selectedDuration={selectedDuration}
+                                formatPrice={formatPrice}
+                                formatTime={formatTime}
+                                handleContinueBooking={handleContinueBooking}
+                                bookingNotice={bookingNotice}
+                            />
+                        )}
                     </div>
                 </section>
 
