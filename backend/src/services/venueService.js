@@ -213,25 +213,29 @@ const getOwnerVenues = async (ownerId) => {
 const getOwnerVenueById = async (ownerId, venueId) => {
   const result = await pool.query(
     `
-      SELECT
-        id,
-        owner_id,
-        activity_id,
-        activity_request_id,
-        area_id,
-        area_request_id,
-        name,
-        description,
-        full_address,
-        phone,
-        slot_duration_minutes,
-        status,
-        created_at,
-        updated_at
-      FROM venues
-      WHERE id = $1
-        AND owner_id = $2
-    `,
+    SELECT
+      v.id,
+      v.owner_id,
+      v.activity_id,
+      v.activity_request_id,
+      v.area_id,
+      v.area_request_id,
+      a.district_id,
+      d.division_id,
+      v.name,
+      v.description,
+      v.full_address,
+      v.phone,
+      v.slot_duration_minutes,
+      v.status,
+      v.created_at,
+      v.updated_at
+    FROM venues v
+    LEFT JOIN areas a ON a.id = v.area_id
+    LEFT JOIN districts d ON d.id = a.district_id
+    WHERE v.id = $1
+      AND v.owner_id = $2
+  `,
     [venueId, ownerId]
   );
 
@@ -381,36 +385,36 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       [venueId, ownerId]
     );
 
-  const editableStatuses = [
-     "DRAFT",
-     "APPROVED",
-     "REJECTED"
-  ];
+    const editableStatuses = [
+      "DRAFT",
+      "APPROVED",
+      "REJECTED"
+    ];
 
-  const currentStatus = venueResult.rows[0].status;
+    const currentStatus = venueResult.rows[0].status;
 
-  if (!editableStatuses.includes(currentStatus)) {
-  const error = new Error(
-    "This venue cannot be edited in its current status"
-  );
-  error.statusCode = 409;
-  throw error;
-}
+    if (!editableStatuses.includes(currentStatus)) {
+      const error = new Error(
+        "This venue cannot be edited in its current status"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
 
-// Pending requests can only be assigned to DRAFT venues.
-if (
-  currentStatus !== "DRAFT" &&
-  (
-    updates.activityRequestId !== undefined ||
-    updates.areaRequestId !== undefined
-  )
-) {
-  const error = new Error(
-    "Pending Activity or Area requests can only be assigned to DRAFT venues"
-  );
-  error.statusCode = 409;
-  throw error;
-}
+    // Pending requests can only be assigned to DRAFT venues.
+    if (
+      currentStatus !== "DRAFT" &&
+      (
+        updates.activityRequestId !== undefined ||
+        updates.areaRequestId !== undefined
+      )
+    ) {
+      const error = new Error(
+        "Pending Activity or Area requests can only be assigned to DRAFT venues"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
 
     // 7. Build the update using only allowed fields.
     const fields = [];
@@ -553,13 +557,13 @@ const submitVenueForApproval = async (ownerId, venueId) => {
     const venue = venueResult.rows[0];
 
     // 2. Only DRAFT & REJECTED Venues can be submitted.
-if (!["DRAFT", "REJECTED"].includes(venue.status)) {
-  const error = new Error(
-    "Only draft or rejected venues can be submitted for approval"
-  );
-  error.statusCode = 409;
-  throw error;
-}
+    if (!["DRAFT", "REJECTED"].includes(venue.status)) {
+      const error = new Error(
+        "Only draft or rejected venues can be submitted for approval"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
 
     // 3. Check that official Activity and Area exist.
     if (
