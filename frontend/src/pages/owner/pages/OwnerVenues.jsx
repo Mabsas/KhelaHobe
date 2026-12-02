@@ -1,5 +1,5 @@
 
-import { Plus, X, Save } from "lucide-react";
+import { Plus, X, Save, Pencil } from "lucide-react";
 import api from "../../../services/api";
 import LocationSelector from "../../../components/LocationSelector";
 import { useEffect, useState } from "react";
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 
 import venueService from "../../../services/venueService";
+import EditVenueModal from "./EditVenueModal";
+
 
 const statusStyles = {
   APPROVED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
@@ -31,7 +33,7 @@ function getStatusStyle(status) {
   );
 }
 
-function VenueCard({ venue, index }) {
+function VenueCard({ venue, index, onEdit }) {
   const status = venue.status?.toUpperCase() || "UNKNOWN";
 
   const areaName =
@@ -124,9 +126,14 @@ function VenueCard({ venue, index }) {
           )}
 
           <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span className="text-xs font-medium text-slate-400">
-              Venue overview
-            </span>
+            <button
+              type="button"
+              onClick={() => onEdit(venue)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+            >
+              <Pencil size={13} />
+              Edit
+            </button>
 
             <Link
               to={`/owner/venues/${venue.id}`}
@@ -332,7 +339,7 @@ function CreateVenueModal({ onClose, onCreated }) {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to create venue. Please try again."
+        "Unable to create venue. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -346,10 +353,9 @@ function CreateVenueModal({ onClose, onCreated }) {
     "mb-2 block text-xs font-semibold text-slate-600";
 
   const modeButtonClass = (active) =>
-    `rounded-lg px-3 py-2 text-xs font-semibold transition ${
-      active
-        ? "bg-indigo-600 text-white shadow-sm"
-        : "bg-white text-slate-600 hover:bg-slate-50"
+    `rounded-lg px-3 py-2 text-xs font-semibold transition ${active
+      ? "bg-indigo-600 text-white shadow-sm"
+      : "bg-white text-slate-600 hover:bg-slate-50"
     }`;
 
   return (
@@ -543,6 +549,9 @@ export default function OwnerVenues() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedVenue, setSelectedVenue] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editLoadingId, setEditLoadingId] = useState(null);
 
   const fetchVenues = async () => {
     try {
@@ -558,6 +567,25 @@ export default function OwnerVenues() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEditVenue = async (venue) => {
+    try {
+      setError("");
+      setEditLoadingId(venue.id);
+
+      const response = await venueService.getVenueById(venue.id);
+
+      setSelectedVenue(response.data);
+      setShowEditModal(true);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Unable to load venue details for editing."
+      );
+    } finally {
+      setEditLoadingId(null);
     }
   };
 
@@ -672,6 +700,7 @@ export default function OwnerVenues() {
               key={venue.id}
               venue={venue}
               index={index}
+              onEdit={handleEditVenue}
             />
           ))}
         </div>
@@ -681,6 +710,17 @@ export default function OwnerVenues() {
         <CreateVenueModal
           onClose={() => setShowCreateModal(false)}
           onCreated={fetchVenues}
+        />
+      )}
+
+      {showEditModal && selectedVenue && (
+        <EditVenueModal
+          venue={selectedVenue}
+          onClose={() => {
+            setShowEditModal(false);
+            setSelectedVenue(null);
+          }}
+          onUpdated={fetchVenues}
         />
       )}
     </div>
