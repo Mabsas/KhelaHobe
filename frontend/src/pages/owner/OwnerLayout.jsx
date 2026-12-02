@@ -19,7 +19,8 @@ const pageDetails = {
   },
   "/owner/resources": {
     title: "Resources",
-    description: "Manage the courts, fields, tables and gaming stations at your venues.",
+    description:
+      "Manage the courts, fields, tables and gaming stations at your venues.",
   },
   "/owner/activity-requests": {
     title: "Activity Requests",
@@ -41,17 +42,21 @@ const OwnerLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="h-screen overflow-hidden bg-slate-50">
+      {/* Fixed Sidebar */}
       <OwnerSidebar />
 
-      <div className="min-h-screen pl-[260px]">
+      {/* Independently Scrollable Main Content */}
+      <div className="ml-[260px] flex h-full min-w-0 flex-col overflow-y-auto overflow-x-hidden">
         <OwnerHeader
           title={currentPage.title}
           description={currentPage.description}
           userName={user?.name || "Owner"}
         />
 
-        <Outlet />
+        <main className="min-w-0 flex-1">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

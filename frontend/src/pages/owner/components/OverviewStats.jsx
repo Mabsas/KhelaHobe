@@ -113,10 +113,10 @@ const OverviewStats = () => {
   return (
     <section>
       <div className="mb-5">
-        <h3 className="text-base font-bold text-slate-900">
+        <h3 className="text-lg font-bold text-slate-900">
           Overview
         </h3>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-sm text-slate-500">
           A quick look at your venue performance.
         </p>
       </div>

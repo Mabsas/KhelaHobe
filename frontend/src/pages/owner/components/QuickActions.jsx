@@ -1,6 +1,5 @@
 
 import {
-  Plus,
   Building2,
   CalendarDays,
   Layers3,
@@ -52,10 +51,10 @@ const QuickActions = () => {
   return (
     <section>
       <div className="mb-5">
-        <h3 className="text-base font-bold text-slate-900">
+        <h3 className="text-lg font-bold text-slate-900">
           Quick Actions
         </h3>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-sm text-slate-500">
           Jump directly to the tasks you perform most often.
         </p>
       </div>
@@ -81,7 +80,7 @@ const QuickActions = () => {
                   {action.title}
                 </h4>
 
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
                   {action.description}
                 </p>
               </div>
