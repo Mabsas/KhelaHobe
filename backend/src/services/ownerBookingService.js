@@ -8,11 +8,14 @@ const createError = (message, statusCode) => {
 };
 
 // Get bookings belonging to the authenticated Owner's Venues.
+
+// Get bookings belonging to the authenticated Owner's Venues.
 const getOwnerBookings = async ({ ownerId }) => {
   const result = await pool.query(
     `
       SELECT
         b.id,
+        u.name AS "customerName",
         b.user_id AS "customerId",
         b.resource_id AS "resourceId",
         r.name AS "resourceName",
@@ -28,6 +31,8 @@ const getOwnerBookings = async ({ ownerId }) => {
         b.status,
         b.created_at AS "createdAt"
       FROM bookings b
+      JOIN users u
+        ON u.id = b.user_id
       JOIN resources r
         ON r.id = b.resource_id
       JOIN venues v
@@ -40,6 +45,7 @@ const getOwnerBookings = async ({ ownerId }) => {
 
   return result.rows;
 };
+
 
 
 // Verify a customer's advance payment.
