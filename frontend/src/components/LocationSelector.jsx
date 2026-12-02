@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import api from "../services/api";
 
-function LocationSelector({ onChange }) {
+function LocationSelector({ onChange, includeArea = true }) {
   const [divisions, setDivisions] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [areas, setAreas] = useState([]);
@@ -18,7 +18,6 @@ function LocationSelector({ onChange }) {
 
   const [error, setError] = useState("");
 
-  // Load divisions when the component mounts
   useEffect(() => {
     const fetchDivisions = async () => {
       try {
@@ -38,7 +37,6 @@ function LocationSelector({ onChange }) {
     fetchDivisions();
   }, []);
 
-  // Load districts when a division is selected
   const handleDivisionChange = async (event) => {
     const selectedId = event.target.value;
 
@@ -74,7 +72,6 @@ function LocationSelector({ onChange }) {
     }
   };
 
-  // Load areas when a district is selected
   const handleDistrictChange = async (event) => {
     const selectedId = event.target.value;
 
@@ -89,7 +86,7 @@ function LocationSelector({ onChange }) {
       areaId: "",
     });
 
-    if (!selectedId) return;
+    if (!selectedId || !includeArea) return;
 
     try {
       setLoadingAreas(true);
@@ -128,7 +125,11 @@ function LocationSelector({ onChange }) {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          includeArea ? "sm:grid-cols-3" : "sm:grid-cols-2"
+        }`}
+      >
         {/* Division */}
         <div className={wrapperClass}>
           <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -182,33 +183,35 @@ function LocationSelector({ onChange }) {
           </select>
         </div>
 
-        {/* Area */}
-        <div className={wrapperClass}>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Area
-          </label>
+        {/* Area — only shown when includeArea is true */}
+        {includeArea && (
+          <div className={wrapperClass}>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Area
+            </label>
 
-          <select
-            value={areaId}
-            onChange={handleAreaChange}
-            disabled={!districtId || loadingAreas}
-            className={selectClass}
-          >
-            <option value="">
-              {!districtId
-                ? "Select district first"
-                : loadingAreas
-                  ? "Loading..."
-                  : "Select area"}
-            </option>
-
-            {areas.map((area) => (
-              <option key={area.id} value={area.id}>
-                {area.name}
+            <select
+              value={areaId}
+              onChange={handleAreaChange}
+              disabled={!districtId || loadingAreas}
+              className={selectClass}
+            >
+              <option value="">
+                {!districtId
+                  ? "Select district first"
+                  : loadingAreas
+                    ? "Loading..."
+                    : "Select area"}
               </option>
-            ))}
-          </select>
-        </div>
+
+              {areas.map((area) => (
+                <option key={area.id} value={area.id}>
+                  {area.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {error && (
