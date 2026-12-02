@@ -8,6 +8,13 @@ import Register from "./pages/auth/Register";
 import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
+import OwnerDashboard from "./pages/owner/OwnerDashboard";
+import OwnerVenues from "./pages/owner/pages/OwnerVenues";
+import OwnerBookings from "./pages/owner/pages/OwnerBookings";
+import OwnerResources from "./pages/owner/pages/OwnerResources";
+import OwnerActivityRequests from "./pages/owner/pages/OwnerActivityRequests";
+import OwnerAreaRequests from "./pages/owner/pages/OwnerAreaRequests";
+import OwnerLayout from "./pages/owner/OwnerLayout";
 
 function CustomerDashboardTest() {
   return (
@@ -48,6 +55,41 @@ function App() {
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+        </Route>
+
+        {/* Protected owner routes */}
+        <Route element={<ProtectedRoute allowedRoles={["OWNER"]} />}>
+          <Route path="/owner" element={<OwnerLayout />}>
+            <Route
+              path="dashboard"
+              element={<OwnerDashboard />}
+            />
+
+            <Route
+              path="venues"
+              element={<OwnerVenues />}
+            />
+
+            <Route
+              path="bookings"
+              element={<OwnerBookings />}
+            />
+
+            <Route
+              path="resources"
+              element={<OwnerResources />}
+            />
+
+            <Route
+              path="activity-requests"
+              element={<OwnerActivityRequests />}
+            />
+
+            <Route
+              path="area-requests"
+              element={<OwnerAreaRequests />}
+            />
+          </Route>
         </Route>
 
         {/* Protected customer routes */}
