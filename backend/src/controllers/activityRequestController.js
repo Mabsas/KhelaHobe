@@ -1,4 +1,7 @@
-import { createActivityRequest } from "../services/activityRequestService.js";
+import {
+  createActivityRequest,
+  getPendingActivityRequests
+} from "../services/activityRequestService.js";
 import { validateCreateActivityRequest } from "../validators/activityRequestValidator.js";
 
 const createActivityRequestController = async (req, res, next) => {
@@ -45,6 +48,22 @@ const createActivityRequestController = async (req, res, next) => {
   }
 };
 
+const getPendingActivityRequestsController = async (req, res, next) => {
+  try {
+    const activityRequests = await getPendingActivityRequests();
+
+    res.status(200).json({
+      success: true,
+      message: "Pending activity requests retrieved successfully",
+      count: activityRequests.length,
+      activityRequests
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
-  createActivityRequestController
+  createActivityRequestController,
+  getPendingActivityRequestsController
 };

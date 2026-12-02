@@ -98,6 +98,29 @@ const createActivityRequest = async ({
   return result.rows[0];
 };
 
+
+const getPendingActivityRequests = async () => {
+  const result = await pool.query(
+    `
+      SELECT
+        ar.id,
+        ar.category_id,
+        c.name AS category_name,
+        ar.requested_name,
+        ar.verification_description,
+        ar.status,
+        ar.created_at
+      FROM activity_requests ar
+      JOIN categories c ON c.id = ar.category_id
+      WHERE ar.status = 'PENDING'
+      ORDER BY ar.created_at DESC
+    `
+  );
+
+  return result.rows;
+};
+
 export {
-  createActivityRequest
+  createActivityRequest,
+  getPendingActivityRequests
 };
