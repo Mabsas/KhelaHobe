@@ -186,23 +186,26 @@ const getOwnerVenues = async (ownerId) => {
   const result = await pool.query(
     `
       SELECT
-        id,
-        owner_id,
-        activity_id,
-        activity_request_id,
-        area_id,
-        area_request_id,
-        name,
-        description,
-        full_address,
-        phone,
-        slot_duration_minutes,
-        status,
-        created_at,
-        updated_at
-      FROM venues
-      WHERE owner_id = $1
-      ORDER BY created_at DESC
+        v.id,
+        v.owner_id,
+        v.activity_id,
+        v.activity_request_id,
+        v.area_id,
+        v.area_request_id,
+        act.name AS activity_name,
+        v.name,
+        v.description,
+        v.full_address,
+        v.phone,
+        v.slot_duration_minutes,
+        v.status,
+        v.created_at,
+        v.updated_at
+      FROM venues v
+      LEFT JOIN activities act
+        ON act.id = v.activity_id
+      WHERE v.owner_id = $1
+      ORDER BY v.created_at DESC
     `,
     [ownerId]
   );
@@ -214,29 +217,34 @@ const getOwnerVenues = async (ownerId) => {
 const getOwnerVenueById = async (ownerId, venueId) => {
   const result = await pool.query(
     `
-    SELECT
-      v.id,
-      v.owner_id,
-      v.activity_id,
-      v.activity_request_id,
-      v.area_id,
-      v.area_request_id,
-      a.district_id,
-      d.division_id,
-      v.name,
-      v.description,
-      v.full_address,
-      v.phone,
-      v.slot_duration_minutes,
-      v.status,
-      v.created_at,
-      v.updated_at
-    FROM venues v
-    LEFT JOIN areas a ON a.id = v.area_id
-    LEFT JOIN districts d ON d.id = a.district_id
-    WHERE v.id = $1
-      AND v.owner_id = $2
-  `,
+      SELECT
+        v.id,
+        v.owner_id,
+        v.activity_id,
+        v.activity_request_id,
+        v.area_id,
+        v.area_request_id,
+        act.name AS activity_name,
+        a.district_id,
+        d.division_id,
+        v.name,
+        v.description,
+        v.full_address,
+        v.phone,
+        v.slot_duration_minutes,
+        v.status,
+        v.created_at,
+        v.updated_at
+      FROM venues v
+      LEFT JOIN activities act
+        ON act.id = v.activity_id
+      LEFT JOIN areas a
+        ON a.id = v.area_id
+      LEFT JOIN districts d
+        ON d.id = a.district_id
+      WHERE v.id = $1
+        AND v.owner_id = $2
+    `,
     [venueId, ownerId]
   );
 
