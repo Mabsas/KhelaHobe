@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   MapPin,
   Phone,
   Clock3,
@@ -12,13 +13,15 @@ import {
   AlertCircle,
   RefreshCw,
   Pencil,
+  X,
+  CheckCircle2,
 } from "lucide-react";
 
 import venueService from "../../../services/venueService";
 
 const statusStyles = {
   APPROVED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  PENDING: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  PENDING_APPROVAL: "bg-amber-50 text-amber-700 ring-amber-600/20",
   REJECTED: "bg-rose-50 text-rose-700 ring-rose-600/20",
   DRAFT: "bg-slate-100 text-slate-600 ring-slate-500/20",
 };
@@ -61,6 +64,8 @@ export default function OwnerVenueDetails() {
   const [venue, setVenue] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitDialog, setSubmitDialog] = useState(null);
 
   const fetchVenue = async () => {
     try {
@@ -72,10 +77,42 @@ export default function OwnerVenueDetails() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load venue details. Please try again."
+        "Unable to load venue details. Please try again."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSubmitVenue = async () => {
+    try {
+      setSubmitting(true);
+
+      const response = await venueService.submitVenueForApproval(
+        venue.id
+      );
+
+      setVenue(response?.data || {
+        ...venue,
+        status: "PENDING_APPROVAL",
+      });
+
+      setSubmitDialog({
+        type: "success",
+        title: "Venue Submitted Successfully",
+        message:
+          "Your venue has been submitted for admin approval. You will be notified once it has been reviewed.",
+      });
+    } catch (err) {
+      setSubmitDialog({
+        type: "error",
+        title: "Submission Failed",
+        message:
+          err.response?.data?.message ||
+          "Unable to submit your venue. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -184,10 +221,9 @@ export default function OwnerVenueDetails() {
 
           <div className="flex shrink-0 items-center gap-3 sm:self-start">
             <span
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${
-                statusStyles[status] ||
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyles[status] ||
                 "bg-slate-100 text-slate-600 ring-slate-500/20"
-              }`}
+                }`}
             >
               {status}
             </span>
@@ -225,13 +261,13 @@ export default function OwnerVenueDetails() {
                 value={
                   venue.created_at
                     ? new Date(venue.created_at).toLocaleDateString(
-                        "en-GB",
-                        {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        }
-                      )
+                      "en-GB",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      }
+                    )
                     : null
                 }
               />
@@ -272,14 +308,29 @@ export default function OwnerVenueDetails() {
                     ? "Your venue is approved and can be managed."
                     : status === "DRAFT"
                       ? "Complete your venue information and submit it for approval."
-                      : status === "PENDING"
+                      : status === "PENDING_APPROVAL"
                         ? "Your venue is waiting for administrator approval."
                         : status === "REJECTED"
                           ? "Your venue was rejected. Review the feedback before resubmitting."
                           : "Check your venue status for the latest information."}
                 </p>
               </div>
-
+              {["DRAFT", "REJECTED"].includes(status) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSubmitDialog({
+                      type: "confirm",
+                      title: "Submit Venue for Approval?",
+                      message: `Are you sure you want to submit "${venue.name}" for admin approval?`,
+                    })
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                >
+                  Submit for Approval
+                  <ArrowUpRight size={16} />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => navigate("/owner/resources")}
@@ -317,6 +368,95 @@ export default function OwnerVenueDetails() {
           </div>
         </div>
       </div>
+      {/* Submit Venue Confirmation / Result Modal */}
+      {submitDialog && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+          >
+            <div className="p-6">
+              <div className="mb-5 flex items-start justify-between">
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${submitDialog.type === "error"
+                      ? "bg-rose-50 text-rose-600"
+                      : submitDialog.type === "success"
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-indigo-50 text-indigo-600"
+                    }`}
+                >
+                  {submitDialog.type === "confirm" ? (
+                    <Building2 size={23} />
+                  ) : submitDialog.type === "success" ? (
+                    <CheckCircle2 size={23} />
+                  ) : (
+                    <AlertCircle size={23} />
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!submitting) setSubmitDialog(null);
+                  }}
+                  disabled={submitting}
+                  className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+
+              <h2 className="text-lg font-bold text-slate-900">
+                {submitDialog.title}
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {submitDialog.message}
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                {submitDialog.type === "confirm" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitDialog(null)}
+                      disabled={submitting}
+                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSubmitVenue}
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {submitting ? (
+                        <>
+                          <RefreshCw size={15} className="animate-spin" />
+                          Submitting...
+                        </>
+                      ) : (
+                        "Confirm Submission"
+                      )}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSubmitDialog(null)}
+                    className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                  >
+                    Got it
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
