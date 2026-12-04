@@ -13,6 +13,7 @@ import {
   Building2,
   RefreshCw,
   AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 
 import venueService from "../../../services/venueService";
@@ -567,7 +568,7 @@ export default function OwnerVenues() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editLoadingId, setEditLoadingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const [deleteError, setDeleteError] = useState("");
+  const [deleteDialog, setDeleteDialog] = useState(null);
 
   const fetchVenues = async () => {
     try {
@@ -605,15 +606,19 @@ export default function OwnerVenues() {
     }
   };
 
-  const handleDeleteVenue = async (venue) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to permanently delete "${venue.name}"?\n\nThis action cannot be undone.`
-    );
+  const handleDeleteVenue = (venue) => {
+    setDeleteDialog({
+      type: "confirm",
+      venue,
+    });
+  };
 
-    if (!confirmed) return;
+  const confirmDeleteVenue = async () => {
+    const venue = deleteDialog?.venue;
+
+    if (!venue) return;
 
     try {
-      setDeleteError("");
       setDeletingId(venue.id);
 
       await venueService.deleteVenue(venue.id);
@@ -621,11 +626,20 @@ export default function OwnerVenues() {
       setVenues((previous) =>
         previous.filter((item) => item.id !== venue.id)
       );
+
+      setDeleteDialog({
+        type: "success",
+        title: "Venue Deleted",
+        message: `"${venue.name}" has been permanently deleted.`,
+      });
     } catch (err) {
-      setDeleteError(
-        err.response?.data?.message ||
-        "Unable to delete this venue. Please try again."
-      );
+      setDeleteDialog({
+        type: "error",
+        title: "Unable to Delete Venue",
+        message:
+          err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      });
     } finally {
       setDeletingId(null);
     }
@@ -674,31 +688,6 @@ export default function OwnerVenues() {
       </div>
 
       {/* Loading */}
-      {deleteError && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
-          <AlertCircle
-            size={18}
-            className="mt-0.5 shrink-0 text-rose-600"
-          />
-
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-rose-800">
-              Unable to delete venue
-            </p>
-            <p className="mt-1 text-sm text-rose-700">
-              {deleteError}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setDeleteError("")}
-            className="text-rose-500 transition hover:text-rose-700"
-          >
-            <X size={17} />
-          </button>
-        </div>
-      )}
       {loading && (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
@@ -791,6 +780,93 @@ export default function OwnerVenues() {
           }}
           onUpdated={fetchVenues}
         />
+      )}
+
+      {/* Delete Confirmation / Result Modal */}
+      {deleteDialog && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+          >
+            <div className="p-6">
+              <div className="mb-5 flex items-start justify-between">
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${deleteDialog.type === "error"
+                      ? "bg-rose-50 text-rose-600"
+                      : deleteDialog.type === "success"
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-amber-50 text-amber-600"
+                    }`}
+                >
+                  {deleteDialog.type === "confirm" ? (
+                    <Trash2 size={23} />
+                  ) : deleteDialog.type === "success" ? (
+                    <CheckCircle2 size={23} />
+                  ) : (
+                    <AlertCircle size={23} />
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (deletingId === null) setDeleteDialog(null);
+                  }}
+                  disabled={deletingId !== null}
+                  className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+
+              <h2 className="text-lg font-bold text-slate-900">
+                {deleteDialog.type === "confirm"
+                  ? "Delete this venue?"
+                  : deleteDialog.title}
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {deleteDialog.type === "confirm"
+                  ? `Are you sure you want to permanently delete "${deleteDialog.venue.name}"? Its resources will also be deleted. This action cannot be undone.`
+                  : deleteDialog.message}
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                {deleteDialog.type === "confirm" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteDialog(null)}
+                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={confirmDeleteVenue}
+                      disabled={deletingId !== null}
+                      className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
+                    >
+                      <Trash2 size={15} />
+                      Delete Venue
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteDialog(null)}
+                    className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                  >
+                    Got it
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </div>
       )}
     </div>
   );
