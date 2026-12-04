@@ -333,7 +333,7 @@ export default function OwnerVenueDetails() {
               )}
               <button
                 type="button"
-                onClick={() => navigate("/owner/resources")}
+                onClick={() => navigate(`/owner/resources?venueId=${venue.id}`)}
                 className="flex w-full items-center justify-between rounded-xl border border-slate-200 p-4 text-left transition hover:border-indigo-200 hover:bg-indigo-50/50"
               >
                 <div>

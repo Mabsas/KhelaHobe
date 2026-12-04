@@ -16,6 +16,7 @@ import OwnerActivityRequests from "./pages/owner/pages/OwnerActivityRequests";
 import OwnerAreaRequests from "./pages/owner/pages/OwnerAreaRequests";
 import OwnerLayout from "./pages/owner/OwnerLayout";
 import OwnerVenueDetails from "./pages/owner/pages/OwnerVenueDetails";
+import OwnerGames from "./pages/owner/pages/OwnerGames";
 
 function CustomerDashboardTest() {
   return (
@@ -86,6 +87,11 @@ function App() {
             />
 
             <Route
+              path="games"
+              element={<OwnerGames />}
+            />
+
+            <Route
               path="activity-requests"
               element={<OwnerActivityRequests />}
             />
@@ -95,6 +101,7 @@ function App() {
               element={<OwnerAreaRequests />}
             />
           </Route>
+
         </Route>
 
         {/* Protected customer routes */}
