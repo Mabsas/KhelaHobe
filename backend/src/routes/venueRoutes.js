@@ -8,7 +8,8 @@ import {
   getOwnerVenuesController,
   getOwnerVenueByIdController,
   updateOwnerVenueController,
-  submitVenueForApprovalController
+  submitVenueForApprovalController,
+  deleteOwnerVenueController
 } from "../controllers/venueController.js";
 
 const router = express.Router();
@@ -96,6 +97,23 @@ router.post(
     next();
   },
   submitVenueForApprovalController
+);
+
+// Only authenticated Owners can permanently delete their Venues.
+router.delete(
+  "/venues/:venueId",
+  authenticateUser,
+  (req, res, next) => {
+    if (req.user.role !== "OWNER") {
+      return res.status(403).json({
+        success: false,
+        message: "Only Owners can delete their Venues"
+      });
+    }
+
+    next();
+  },
+  deleteOwnerVenueController
 );
 
 export default router;

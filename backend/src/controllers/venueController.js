@@ -9,7 +9,8 @@ import {
   getOwnerVenues,
   getOwnerVenueById,
   updateOwnerVenue,
-  submitVenueForApproval
+  submitVenueForApproval,
+  deleteOwnerVenue
 } from "../services/venueService.js";
 
 const createVenueController = async (req, res, next) => {
@@ -155,10 +156,38 @@ const submitVenueForApprovalController = async (req, res, next) => {
     next(error);
   }
 };
+
+const deleteOwnerVenueController = async (req, res, next) => {
+  try {
+    const { venueId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(venueId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Venue ID must be a positive integer"
+      });
+    }
+
+    const deletedVenue = await deleteOwnerVenue(
+      req.user.userId,
+      venueId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Venue deleted successfully",
+      data: deletedVenue
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
 export {
   createVenueController,
   getOwnerVenuesController,
   getOwnerVenueByIdController,
   updateOwnerVenueController,
-  submitVenueForApprovalController
+  submitVenueForApprovalController,
+  deleteOwnerVenueController
 };

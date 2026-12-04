@@ -1,5 +1,6 @@
 
 import pool from "../db/pool.js";
+import { deleteImage } from "../utils/cloudinaryImage.js";
 
 const createVenue = async ({
   ownerId,
@@ -630,12 +631,152 @@ const submitVenueForApproval = async (ownerId, venueId) => {
   }
 };
 
+const deleteOwnerVenue = async (ownerId, venueId) => {
+  const client = await pool.connect();
 
+  let imageStorageKeys = [];
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Find and lock the Owner's Venue.
+    const venueResult = await client.query(
+      `
+        SELECT id, status
+        FROM venues
+        WHERE id = $1
+          AND owner_id = $2
+        FOR UPDATE
+      `,
+      [venueId, ownerId]
+    );
+
+    if (venueResult.rows.length === 0) {
+      const error = new Error(
+        "Venue not found or you do not have permission to delete it"
+      );
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venue = venueResult.rows[0];
+
+    // 2. Prevent deletion while awaiting admin review.
+    if (venue.status === "PENDING_APPROVAL") {
+      const error = new Error(
+        "A venue pending approval cannot be deleted"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // 3. Check for booking history across all Resources.
+    const bookingResult = await client.query(
+      `
+        SELECT b.id
+        FROM bookings b
+        INNER JOIN resources r
+          ON r.id = b.resource_id
+        WHERE r.venue_id = $1
+        LIMIT 1
+      `,
+      [venueId]
+    );
+
+    if (bookingResult.rows.length > 0) {
+      const error = new Error(
+        "This venue cannot be deleted because it has booking history"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // 4. Check for Venue reviews.
+    const reviewResult = await client.query(
+      `
+        SELECT id
+        FROM reviews
+        WHERE venue_id = $1
+        LIMIT 1
+      `,
+      [venueId]
+    );
+
+    if (reviewResult.rows.length > 0) {
+      const error = new Error(
+        "This venue cannot be deleted because it has review history"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // 5. Collect Resource image keys before deleting Resources.
+    const imageResult = await client.query(
+      `
+        SELECT ri.storage_key
+        FROM resource_images ri
+        INNER JOIN resources r
+          ON r.id = ri.resource_id
+        WHERE r.venue_id = $1
+      `,
+      [venueId]
+    );
+
+    imageStorageKeys = imageResult.rows.map(
+      (image) => image.storage_key
+    );
+
+    // 6. Delete Resources.
+    // Their dependent records are handled by existing CASCADE rules.
+    await client.query(
+      `
+        DELETE FROM resources
+        WHERE venue_id = $1
+      `,
+      [venueId]
+    );
+
+    // 7. Delete the Venue.
+    const deletedResult = await client.query(
+      `
+        DELETE FROM venues
+        WHERE id = $1
+          AND owner_id = $2
+        RETURNING id, name
+      `,
+      [venueId, ownerId]
+    );
+
+    await client.query("COMMIT");
+
+    // 8. Clean up Resource images from Cloudinary.
+    for (const storageKey of imageStorageKeys) {
+      try {
+        await deleteImage(storageKey);
+      } catch (cleanupError) {
+        console.error(
+          `Failed to delete Cloudinary image ${storageKey}:`,
+          cleanupError.message
+        );
+      }
+    }
+
+    return deletedResult.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
 
 export {
   createVenue,
   getOwnerVenues,
   getOwnerVenueById,
   updateOwnerVenue,
-  submitVenueForApproval
+  submitVenueForApproval,
+  deleteOwnerVenue
 };
