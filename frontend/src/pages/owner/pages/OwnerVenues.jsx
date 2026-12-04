@@ -1,5 +1,5 @@
 
-import { Plus, X, Save, Pencil } from "lucide-react";
+import { Plus, X, Save, Pencil, Trash2 } from "lucide-react";
 import api from "../../../services/api";
 import LocationSelector from "../../../components/LocationSelector";
 import { useEffect, useState } from "react";
@@ -33,7 +33,7 @@ function getStatusStyle(status) {
   );
 }
 
-function VenueCard({ venue, index, onEdit }) {
+function VenueCard({ venue, index, onEdit, onDelete, deleting }) {
   const status = venue.status?.toUpperCase() || "UNKNOWN";
 
   const areaName =
@@ -126,14 +126,28 @@ function VenueCard({ venue, index, onEdit }) {
           )}
 
           <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={() => onEdit(venue)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-            >
-              <Pencil size={13} />
-              Edit
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onEdit(venue)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+              >
+                <Pencil size={13} />
+                Edit
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onDelete(venue)}
+                disabled={deleting}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 size={13} />
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+
+
 
             <Link
               to={`/owner/venues/${venue.id}`}
@@ -145,7 +159,7 @@ function VenueCard({ venue, index, onEdit }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </motion.div >
   );
 }
 
@@ -552,6 +566,8 @@ export default function OwnerVenues() {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editLoadingId, setEditLoadingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
 
   const fetchVenues = async () => {
     try {
@@ -586,6 +602,32 @@ export default function OwnerVenues() {
       );
     } finally {
       setEditLoadingId(null);
+    }
+  };
+
+  const handleDeleteVenue = async (venue) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${venue.name}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleteError("");
+      setDeletingId(venue.id);
+
+      await venueService.deleteVenue(venue.id);
+
+      setVenues((previous) =>
+        previous.filter((item) => item.id !== venue.id)
+      );
+    } catch (err) {
+      setDeleteError(
+        err.response?.data?.message ||
+        "Unable to delete this venue. Please try again."
+      );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -632,6 +674,31 @@ export default function OwnerVenues() {
       </div>
 
       {/* Loading */}
+      {deleteError && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
+          <AlertCircle
+            size={18}
+            className="mt-0.5 shrink-0 text-rose-600"
+          />
+
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-rose-800">
+              Unable to delete venue
+            </p>
+            <p className="mt-1 text-sm text-rose-700">
+              {deleteError}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setDeleteError("")}
+            className="text-rose-500 transition hover:text-rose-700"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
       {loading && (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
@@ -701,6 +768,8 @@ export default function OwnerVenues() {
               venue={venue}
               index={index}
               onEdit={handleEditVenue}
+              onDelete={handleDeleteVenue}
+              deleting={deletingId === venue.id}
             />
           ))}
         </div>

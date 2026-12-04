@@ -36,6 +36,14 @@ const venueService = {
     );
     return response.data;
   },
+
+    // Permanently delete a venue
+  deleteVenue: async (venueId) => {
+    const response = await api.delete(
+      `/owner/venues/${venueId}`
+    );
+    return response.data;
+  },
 };
 
 export default venueService;
