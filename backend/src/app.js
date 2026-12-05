@@ -28,6 +28,7 @@ import ownerBookingRoutes from "./routes/ownerBookingRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
 import publicActivityRoutes from "./routes/publicActivityRoutes.js";
 import publicVenueRoutes from "./routes/publicVenueRoutes.js";
+import venueImageRoutes from "./routes/venueImageRoutes.js";
 
 const app = express();
 
@@ -70,6 +71,7 @@ app.use("/api/v1/owner", ownerBookingRoutes);
 app.use("/api/v1", reviewRoutes);
 app.use("/api/v1", publicActivityRoutes);
 app.use("/api/v1/public", publicVenueRoutes);
+app.use("/api/v1/owner", venueImageRoutes);
 
 
 
