@@ -1,4 +1,19 @@
 
+const getBangladeshDate = () => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(
+        parts.map(({ type, value }) => [type, value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+};
+
 const validateBlockedSlotId = (blockedSlotId) => {
     return (
         typeof blockedSlotId === "string" &&
@@ -48,6 +63,19 @@ const validateBlockedSlotInput = (data = {}) => {
     if (!validEndTime) {
         errors.endTime =
             "End time must be a valid ISO 8601 datetime with timezone";
+    }
+
+    // Prevent blocked slots on past dates in Bangladesh.
+    const today = getBangladeshDate();
+
+    if (validStartTime && startTime.slice(0, 10) < today) {
+        errors.startTime =
+            "You cannot create blocked slots for past dates";
+    }
+
+    if (validEndTime && endTime.slice(0, 10) < today) {
+        errors.endTime =
+            "Blocked slot end date cannot be in the past";
     }
 
     // End time must be later than start time.
