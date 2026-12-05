@@ -9,7 +9,7 @@ import {
 const uploadVenueImageController = async (req, res, next) => {
     try {
         const image = await uploadVenueImage({
-            ownerId: req.user.id,
+            ownerId: req.user.userId,
             venueId: req.params.venueId,
             file: req.file,
         });
@@ -28,7 +28,7 @@ const uploadVenueImageController = async (req, res, next) => {
 const getVenueImageController = async (req, res, next) => {
     try {
         const image = await getVenueImage({
-            ownerId: req.user.id,
+            ownerId: req.user.userId,
             venueId: req.params.venueId,
         });
 
@@ -48,7 +48,7 @@ const getVenueImageController = async (req, res, next) => {
 const deleteVenueImageController = async (req, res, next) => {
     try {
         const result = await deleteVenueImage({
-            ownerId: req.user.id,
+            ownerId: req.user.userId,
             venueId: req.params.venueId,
         });
 
