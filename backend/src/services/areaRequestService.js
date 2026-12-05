@@ -99,6 +99,33 @@ const createAreaRequest = async ({
   return result.rows[0];
 };
 
+const getOwnerAreaRequests = async (ownerId) => {
+  const result = await pool.query(
+    `
+      SELECT
+        ar.id,
+        ar.district_id,
+        d.name AS district_name,
+        ar.requested_name,
+        ar.verification_description,
+        ar.approved_name,
+        ar.status,
+        ar.rejection_reason,
+        ar.created_at,
+        ar.updated_at
+      FROM area_requests ar
+      JOIN districts d
+        ON d.id = ar.district_id
+      WHERE ar.requested_by = $1
+      ORDER BY ar.created_at DESC
+    `,
+    [ownerId]
+  );
+
+  return result.rows;
+};
+
 export {
-  createAreaRequest
+  createAreaRequest,
+  getOwnerAreaRequests
 };

@@ -2,7 +2,8 @@
 import express from "express";
 
 import {
-  createAreaRequestController
+  createAreaRequestController,
+  getOwnerAreaRequestsController
 } from "../controllers/areaRequestController.js";
 
 import authenticateUser from "../middleware/authMiddleware.js";
@@ -18,4 +19,11 @@ router.post(
   createAreaRequestController
 );
 
+// Get all Area Requests submitted by the logged-in Owner
+router.get(
+  "/area-requests",
+  authenticateUser,
+  authorizeRoles("OWNER"),
+  getOwnerAreaRequestsController
+);
 export default router;

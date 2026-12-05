@@ -1,6 +1,7 @@
 import {
   createActivityRequest,
-  getPendingActivityRequests
+  getPendingActivityRequests,
+  getOwnerActivityRequests
 } from "../services/activityRequestService.js";
 import { validateCreateActivityRequest } from "../validators/activityRequestValidator.js";
 
@@ -63,7 +64,28 @@ const getPendingActivityRequestsController = async (req, res, next) => {
   }
 };
 
+
+const getOwnerActivityRequestsController = async (req, res, next) => {
+  try {
+    // Get authenticated owner's ID
+    const ownerId = req.user.userId;
+
+    // Retrieve owner's complete request history
+    const activityRequests = await getOwnerActivityRequests(ownerId);
+
+    res.status(200).json({
+      success: true,
+      message: "Your activity requests retrieved successfully",
+      count: activityRequests.length,
+      activityRequests
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createActivityRequestController,
-  getPendingActivityRequestsController
+  getPendingActivityRequestsController,
+  getOwnerActivityRequestsController
 };

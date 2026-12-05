@@ -120,7 +120,35 @@ const getPendingActivityRequests = async () => {
   return result.rows;
 };
 
+
+const getOwnerActivityRequests = async (ownerId) => {
+  const result = await pool.query(
+    `
+      SELECT
+        ar.id,
+        ar.category_id,
+        c.name AS category_name,
+        ar.requested_name,
+        ar.verification_description,
+        ar.approved_name,
+        ar.status,
+        ar.rejection_reason,
+        ar.created_at,
+        ar.updated_at
+      FROM activity_requests ar
+      JOIN categories c
+        ON c.id = ar.category_id
+      WHERE ar.requested_by = $1
+      ORDER BY ar.created_at DESC
+    `,
+    [ownerId]
+  );
+
+  return result.rows;
+};
+
 export {
   createActivityRequest,
-  getPendingActivityRequests
+  getPendingActivityRequests,
+  getOwnerActivityRequests
 };

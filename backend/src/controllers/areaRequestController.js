@@ -4,7 +4,8 @@ import {
 } from "../validators/areaRequestValidator.js";
 
 import {
-  createAreaRequest
+  createAreaRequest,
+  getOwnerAreaRequests
 } from "../services/areaRequestService.js";
 
 // POST /api/v1/owner/area-requests
@@ -51,7 +52,25 @@ const createAreaRequestController = async (req, res, next) => {
     next(error);
   }
 };
+// GET /api/v1/owner/area-requests
+const getOwnerAreaRequestsController = async (req, res, next) => {
+  try {
+    const ownerId = req.user.userId;
+
+    const areaRequests = await getOwnerAreaRequests(ownerId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Your area requests retrieved successfully",
+      count: areaRequests.length,
+      areaRequests
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export {
-  createAreaRequestController
+  createAreaRequestController,
+  getOwnerAreaRequestsController
 };
