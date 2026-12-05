@@ -25,7 +25,7 @@ const validateRegistrationInput = ({
     errors.password = "Password must be at least 6 characters long";
   }
 
-    // Validate role
+  // Validate role
   if (role !== undefined) {
     if (!["CUSTOMER", "OWNER"].includes(role)) {
       errors.role = "Role must be CUSTOMER or OWNER";
@@ -63,15 +63,24 @@ const validateLoginInput = ({ email, password }) => {
 
 // *Validate profile update input*
 
+
 const validateUpdateProfileInput = (data) => {
   const errors = {};
 
-  const { name } = data;
+  const { name, phone } = data;
 
-  // *Validate name*
-
+  // Validate name
   if (!name || typeof name !== "string" || name.trim().length === 0) {
     errors.name = "Name is required";
+  }
+
+  // Validate phone (optional)
+  if (phone !== undefined && phone !== null && phone !== "") {
+    if (typeof phone !== "string") {
+      errors.phone = "Phone number must be a string";
+    } else if (!/^01[3-9]\d{8}$/.test(phone)) {
+      errors.phone = "Invalid phone number";
+    }
   }
 
   return {

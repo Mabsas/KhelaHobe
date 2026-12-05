@@ -23,8 +23,8 @@ const registerUser = async ({ name, email, password, role }) => {
   const userRole = role || "CUSTOMER";
 
   // 3. Insert the new user
-const result = await pool.query(
-  `
+  const result = await pool.query(
+    `
     INSERT INTO users (
       name,
       email,
@@ -34,13 +34,13 @@ const result = await pool.query(
     VALUES ($1, $2, $3, $4)
     RETURNING id, name, email, role, status, created_at
   `,
-  [
-    name,
-    email,
-    passwordHash,
-    userRole
-  ]
-);
+    [
+      name,
+      email,
+      passwordHash,
+      userRole
+    ]
+  );
   // 4. Return the newly created user
   return result.rows[0];
 };
@@ -86,22 +86,22 @@ const loginUser = async ({ email, password }) => {
   }
 
   // Generate JWT token after successful password verification
-const token = generateToken({
-  userId: user.id,
-  role: user.role
-});
+  const token = generateToken({
+    userId: user.id,
+    role: user.role
+  });
 
-// Return safe user information and token
-return {
-  user: {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status
-  },
-  token
-};
+  // Return safe user information and token
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status
+    },
+    token
+  };
 
 };
 
@@ -112,9 +112,9 @@ const getCurrentUser = async (userId) => {
   // *1. Retrieve the user's profile from the database*
 
   const result = await pool.query(
-    `SELECT id, name, email, role, status, created_at
-     FROM users
-     WHERE id = $1`,
+    `SELECT id, name, email, phone, role, status, created_at, updated_at
+FROM users
+WHERE id = $1`,
     [userId]
   );
 
@@ -133,13 +133,18 @@ const getCurrentUser = async (userId) => {
 
 //* Update current user's profile name
 
-const updateCurrentUserName = async (userId, name) => {
+
+// Update current user's profile
+
+const updateCurrentUserName = async (userId, name, phone) => {
   const result = await pool.query(
     `UPDATE users
-     SET name = $1
-     WHERE id = $2
-     RETURNING id, name, email, role, status, created_at`,
-    [name.trim(), userId]
+     SET name = $1,
+         phone = $2,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $3
+     RETURNING id, name, email, phone, role, status, created_at, updated_at`,
+    [name.trim(), phone || null, userId]
   );
 
   if (result.rows.length === 0) {
@@ -150,6 +155,7 @@ const updateCurrentUserName = async (userId, name) => {
 
   return result.rows[0];
 };
+
 
 //* Change current user's password
 

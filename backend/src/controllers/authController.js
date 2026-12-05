@@ -123,9 +123,13 @@ const updateCurrentUserProfile = async (req, res, next) => {
     }
 
     const userId = req.user.userId;
-    const { name } = req.body;
+    const { name, phone } = req.body;
 
-    const user = await updateCurrentUserNameService(userId, name);
+    const user = await updateCurrentUserNameService(
+      userId,
+      name,
+      phone
+    );;
 
     res.status(200).json({
       success: true,
