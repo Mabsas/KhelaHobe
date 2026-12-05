@@ -16,6 +16,9 @@ import {
     Save,
     Pencil,
     Power,
+    Gamepad2,
+    Check,
+    Trash2,
 } from "lucide-react";
 
 import ownerService from "../../../services/ownerService";
@@ -30,8 +33,19 @@ const initialForm = {
     advanceBookingDays: "7",
 };
 
-function ResourceCard({ resource, venueName, index, onEdit, onToggleStatus, updatingStatus }) {
+function ResourceCard({
+    resource,
+    venueName,
+    index,
+    onEdit,
+    onToggleStatus,
+    onManageGames,
+    updatingStatus,
+}) {
     const isActive = resource.status?.toUpperCase() === "ACTIVE";
+
+    const isGamingHub =
+        resource.venueActivityName?.trim().toLowerCase() === "gaming hub";
 
     return (
         <motion.div
@@ -47,8 +61,8 @@ function ResourceCard({ resource, venueName, index, onEdit, onToggleStatus, upda
 
                 <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${isActive
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-600"
                         }`}
                 >
                     {resource.status || "UNKNOWN"}
@@ -104,7 +118,50 @@ function ResourceCard({ resource, venueName, index, onEdit, onToggleStatus, upda
                 </div>
             </div>
 
-            <div className="mt-5 flex gap-2 border-t border-slate-100 pt-4">
+            {resource.venueActivityName?.trim().toLowerCase() === "gaming hub" && (
+                <div className="mt-4 border-t border-slate-100 pt-4">
+                    <div className="mb-3 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-600">
+                            Assigned Games
+                        </span>
+
+                        <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
+                            {resource.assignedGames?.length || 0} games
+                        </span>
+                    </div>
+
+                    {resource.assignedGames?.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                            {resource.assignedGames.map((game) => (
+                                <span
+                                    key={game.id}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-100 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-medium text-indigo-700"
+                                >
+                                    <Gamepad2 size={13} />
+                                    {game.name}
+                                </span>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-xs text-slate-400">
+                            No games assigned yet.
+                        </p>
+                    )}
+                </div>
+            )}
+
+            {isGamingHub && (
+                <button
+                    type="button"
+                    onClick={() => onManageGames(resource)}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                >
+                    <Gamepad2 size={16} />
+                    Manage Games
+                </button>
+            )}
+
+            <div className="mt-3 flex gap-2 border-t border-slate-100 pt-4">
                 <button
                     type="button"
                     onClick={() => onEdit(resource)}
@@ -113,13 +170,14 @@ function ResourceCard({ resource, venueName, index, onEdit, onToggleStatus, upda
                     <Pencil size={15} />
                     Edit
                 </button>
+
                 <button
                     type="button"
                     onClick={() => onToggleStatus(resource)}
                     disabled={updatingStatus}
                     className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${isActive
-                            ? "border border-rose-200 text-rose-700 hover:bg-rose-50"
-                            : "border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                        ? "border border-rose-200 text-rose-700 hover:bg-rose-50"
+                        : "border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                         }`}
                 >
                     {updatingStatus ? (
@@ -127,12 +185,18 @@ function ResourceCard({ resource, venueName, index, onEdit, onToggleStatus, upda
                     ) : (
                         <Power size={15} />
                     )}
-                    {updatingStatus ? "Updating..." : isActive ? "Deactivate" : "Activate"}
+
+                    {updatingStatus
+                        ? "Updating..."
+                        : isActive
+                            ? "Deactivate"
+                            : "Activate"}
                 </button>
             </div>
         </motion.div>
     );
 }
+
 
 function AddResourceModal({
     open,
@@ -662,6 +726,335 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
     );
 }
 
+
+function ManageGamesModal({ resource, onClose, onAssignedGamesChange, }) {
+    const [games, setGames] = useState([]);
+    const [assignedGames, setAssignedGames] = useState([]);
+    const [selectedGameIds, setSelectedGameIds] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [removingGameId, setRemovingGameId] = useState(null);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
+    const loadGames = async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const [catalogueResponse, assignedResponse] = await Promise.all([
+                ownerService.getGames(),
+                ownerService.getResourceGames(resource.venueId, resource.id),
+            ]);
+
+            const catalogue = Array.isArray(catalogueResponse?.data)
+                ? catalogueResponse.data
+                : [];
+
+            const assigned = Array.isArray(assignedResponse?.data)
+                ? assignedResponse.data
+                : [];
+
+            setGames(catalogue);
+            setAssignedGames(assigned);
+            onAssignedGamesChange(assigned);
+            setSelectedGameIds([]);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load games. Please try again."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadGames();
+    }, [resource.id, resource.venueId]);
+
+    const assignedIds = new Set(
+        assignedGames.map((game) => String(game.id))
+    );
+
+    const availableGames = games.filter(
+        (game) => !assignedIds.has(String(game.id))
+    );
+
+    const toggleGame = (gameId) => {
+        setSelectedGameIds((previous) =>
+            previous.includes(String(gameId))
+                ? previous.filter((id) => id !== String(gameId))
+                : [...previous, String(gameId)]
+        );
+    };
+
+    const handleAssign = async () => {
+        if (selectedGameIds.length === 0) return;
+
+        try {
+            setSaving(true);
+            setError("");
+            setSuccess("");
+
+            await ownerService.assignGamesToResource(
+                resource.venueId,
+                resource.id,
+                selectedGameIds
+            );
+
+            setSuccess("Games assigned successfully.");
+            await loadGames();
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to assign games. Please try again."
+            );
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleRemove = async (game) => {
+        try {
+            setRemovingGameId(String(game.id));
+            setError("");
+            setSuccess("");
+
+            await ownerService.removeGameFromResource(
+                resource.venueId,
+                resource.id,
+                game.id
+            );
+
+            const updatedAssignedGames = assignedGames.filter(
+                (item) => String(item.id) !== String(game.id)
+            );
+
+            setAssignedGames(updatedAssignedGames);
+            onAssignedGamesChange(updatedAssignedGames);
+
+            setSuccess(`${game.name} removed from this resource.`);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to remove this game. Please try again."
+            );
+        } finally {
+            setRemovingGameId(null);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
+            <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+            >
+                <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <Gamepad2 size={20} className="text-indigo-600" />
+                            <h2 className="text-lg font-bold text-slate-900">
+                                Manage Games
+                            </h2>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Assign games to {resource.name}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
+
+                <div className="max-h-[70vh] space-y-6 overflow-y-auto p-6">
+                    {error && (
+                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                            {error}
+                        </div>
+                    )}
+
+                    {success && (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                            {success}
+                        </div>
+                    )}
+
+                    {loading ? (
+                        <div className="space-y-3">
+                            {[1, 2, 3].map((item) => (
+                                <div
+                                    key={item}
+                                    className="h-16 animate-pulse rounded-xl bg-slate-100"
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <>
+                            <section>
+                                <div className="mb-3 flex items-center justify-between">
+                                    <h3 className="text-sm font-bold text-slate-900">
+                                        Assigned Games
+                                    </h3>
+                                    <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                                        {assignedGames.length} assigned
+                                    </span>
+                                </div>
+
+                                {assignedGames.length === 0 ? (
+                                    <div className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center">
+                                        <p className="text-sm font-medium text-slate-700">
+                                            No games assigned yet
+                                        </p>
+                                        <p className="mt-1 text-xs text-slate-500">
+                                            Select games from your catalogue below.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {assignedGames.map((game) => (
+                                            <div
+                                                key={game.id}
+                                                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                                        {game.name}
+                                                    </p>
+                                                    {game.description && (
+                                                        <p className="mt-1 truncate text-xs text-slate-500">
+                                                            {game.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemove(game)}
+                                                    disabled={removingGameId !== null}
+                                                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                                                >
+                                                    {removingGameId === String(game.id) ? (
+                                                        <RefreshCw size={14} className="animate-spin" />
+                                                    ) : (
+                                                        <Trash2 size={14} />
+                                                    )}
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+
+                            <section className="border-t border-slate-100 pt-5">
+                                <div className="mb-3">
+                                    <h3 className="text-sm font-bold text-slate-900">
+                                        Game Catalogue
+                                    </h3>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                        Select additional games to assign to this resource.
+                                    </p>
+                                </div>
+
+                                {games.length === 0 ? (
+                                    <div className="rounded-xl bg-slate-50 px-4 py-6 text-center">
+                                        <p className="text-sm text-slate-600">
+                                            Your Game Catalogue is empty.
+                                        </p>
+                                        <p className="mt-1 text-xs text-slate-500">
+                                            Add games from the Game Catalogue page first.
+                                        </p>
+                                    </div>
+                                ) : availableGames.length === 0 ? (
+                                    <div className="rounded-xl bg-emerald-50 px-4 py-5 text-center">
+                                        <Check size={20} className="mx-auto text-emerald-600" />
+                                        <p className="mt-2 text-sm font-medium text-emerald-800">
+                                            All catalogue games are assigned.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {availableGames.map((game) => {
+                                            const checked = selectedGameIds.includes(
+                                                String(game.id)
+                                            );
+
+                                            return (
+                                                <label
+                                                    key={game.id}
+                                                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition ${checked
+                                                        ? "border-indigo-300 bg-indigo-50"
+                                                        : "border-slate-200 hover:border-indigo-200 hover:bg-slate-50"
+                                                        }`}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() => toggleGame(game.id)}
+                                                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                    />
+
+                                                    <div className="min-w-0">
+                                                        <p className="text-sm font-semibold text-slate-800">
+                                                            {game.name}
+                                                        </p>
+                                                        {game.description && (
+                                                            <p className="mt-1 text-xs text-slate-500">
+                                                                {game.description}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </section>
+                        </>
+                    )}
+                </div>
+
+                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs text-slate-500">
+                        {selectedGameIds.length} new game(s) selected
+                    </p>
+
+                    <div className="flex gap-3">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                            Close
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleAssign}
+                            disabled={loading || saving || selectedGameIds.length === 0}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {saving && (
+                                <RefreshCw size={15} className="animate-spin" />
+                            )}
+                            {saving ? "Assigning..." : "Assign Selected"}
+                        </button>
+                    </div>
+                </div>
+            </motion.div>
+        </div>
+    );
+}
+
+
 export default function OwnerResources() {
     const [searchParams] = useSearchParams();
     const venueId = searchParams.get("venueId");
@@ -676,6 +1069,7 @@ export default function OwnerResources() {
     const [saving, setSaving] = useState(false);
     const [updatingStatusId, setUpdatingStatusId] = useState(null);
     const [notice, setNotice] = useState("");
+    const [managingGamesResource, setManagingGamesResource] = useState(null);
 
     const extractResources = (response) => {
         if (Array.isArray(response?.data)) return response.data;
@@ -688,7 +1082,39 @@ export default function OwnerResources() {
         if (Array.isArray(response?.data?.data)) return response.data.data;
         return [];
     };
+    const attachAssignedGames = async (resourceList) => {
+        return Promise.all(
+            resourceList.map(async (resource) => {
+                const isGamingHub =
+                    resource.venueActivityName?.trim().toLowerCase() === "gaming hub";
 
+                if (!isGamingHub || resource.venueStatus !== "APPROVED") {
+                    return { ...resource, assignedGames: [] };
+                }
+
+                try {
+                    const response = await ownerService.getResourceGames(
+                        resource.venueId,
+                        resource.id
+                    );
+
+                    return {
+                        ...resource,
+                        assignedGames: Array.isArray(response?.data)
+                            ? response.data
+                            : [],
+                    };
+                } catch (err) {
+                    console.error(
+                        `Unable to load games for resource ${resource.id}:`,
+                        err
+                    );
+
+                    return { ...resource, assignedGames: [] };
+                }
+            })
+        );
+    };
     const fetchResources = async () => {
         try {
             setLoading(true);
@@ -704,14 +1130,9 @@ export default function OwnerResources() {
                 setVenue(selectedVenue);
                 setVenues(selectedVenue ? [selectedVenue] : []);
 
-                setResources(
-                    extractResources(resourcesResponse).map((resource) => ({
-                        ...resource,
-                        venueName: selectedVenue?.name || "Selected venue",
-                        venueActivityName: selectedVenue?.activity_name || "",
-                        venueId,
-                    }))
-                );
+                const allResources = resourceResults.flat();
+
+                setResources(await attachAssignedGames(allResources));
 
                 return;
             }
@@ -728,6 +1149,7 @@ export default function OwnerResources() {
                         ...resource,
                         venueName: item.name,
                         venueActivityName: item.activity_name || "",
+                        venueStatus: item.status,
                         venueId: item.id,
                     }));
                 })
@@ -807,14 +1229,15 @@ export default function OwnerResources() {
                 nextStatus
             );
 
-            setResources((previous) =>
-                previous.map((item) =>
-                    String(item.id) === String(resource.id) &&
-                        String(item.venueId) === String(resource.venueId)
-                        ? { ...item, status: nextStatus }
-                        : item
-                )
-            );
+            const resourceList = extractResources(resourcesResponse).map((resource) => ({
+                ...resource,
+                venueName: selectedVenue?.name || "Selected venue",
+                venueActivityName: selectedVenue?.activity_name || "",
+                venueStatus: selectedVenue?.status,
+                venueId,
+            }));
+
+            setResources(await attachAssignedGames(resourceList));
             setNotice(`Resource ${nextStatus.toLowerCase()} successfully.`);
         } catch (err) {
             setNotice(
@@ -974,6 +1397,7 @@ export default function OwnerResources() {
                             index={index}
                             onEdit={setEditingResource}
                             onToggleStatus={handleToggleResourceStatus}
+                            onManageGames={setManagingGamesResource}
                             updatingStatus={
                                 String(updatingStatusId) === String(resource.id)
                             }
@@ -997,6 +1421,22 @@ export default function OwnerResources() {
                 onSubmit={handleUpdateResource}
                 saving={saving}
             />
+            {managingGamesResource && (
+                <ManageGamesModal
+                    resource={managingGamesResource}
+                    onClose={() => setManagingGamesResource(null)}
+                    onAssignedGamesChange={(updatedGames) => {
+                        setResources((previous) =>
+                            previous.map((item) =>
+                                String(item.id) === String(managingGamesResource.id) &&
+                                    String(item.venueId) === String(managingGamesResource.venueId)
+                                    ? { ...item, assignedGames: updatedGames }
+                                    : item
+                            )
+                        );
+                    }}
+                />
+            )}
         </div>
     );
 }
