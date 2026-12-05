@@ -2,7 +2,6 @@
 import OverviewStats from "./components/OverviewStats";
 import RecentBookings from "./components/RecentBookings";
 import VenueOverview from "./components/VenueOverview";
-import QuickActions from "./components/QuickActions";
 
 const OwnerDashboard = () => {
   const userName = "Venue Owner";
@@ -37,11 +36,6 @@ const OwnerDashboard = () => {
       {/* Recent bookings */}
       <div className="mt-8">
         <RecentBookings />
-      </div>
-
-      {/* Quick actions */}
-      <div className="mt-8">
-        <QuickActions />
       </div>
     </main>
   );

@@ -1,5 +1,5 @@
 
-import { Bell, ChevronDown, Search } from "lucide-react";
+import { Bell, ChevronDown } from "lucide-react";
 
 const OwnerHeader = ({ userName = "Venue Owner" }) => {
     const initials = userName
@@ -12,15 +12,6 @@ const OwnerHeader = ({ userName = "Venue Owner" }) => {
     return (
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-end border-b border-slate-200 bg-white/95 px-6 backdrop-blur-xl lg:px-10">
             <div className="flex items-center gap-3">
-                {/* Search */}
-                <button
-                    type="button"
-                    aria-label="Search"
-                    className="hidden h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 sm:flex"
-                >
-                    <Search size={21} />
-                </button>
-
                 {/* Notifications */}
                 <button
                     type="button"
