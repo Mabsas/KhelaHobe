@@ -19,6 +19,8 @@ import {
     Gamepad2,
     Check,
     Trash2,
+    ImagePlus,
+    Star,
 } from "lucide-react";
 
 import ownerService from "../../../services/ownerService";
@@ -40,6 +42,7 @@ function ResourceCard({
     onEdit,
     onToggleStatus,
     onManageGames,
+    onManageImages,
     updatingStatus,
 }) {
     const isActive = resource.status?.toUpperCase() === "ACTIVE";
@@ -173,8 +176,16 @@ function ResourceCard({
                     Manage Games
                 </button>
             )}
-
+            <button
+                type="button"
+                onClick={() => onManageImages(resource)}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 px-3 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+            >
+                <ImagePlus size={16} />
+                Manage Images
+            </button>
             <div className="mt-3 flex gap-2 border-t border-slate-100 pt-4">
+
                 <button
                     type="button"
                     onClick={() => onEdit(resource)}
@@ -207,6 +218,286 @@ function ResourceCard({
                 </button>
             </div>
         </motion.div>
+    );
+}
+
+
+function ResourceImageManager({ resource, onClose, onNotice }) {
+    const [images, setImages] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [uploading, setUploading] = useState(false);
+    const [actionId, setActionId] = useState(null);
+    const [error, setError] = useState("");
+
+    const fetchImages = async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const response = await ownerService.getResourceImages(
+                resource.venueId,
+                resource.id
+            );
+
+            setImages(
+                Array.isArray(response?.data) ? response.data : []
+            );
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load resource images."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchImages();
+    }, [resource.id, resource.venueId]);
+
+    const handleUpload = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        if (images.length >= 5) {
+            setError("You can upload a maximum of 5 images.");
+            return;
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setError("Only JPEG, PNG, and WebP images are allowed.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Image size cannot exceed 5 MB.");
+            return;
+        }
+
+        try {
+            setUploading(true);
+            setError("");
+
+            await ownerService.uploadResourceImage(
+                resource.venueId,
+                resource.id,
+                file
+            );
+
+            await fetchImages();
+            onNotice("Resource image uploaded successfully.");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to upload image. Please try again."
+            );
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleSetPrimary = async (imageId) => {
+        try {
+            setActionId(imageId);
+            setError("");
+
+            await ownerService.setPrimaryResourceImage(
+                resource.venueId,
+                resource.id,
+                imageId
+            );
+
+            await fetchImages();
+            onNotice("Primary image updated successfully.");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to update primary image."
+            );
+        } finally {
+            setActionId(null);
+        }
+    };
+
+    const handleDelete = async (imageId) => {
+        if (!window.confirm("Are you sure you want to delete this image?")) {
+            return;
+        }
+
+        try {
+            setActionId(imageId);
+            setError("");
+
+            await ownerService.deleteResourceImage(
+                resource.venueId,
+                resource.id,
+                imageId
+            );
+
+            await fetchImages();
+            onNotice("Resource image deleted successfully.");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to delete image."
+            );
+        } finally {
+            setActionId(null);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
+            <div className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+                <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                    <div>
+                        <h2 className="text-lg font-bold text-slate-900">
+                            Manage Resource Images
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-500">
+                            {resource.name} · {images.length}/5 images
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
+
+                <div className="space-y-5 p-6">
+                    {error && (
+                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                            {error}
+                        </div>
+                    )}
+
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                        <div>
+                            <p className="text-sm font-semibold text-slate-800">
+                                Your images
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                                JPEG, PNG or WebP · Maximum 5 MB each
+                            </p>
+                        </div>
+
+                        <label
+                            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition ${images.length >= 5 || uploading
+                                ? "cursor-not-allowed bg-slate-400"
+                                : "bg-indigo-600 hover:bg-indigo-700"
+                                }`}
+                        >
+                            {uploading ? (
+                                <RefreshCw size={16} className="animate-spin" />
+                            ) : (
+                                <ImagePlus size={16} />
+                            )}
+                            {uploading ? "Uploading..." : "Upload Image"}
+
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handleUpload}
+                                disabled={images.length >= 5 || uploading}
+                                className="hidden"
+                            />
+                        </label>
+                    </div>
+
+                    {loading ? (
+                        <div className="py-12 text-center text-sm text-slate-500">
+                            <RefreshCw
+                                size={22}
+                                className="mx-auto mb-3 animate-spin text-indigo-600"
+                            />
+                            Loading images...
+                        </div>
+                    ) : images.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
+                            <ImagePlus
+                                size={32}
+                                className="mx-auto text-slate-300"
+                            />
+                            <p className="mt-3 text-sm font-semibold text-slate-700">
+                                No images uploaded yet
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Upload your first image to showcase this resource.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {images.map((image) => (
+                                <div
+                                    key={image.id}
+                                    className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                                >
+                                    <div className="relative aspect-[4/3] bg-slate-100">
+                                        <img
+                                            src={image.image_url}
+                                            alt={`${resource.name} image`}
+                                            className="h-full w-full object-cover"
+                                        />
+
+                                        {image.is_primary && (
+                                            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                                <Star size={12} fill="currentColor" />
+                                                Primary
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-2 p-3">
+                                        {!image.is_primary && (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleSetPrimary(image.id)}
+                                                disabled={actionId !== null}
+                                                className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                                            >
+                                                <Star size={14} />
+                                                Set as Primary
+                                            </button>
+                                        )}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(image.id)}
+                                            disabled={actionId !== null}
+                                            className="flex w-full items-center justify-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                                        >
+                                            {actionId === image.id ? (
+                                                <RefreshCw size={14} className="animate-spin" />
+                                            ) : (
+                                                <Trash2 size={14} />
+                                            )}
+                                            Delete Image
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex justify-end border-t border-slate-100 px-6 py-4">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                    >
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -1083,6 +1374,8 @@ export default function OwnerResources() {
     const [updatingStatusId, setUpdatingStatusId] = useState(null);
     const [notice, setNotice] = useState("");
     const [managingGamesResource, setManagingGamesResource] = useState(null);
+    const [managingImagesResource, setManagingImagesResource] = useState(null);
+
 
     const extractResources = (response) => {
         if (Array.isArray(response?.data)) return response.data;
@@ -1434,6 +1727,7 @@ export default function OwnerResources() {
                             onEdit={setEditingResource}
                             onToggleStatus={handleToggleResourceStatus}
                             onManageGames={setManagingGamesResource}
+                            onManageImages={setManagingImagesResource}
                             updatingStatus={
                                 String(updatingStatusId) === String(resource.id)
                             }
@@ -1457,6 +1751,14 @@ export default function OwnerResources() {
                 onSubmit={handleUpdateResource}
                 saving={saving}
             />
+            {managingImagesResource && (
+                <ResourceImageManager
+                    resource={managingImagesResource}
+                    onClose={() => setManagingImagesResource(null)}
+                    onNotice={setNotice}
+                />
+            )}
+
             {managingGamesResource && (
                 <ManageGamesModal
                     resource={managingGamesResource}
