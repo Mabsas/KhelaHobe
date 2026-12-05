@@ -11,7 +11,8 @@ import {
     LogOut,
     Trophy,
     ChevronLeft,
-    Gamepad2
+    Gamepad2,
+    Clock3
 } from "lucide-react";
 
 const navigation = [
@@ -37,6 +38,11 @@ const navigation = [
                 label: "Bookings",
                 path: "/owner/bookings",
                 icon: CalendarDays,
+            },
+            {
+                label: "Schedule",
+                path: "/owner/schedule",
+                icon: Clock3,
             },
             {
                 label: "Resources",

@@ -17,6 +17,7 @@ import OwnerAreaRequests from "./pages/owner/pages/OwnerAreaRequests";
 import OwnerLayout from "./pages/owner/OwnerLayout";
 import OwnerVenueDetails from "./pages/owner/pages/OwnerVenueDetails";
 import OwnerGames from "./pages/owner/pages/OwnerGames";
+import OwnerSchedule from "./pages/owner/pages/OwnerSchedule";
 
 function CustomerDashboardTest() {
   return (
@@ -79,6 +80,11 @@ function App() {
             <Route
               path="bookings"
               element={<OwnerBookings />}
+            />
+
+            <Route
+              path="schedule"
+              element={<OwnerSchedule />}
             />
 
             <Route

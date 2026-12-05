@@ -7,6 +7,49 @@ const ownerService = {
         return response.data;
     },
 
+
+    // Operating Hours
+    getOperatingHours: async (venueId) => {
+        const response = await api.get(
+            `/owner/venues/${venueId}/operating-hours`
+        );
+        return response.data;
+    },
+
+    saveOperatingHours: async (venueId, hoursData) => {
+        const response = await api.put(
+            `/owner/venues/${venueId}/operating-hours`,
+            hoursData
+        );
+        return response.data;
+    },
+
+    deleteOperatingHours: async (venueId, dayOfWeek) => {
+        const response = await api.delete(
+            `/owner/venues/${venueId}/operating-hours/${dayOfWeek}`
+        );
+        return response.data;
+    },
+    getBlockedSlots: async (venueId) => {
+        const response = await api.get(`/owner/venues/${venueId}/blocked-slots`);
+        return response.data;
+    },
+
+    createBlockedSlot: async (venueId, blockedSlotData) => {
+        const response = await api.post(
+            `/owner/venues/${venueId}/blocked-slots`,
+            blockedSlotData
+        );
+        return response.data;
+    },
+
+    deleteBlockedSlot: async (venueId, blockedSlotId) => {
+        const response = await api.delete(
+            `/owner/venues/${venueId}/blocked-slots/${blockedSlotId}`
+        );
+        return response.data;
+    },
+
     getBookings: async () => {
         const response = await api.get("/owner/bookings");
         return response.data;
