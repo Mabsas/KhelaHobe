@@ -1,4 +1,6 @@
 
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
 import { NavLink } from "react-router-dom";
 import {
     LayoutDashboard,
@@ -74,6 +76,15 @@ const navigation = [
 ];
 
 const OwnerSidebar = () => {
+
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate("/", { replace: true });
+    };
+
     return (
         <aside className="fixed left-0 top-0 z-40 flex h-screen w-[260px] flex-col border-r border-slate-200 bg-white">
             {/* Brand */}
@@ -164,6 +175,7 @@ const OwnerSidebar = () => {
 
                 <button
                     type="button"
+                    onClick={handleLogout}
                     className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-rose-500 transition hover:bg-rose-50"
                 >
                     <LogOut size={18} />
