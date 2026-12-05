@@ -55,6 +55,10 @@ const ownerService = {
         return response.data;
     },
 
+    getVenueReviews: async (venueId) => {
+        const response = await api.get(`/venues/${venueId}/reviews`);
+        return response.data;
+    },
     getResources: async (venueId) => {
         const response = await api.get(`/owner/venues/${venueId}/resources`);
         return response.data;

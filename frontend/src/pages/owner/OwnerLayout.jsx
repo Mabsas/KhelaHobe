@@ -30,6 +30,10 @@ const pageDetails = {
     title: "Area Requests",
     description: "Track your requested locations.",
   },
+  "/owner/reviews": {
+    title: "Customer Reviews",
+    description: "See what customers think about your venues.",
+  },
 };
 
 const OwnerLayout = () => {

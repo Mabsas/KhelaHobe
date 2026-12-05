@@ -107,6 +107,7 @@ const OwnerBookings = () => {
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [pendingPaymentAction, setPendingPaymentAction] = useState(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -185,20 +186,20 @@ const OwnerBookings = () => {
     });
   }, [bookings, search, statusFilter, venueFilter]);
 
-  const handlePaymentAction = async (booking, action) => {
+  const handlePaymentAction = (booking, action) => {
+    setPendingPaymentAction({ booking, action });
+  };
+
+  const confirmPaymentAction = async () => {
+    if (!pendingPaymentAction) return;
+
+    const { booking, action } = pendingPaymentAction;
     const isVerify = action === "verify";
-
-    const confirmed = window.confirm(
-      isVerify
-        ? `Verify the advance payment for booking #KH-${booking.id}? This will confirm the booking.`
-        : `Reject the advance payment for booking #KH-${booking.id}?`
-    );
-
-    if (!confirmed) return;
 
     try {
       setActionId(booking.id);
       setNotice("");
+      setPendingPaymentAction(null);
 
       if (isVerify) {
         await ownerService.verifyBookingPayment(booking.id);
@@ -220,13 +221,12 @@ const OwnerBookings = () => {
 
       setNotice(
         err.response?.data?.message ||
-          "The payment action could not be completed."
+        "The payment action could not be completed."
       );
     } finally {
       setActionId(null);
     }
   };
-
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 px-5 py-8 sm:px-8 lg:px-10 xl:px-12">
       {/* Ambient background effects */}
@@ -547,10 +547,9 @@ const OwnerBookings = () => {
                           )}
 
                           <span
-                            className={`mt-3 inline-flex rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset ${
-                              paymentStyles[booking.paymentStatus] ||
+                            className={`mt-3 inline-flex rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset ${paymentStyles[booking.paymentStatus] ||
                               "bg-slate-100 text-slate-600 ring-slate-200"
-                            }`}
+                              }`}
                           >
                             {booking.paymentStatus}
                           </span>
@@ -559,10 +558,9 @@ const OwnerBookings = () => {
                         {/* Booking status */}
                         <td className="px-7 py-8">
                           <span
-                            className={`inline-flex rounded-full px-3.5 py-2 text-xs font-bold ring-1 ring-inset ${
-                              statusStyles[booking.status] ||
+                            className={`inline-flex rounded-full px-3.5 py-2 text-xs font-bold ring-1 ring-inset ${statusStyles[booking.status] ||
                               "bg-slate-100 text-slate-600 ring-slate-200"
-                            }`}
+                              }`}
                           >
                             {booking.status}
                           </span>
@@ -628,6 +626,75 @@ const OwnerBookings = () => {
           </div>
         </section>
       </div>
+
+      {pendingPaymentAction && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="p-6">
+              <div className="mb-5 flex items-start justify-between">
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${pendingPaymentAction.action === "verify"
+                      ? "bg-emerald-50 text-emerald-600"
+                      : "bg-rose-50 text-rose-600"
+                    }`}
+                >
+                  {pendingPaymentAction.action === "verify" ? (
+                    <CheckCircle2 size={24} />
+                  ) : (
+                    <XCircle size={24} />
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPendingPaymentAction(null)}
+                  className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Close confirmation"
+                >
+                  <XCircle size={19} />
+                </button>
+              </div>
+
+              <h2 className="text-lg font-bold text-slate-900">
+                {pendingPaymentAction.action === "verify"
+                  ? "Verify Advance Payment?"
+                  : "Reject Advance Payment?"}
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {pendingPaymentAction.action === "verify"
+                  ? `Are you sure you want to verify the advance payment for booking #KH-${pendingPaymentAction.booking.id}? This will confirm the booking.`
+                  : `Are you sure you want to reject the advance payment for booking #KH-${pendingPaymentAction.booking.id}?`}
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPendingPaymentAction(null)}
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={confirmPaymentAction}
+                  disabled={actionId !== null}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${pendingPaymentAction.action === "verify"
+                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      : "bg-rose-600 hover:bg-rose-700"
+                    }`}
+                >
+                  {pendingPaymentAction.action === "verify"
+                    ? "Yes, Verify"
+                    : "Yes, Reject"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

@@ -18,8 +18,7 @@ import {
     ChevronDown,
     UserRound,
     LockKeyhole,
-    Moon,
-    Sun,
+    MessageSquare,
 } from "lucide-react";
 
 const navigation = [
@@ -60,6 +59,11 @@ const navigation = [
                 label: "Game Catalogue",
                 path: "/owner/games",
                 icon: Gamepad2,
+            },
+            {
+                label: "Reviews",
+                path: "/owner/reviews",
+                icon: MessageSquare,
             },
         ],
     },

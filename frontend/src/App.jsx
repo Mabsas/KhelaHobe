@@ -20,6 +20,7 @@ import OwnerGames from "./pages/owner/pages/OwnerGames";
 import OwnerSchedule from "./pages/owner/pages/OwnerSchedule";
 import OwnerSettings from "./pages/owner/pages/OwnerSettings";
 import OwnerChangePassword from "./pages/owner/pages/OwnerChangePassword";
+import OwnerReviews from "./pages/owner/pages/OwnerReviews";
 
 function CustomerDashboardTest() {
   return (
@@ -116,6 +117,11 @@ function App() {
             <Route
               path="change-password"
               element={<OwnerChangePassword />}
+            />
+
+            <Route
+              path="reviews"
+              element={<OwnerReviews />}
             />
           </Route>
         </Route>
