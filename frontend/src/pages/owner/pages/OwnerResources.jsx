@@ -228,6 +228,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
     const [uploading, setUploading] = useState(false);
     const [actionId, setActionId] = useState(null);
     const [error, setError] = useState("");
+    const [confirmDeleteImage, setConfirmDeleteImage] = useState(null);
 
     const fetchImages = async () => {
         try {
@@ -322,10 +323,15 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
         }
     };
 
-    const handleDelete = async (imageId) => {
-        if (!window.confirm("Are you sure you want to delete this image?")) {
-            return;
-        }
+
+    const handleDelete = (imageId) => {
+        setConfirmDeleteImage(imageId);
+    };
+
+    const confirmDelete = async () => {
+        if (!confirmDeleteImage) return;
+
+        const imageId = confirmDeleteImage;
 
         try {
             setActionId(imageId);
@@ -337,6 +343,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                 imageId
             );
 
+            setConfirmDeleteImage(null);
             await fetchImages();
             onNotice("Resource image deleted successfully.");
         } catch (err) {
@@ -344,10 +351,12 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                 err.response?.data?.message ||
                 "Unable to delete image."
             );
+            setConfirmDeleteImage(null);
         } finally {
             setActionId(null);
         }
     };
+
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
@@ -487,6 +496,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                     )}
                 </div>
 
+
                 <div className="flex justify-end border-t border-slate-100 px-6 py-4">
                     <button
                         type="button"
@@ -497,7 +507,52 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                     </button>
                 </div>
             </div>
+
+            {confirmDeleteImage !== null && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                            <Trash2 size={22} />
+                        </div>
+
+                        <h3 className="mt-4 text-lg font-bold text-slate-900">
+                            Delete Resource Image?
+                        </h3>
+
+                        <p className="mt-2 text-sm leading-6 text-slate-500">
+                            Are you sure you want to delete this image?
+                            This action cannot be undone.
+                        </p>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setConfirmDeleteImage(null)}
+                                disabled={actionId !== null}
+                                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={confirmDelete}
+                                disabled={actionId !== null}
+                                className="flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {actionId !== null ? (
+                                    <RefreshCw size={15} className="animate-spin" />
+                                ) : (
+                                    <Trash2 size={15} />
+                                )}
+                                {actionId !== null ? "Deleting..." : "Delete Image"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
+
     );
 }
 

@@ -122,7 +122,7 @@ const ownerService = {
         return response.data;
     },
 
-        // Resource Images
+    // Resource Images
     getResourceImages: async (venueId, resourceId) => {
         const response = await api.get(
             `/owner/venues/${venueId}/resources/${resourceId}/images`
@@ -160,6 +160,39 @@ const ownerService = {
         );
         return response.data;
     },
+
+    // Venue Image
+    getVenueImage: async (venueId) => {
+        const response = await api.get(
+            `/owner/venues/${venueId}/image`
+        );
+        return response.data;
+    },
+
+    uploadVenueImage: async (venueId, imageFile) => {
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+        const response = await api.post(
+            `/owner/venues/${venueId}/image`,
+            formData,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+
+        return response.data;
+    },
+
+    deleteVenueImage: async (venueId) => {
+        const response = await api.delete(
+            `/owner/venues/${venueId}/image`
+        );
+        return response.data;
+    },
+
     getResourceGames: async (venueId, resourceId) => {
         const response = await api.get(
             `/owner/venues/${venueId}/resources/${resourceId}/games`
