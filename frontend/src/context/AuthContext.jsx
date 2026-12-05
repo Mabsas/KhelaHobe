@@ -78,6 +78,13 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  // Update the current user's information globally.
+  const updateUser = (updatedUser) => {
+    setUser((prevUser) => ({
+      ...prevUser,
+      ...updatedUser,
+    }));
+  };
   const value = {
     user,
     authLoading,
@@ -85,8 +92,8 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    updateUser,
   };
-
   return (
     <AuthContext.Provider value={value}>
       {children}

@@ -1,7 +1,7 @@
 
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, NavLink } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
-import { NavLink } from "react-router-dom";
 import {
     LayoutDashboard,
     Building2,
@@ -14,7 +14,12 @@ import {
     Trophy,
     ChevronLeft,
     Gamepad2,
-    Clock3
+    Clock3,
+    ChevronDown,
+    UserRound,
+    LockKeyhole,
+    Moon,
+    Sun,
 } from "lucide-react";
 
 const navigation = [
@@ -76,9 +81,11 @@ const navigation = [
 ];
 
 const OwnerSidebar = () => {
+    const [settingsOpen, setSettingsOpen] = useState(false);
 
     const { logout } = useAuth();
     const navigate = useNavigate();
+
 
     const handleLogout = () => {
         logout();
@@ -87,6 +94,7 @@ const OwnerSidebar = () => {
 
     return (
         <aside className="fixed left-0 top-0 z-40 flex h-screen w-[260px] flex-col border-r border-slate-200 bg-white">
+
             {/* Brand */}
             <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-6">
                 <NavLink to="/" className="flex items-center gap-3">
@@ -165,14 +173,65 @@ const OwnerSidebar = () => {
 
             {/* Bottom actions */}
             <div className="border-t border-slate-100 p-4">
-                <NavLink
-                    to="/owner/settings"
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
-                >
-                    <Settings size={18} />
-                    Settings
-                </NavLink>
 
+                {/* Settings expandable menu */}
+                <div>
+                    <button
+                        type="button"
+                        onClick={() => setSettingsOpen((prev) => !prev)}
+                        aria-expanded={settingsOpen}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-[13px] font-semibold transition ${settingsOpen
+                            ? "bg-indigo-50 text-indigo-700"
+                            : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                            }`}
+                    >
+                        <span className="flex items-center gap-3">
+                            <Settings size={18} />
+                            Settings
+                        </span>
+
+                        <ChevronDown
+                            size={16}
+                            className={`transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""
+                                }`}
+                        />
+                    </button>
+
+                    {settingsOpen && (
+                        <div className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-3">
+
+                            {/* Edit Profile */}
+                            <NavLink
+                                to="/owner/settings"
+                                className={({ isActive }) =>
+                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${isActive
+                                        ? "bg-indigo-50 text-indigo-700"
+                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                    }`
+                                }
+                            >
+                                <UserRound size={16} />
+                                Edit Profile
+                            </NavLink>
+
+                            {/* Change Password */}
+                            <NavLink
+                                to="/owner/change-password"
+                                className={({ isActive }) =>
+                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${isActive
+                                        ? "bg-indigo-50 text-indigo-700"
+                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                    }`
+                                }
+                            >
+                                <LockKeyhole size={16} />
+                                Change Password
+                            </NavLink>
+                        </div>
+                    )}
+                </div>
+
+                {/* Sign out */}
                 <button
                     type="button"
                     onClick={handleLogout}

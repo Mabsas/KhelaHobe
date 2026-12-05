@@ -18,6 +18,8 @@ import OwnerLayout from "./pages/owner/OwnerLayout";
 import OwnerVenueDetails from "./pages/owner/pages/OwnerVenueDetails";
 import OwnerGames from "./pages/owner/pages/OwnerGames";
 import OwnerSchedule from "./pages/owner/pages/OwnerSchedule";
+import OwnerSettings from "./pages/owner/pages/OwnerSettings";
+import OwnerChangePassword from "./pages/owner/pages/OwnerChangePassword";
 
 function CustomerDashboardTest() {
   return (
@@ -106,8 +108,16 @@ function App() {
               path="area-requests"
               element={<OwnerAreaRequests />}
             />
-          </Route>
 
+            <Route
+              path="settings"
+              element={<OwnerSettings />}
+            />
+            <Route
+              path="change-password"
+              element={<OwnerChangePassword />}
+            />
+          </Route>
         </Route>
 
         {/* Protected customer routes */}
