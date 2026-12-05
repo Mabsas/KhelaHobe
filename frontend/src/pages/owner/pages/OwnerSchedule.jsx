@@ -17,6 +17,21 @@ import {
 import { motion } from "motion/react";
 import ownerService from "../../../services/ownerService";
 
+
+const getBangladeshDate = () => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(
+        parts.map(({ type, value }) => [type, value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+};
 const WEEKDAYS = [
     { day: 1, name: "Monday", short: "MON" },
     { day: 2, name: "Tuesday", short: "TUE" },
@@ -37,6 +52,7 @@ const OwnerSchedule = () => {
     const [loadingHours, setLoadingHours] = useState(false);
     const [savingDay, setSavingDay] = useState(null);
     const [notice, setNotice] = useState(null);
+    const [blockNotice, setBlockNotice] = useState(null);
     const [blockedSlots, setBlockedSlots] = useState([]);
     const [loadingBlockedSlots, setLoadingBlockedSlots] = useState(false);
     const [showBlockForm, setShowBlockForm] = useState(false);
@@ -309,15 +325,23 @@ const OwnerSchedule = () => {
         const { date, startTime, endTime, resourceId, reason } = blockForm;
 
         if (!date || !startTime || !endTime || !reason.trim()) {
-            setNotice({
+            setBlockNotice({
                 type: "error",
                 message: "Please fill in all required fields.",
             });
             return;
         }
 
+        if (date < getBangladeshDate()) {
+            setBlockNotice({
+                type: "error",
+                message: "You cannot create blocked slots for past dates.",
+            });
+            return;
+        }
+
         if (startTime >= endTime) {
-            setNotice({
+            setBlockNotice({
                 type: "error",
                 message: "End time must be later than start time.",
             });
@@ -326,7 +350,7 @@ const OwnerSchedule = () => {
 
         try {
             setCreatingBlock(true);
-            setNotice(null);
+            setBlockNotice(null);
 
             await ownerService.createBlockedSlot(selectedVenueId, {
                 startTime: `${date}T${startTime}:00+06:00`,
@@ -335,7 +359,7 @@ const OwnerSchedule = () => {
                 reason: reason.trim(),
             });
 
-            setNotice({
+            setBlockNotice({
                 type: "success",
                 message: "Blocked slot created successfully.",
             });
@@ -352,7 +376,7 @@ const OwnerSchedule = () => {
 
             await fetchBlockedSlots(selectedVenueId);
         } catch (error) {
-            setNotice({
+            setBlockNotice({
                 type: "error",
                 message:
                     error.response?.data?.message ||
@@ -663,6 +687,33 @@ const OwnerSchedule = () => {
                             {showBlockForm ? "Close Form" : "Add Blocked Slot"}
                         </button>
                     </div>
+                    {blockNotice && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className={`mx-5 mt-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm sm:mx-6 ${blockNotice.type === "success"
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                : "border-rose-200 bg-rose-50 text-rose-700"
+                                }`}
+                        >
+                            {blockNotice.type === "success" ? (
+                                <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+                            ) : (
+                                <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                            )}
+
+                            <p className="flex-1">{blockNotice.message}</p>
+
+                            <button
+                                type="button"
+                                onClick={() => setBlockNotice(null)}
+                                className="rounded-md p-1 opacity-60 transition hover:bg-black/5 hover:opacity-100"
+                                aria-label="Dismiss notification"
+                            >
+                                <X size={16} />
+                            </button>
+                        </motion.div>
+                    )}
 
                     {showBlockForm && (
                         <form
@@ -677,6 +728,7 @@ const OwnerSchedule = () => {
                                     <input
                                         type="date"
                                         required
+                                        min={getBangladeshDate()}
                                         value={blockForm.date}
                                         onChange={(event) =>
                                             setBlockForm((previous) => ({
@@ -900,10 +952,10 @@ const OwnerSchedule = () => {
                             <div className="mb-5 flex items-start justify-between">
                                 <div
                                     className={`flex h-12 w-12 items-center justify-center rounded-xl ${deleteDialog.type === "error"
-                                            ? "bg-rose-50 text-rose-600"
-                                            : deleteDialog.type === "success"
-                                                ? "bg-emerald-50 text-emerald-600"
-                                                : "bg-amber-50 text-amber-600"
+                                        ? "bg-rose-50 text-rose-600"
+                                        : deleteDialog.type === "success"
+                                            ? "bg-emerald-50 text-emerald-600"
+                                            : "bg-amber-50 text-amber-600"
                                         }`}
                                 >
                                     {deleteDialog.type === "confirm" ? (
