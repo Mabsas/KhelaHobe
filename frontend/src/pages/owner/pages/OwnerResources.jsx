@@ -52,8 +52,21 @@ function ResourceCard({
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: index * 0.05 }}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
+            className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
         >
+            {updatingStatus && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-white/60 backdrop-blur-[2px]">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-lg">
+                        <RefreshCw
+                            size={18}
+                            className="animate-spin text-indigo-600"
+                        />
+                        <span className="text-sm font-semibold text-slate-700">
+                            Updating resource...
+                        </span>
+                    </div>
+                </div>
+            )}
             <div className="flex items-start justify-between gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                     <Layers3 size={21} />
@@ -1115,6 +1128,7 @@ export default function OwnerResources() {
             })
         );
     };
+
     const fetchResources = async () => {
         try {
             setLoading(true);
@@ -1127,18 +1141,28 @@ export default function OwnerResources() {
                 ]);
 
                 const selectedVenue = venueResponse?.data || null;
+
                 setVenue(selectedVenue);
                 setVenues(selectedVenue ? [selectedVenue] : []);
 
-                const allResources = resourceResults.flat();
+                const resourceList = extractResources(resourcesResponse).map(
+                    (resource) => ({
+                        ...resource,
+                        venueName: selectedVenue?.name || "Selected venue",
+                        venueActivityName: selectedVenue?.activity_name || "",
+                        venueStatus: selectedVenue?.status,
+                        venueId,
+                    })
+                );
 
-                setResources(await attachAssignedGames(allResources));
+                setResources(await attachAssignedGames(resourceList));
 
                 return;
             }
 
             const venuesResponse = await ownerService.getVenues();
             const venueData = extractVenues(venuesResponse);
+
             setVenues(venueData);
 
             const resourceResults = await Promise.all(
@@ -1156,7 +1180,11 @@ export default function OwnerResources() {
             );
 
             setVenue(null);
-            setResources(resourceResults.flat());
+
+            const allResources = resourceResults.flat();
+
+            setResources(await attachAssignedGames(allResources));
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -1215,6 +1243,7 @@ export default function OwnerResources() {
         }
     };
 
+
     const handleToggleResourceStatus = async (resource) => {
         const currentStatus = resource.status?.toUpperCase();
         const nextStatus = currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
@@ -1223,21 +1252,27 @@ export default function OwnerResources() {
             setUpdatingStatusId(resource.id);
             setNotice("");
 
-            await ownerService.updateResourceStatus(
+            const response = await ownerService.updateResourceStatus(
                 resource.venueId,
                 resource.id,
                 nextStatus
             );
 
-            const resourceList = extractResources(resourcesResponse).map((resource) => ({
-                ...resource,
-                venueName: selectedVenue?.name || "Selected venue",
-                venueActivityName: selectedVenue?.activity_name || "",
-                venueStatus: selectedVenue?.status,
-                venueId,
-            }));
+            const updatedResource = response?.data;
 
-            setResources(await attachAssignedGames(resourceList));
+            setResources((previous) =>
+                previous.map((item) =>
+                    String(item.id) === String(resource.id) &&
+                        String(item.venueId) === String(resource.venueId)
+                        ? {
+                            ...item,
+                            ...updatedResource,
+                            assignedGames: item.assignedGames || [],
+                        }
+                        : item
+                )
+            );
+
             setNotice(`Resource ${nextStatus.toLowerCase()} successfully.`);
         } catch (err) {
             setNotice(
@@ -1248,6 +1283,7 @@ export default function OwnerResources() {
             setUpdatingStatusId(null);
         }
     };
+
 
     if (loading) {
         return (
