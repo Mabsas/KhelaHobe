@@ -23,6 +23,8 @@ import OwnerChangePassword from "./pages/owner/pages/OwnerChangePassword";
 import OwnerReviews from "./pages/owner/pages/OwnerReviews";
 import CustomerLayout from "./pages/customer/CustomerLayout";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
+import CustomerBookings from "./pages/customer/CustomerBookings";
+import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 
 function CustomerDashboardTest() {
   return (
@@ -130,10 +132,18 @@ function App() {
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
+
           <Route path="/customer" element={<CustomerLayout />}>
+
+            <Route path="dashboard" element={<CustomerDashboard />}
+            />
+
+            <Route path="bookings" element={<CustomerBookings />}
+            />
+
             <Route
-              path="dashboard"
-              element={<CustomerDashboard />}
+              path="bookings/:bookingId"
+              element={<CustomerBookingDetails />}
             />
           </Route>
         </Route>

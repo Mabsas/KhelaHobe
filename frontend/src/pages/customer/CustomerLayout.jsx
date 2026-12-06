@@ -9,6 +9,7 @@ import {
   Trophy,
   LogOut,
   Settings,
+  ClipboardList,
 } from "lucide-react";
 
 const navigation = [
@@ -21,6 +22,11 @@ const navigation = [
     label: "Explore Venues",
     path: "/venues",
     icon: Compass,
+  },
+  {
+  label: "My Bookings",
+  path: "/customer/bookings",
+  icon: ClipboardList,
   },
 ];
 
