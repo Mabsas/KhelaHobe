@@ -21,6 +21,8 @@ import OwnerSchedule from "./pages/owner/pages/OwnerSchedule";
 import OwnerSettings from "./pages/owner/pages/OwnerSettings";
 import OwnerChangePassword from "./pages/owner/pages/OwnerChangePassword";
 import OwnerReviews from "./pages/owner/pages/OwnerReviews";
+import CustomerLayout from "./pages/customer/CustomerLayout";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
 
 function CustomerDashboardTest() {
   return (
@@ -128,12 +130,13 @@ function App() {
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
-          <Route
-            path="/customer/dashboard"
-            element={<CustomerDashboardTest />}
-          />
+          <Route path="/customer" element={<CustomerLayout />}>
+            <Route
+              path="dashboard"
+              element={<CustomerDashboard />}
+            />
+          </Route>
         </Route>
-
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
