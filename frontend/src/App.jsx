@@ -64,11 +64,6 @@ function App() {
           <Route path="/" element={<Home />} />
         </Route>
 
-        {/* Public homepage — guests only */}
-        <Route element={<GuestRoute />}>
-          <Route path="/" element={<Home />} />
-        </Route>
-
         {/* Marketplace — guests and customers only */}
         <Route element={<MarketplaceRoute />}>
           <Route path="/venues" element={<Venues />} />

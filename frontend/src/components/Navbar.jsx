@@ -30,6 +30,8 @@ function Navbar() {
   };
 
   const userDashboard = dashboardPath[user?.role] || "/";
+  const isOwner = user?.role === "OWNER";
+  const showMarketplaceNav = !isAuthenticated || user?.role === "CUSTOMER";
 
   const linkClass = ({ isActive }) =>
     `text-sm font-semibold transition-colors duration-200 ${isActive
@@ -49,7 +51,7 @@ function Navbar() {
 
         {/* Brand */}
         <Link
-          to="/"
+          to={isAuthenticated ? userDashboard : "/"}
           className="group flex items-center gap-2.5"
           onClick={() => setMobileMenuOpen(false)}
         >
@@ -68,25 +70,28 @@ function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-9 md:flex">
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              end={link.path === "/"}
-              className={linkClass}
-            >
-              {link.name}
-            </NavLink>
-          ))}
+        {/* Desktop Navigation */}
+        {showMarketplaceNav && (
+          <div className="hidden items-center gap-9 md:flex">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                end={link.path === "/"}
+                className={linkClass}
+              >
+                {link.name}
+              </NavLink>
+            ))}
 
-          <a
-            href="/#activities"
-            className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
-          >
-            Activities
-          </a>
-        </div>
+            <a
+              href="/#activities"
+              className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
+            >
+              Activities
+            </a>
+          </div>
+        )}
 
         {/* Desktop Actions */}
         <AnimatePresence mode="wait" initial={false}>
@@ -176,25 +181,29 @@ function Navbar() {
       {mobileMenuOpen && (
         <div className="border-t border-slate-100 bg-white px-5 py-5 shadow-xl md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-5">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                end={link.path === "/"}
-                onClick={() => setMobileMenuOpen(false)}
-                className={linkClass}
-              >
-                {link.name}
-              </NavLink>
-            ))}
+            {showMarketplaceNav && (
+              <>
+                {navLinks.map((link) => (
+                  <NavLink
+                    key={link.path}
+                    to={link.path}
+                    end={link.path === "/"}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={linkClass}
+                  >
+                    {link.name}
+                  </NavLink>
+                ))}
 
-            <a
-              href="/#activities"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-sm font-semibold text-slate-600"
-            >
-              Activities
-            </a>
+                <a
+                  href="/#activities"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-sm font-semibold text-slate-600"
+                >
+                  Activities
+                </a>
+              </>
+            )}
 
             <div className="border-t border-slate-100 pt-4">
               {isAuthenticated ? (

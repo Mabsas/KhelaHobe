@@ -49,8 +49,12 @@ function Login() {
 
       if (redirectTo) {
         navigate(redirectTo, { replace: true });
+      } else if (loggedInUser.role === "OWNER") {
+        navigate("/owner/dashboard", { replace: true });
       } else if (loggedInUser.role === "CUSTOMER") {
         navigate("/customer/dashboard", { replace: true });
+      } else if (loggedInUser.role === "SUPER_ADMIN") {
+        navigate("/admin/dashboard", { replace: true });
       } else {
         navigate("/", { replace: true });
       }
