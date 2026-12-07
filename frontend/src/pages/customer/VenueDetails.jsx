@@ -565,6 +565,10 @@ function VenueDetails() {
                     totalReviews={totalReviews}
                     averageRating={averageRating}
                     formatDate={formatDate}
+                    venueId={venue.id}
+                    user={user}
+                    navigate={navigate}
+                    routerLocation={routerLocation}
                 />
             </section>
 
