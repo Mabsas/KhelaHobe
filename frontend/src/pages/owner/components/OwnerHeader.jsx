@@ -163,7 +163,7 @@ const OwnerHeader = ({ userName = "Venue Owner" }) => {
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-end border-b border-slate-200 bg-white/95 px-6 backdrop-blur-xl lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-end border-b border-slate-200 bg-white/95 px-6 backdrop-blur-xl lg:px-10">
             <div className="flex items-center gap-3">
 
                 {/* Notification button and panel */}

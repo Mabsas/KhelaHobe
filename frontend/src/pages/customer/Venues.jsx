@@ -154,7 +154,8 @@ function Venues({ portalMode = false }) {
 
       {/* Page heading */}
       <section className="border-b border-slate-100 bg-slate-50/70">
-        <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+        <div className={`w-full px-6 lg:px-10 ${portalMode ? "py-8" : "mx-auto max-w-7xl py-12 lg:px-8"
+          }`}>
           <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
             <Link
               to={portalMode ? "/customer/dashboard" : "/"}
@@ -203,7 +204,8 @@ function Venues({ portalMode = false }) {
       </section>
 
       {/* Search and filters */}
-      <section className="mx-auto max-w-7xl px-6 pt-10 lg:px-8">
+      <section className={`w-full px-6 pt-8 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
+        }`}>
         <form
           onSubmit={handleSearch}
           className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
@@ -301,7 +303,8 @@ function Venues({ portalMode = false }) {
       </section>
 
       {/* Venue listing */}
-      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+      <section className={`w-full px-6 py-10 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
+        }`}>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
@@ -452,10 +455,10 @@ function Venues({ portalMode = false }) {
 
                   <Link
                     to={
-  portalMode
-    ? `/customer/venues/${venue.id}`
-    : `/venues/${venue.id}`
-}
+                      portalMode
+                        ? `/customer/venues/${venue.id}`
+                        : `/venues/${venue.id}`
+                    }
                     className="mt-5 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                   >
                     View venue details
@@ -470,7 +473,8 @@ function Venues({ portalMode = false }) {
 
       {/* Bottom CTA */}
       <section className="bg-[#071426]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-12 text-center md:flex-row md:text-left lg:px-8">
+        <div className={`flex w-full flex-col items-center justify-between gap-5 px-6 py-12 text-center md:flex-row md:text-left lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
+          }`}>
           <div>
             <h2 className="text-2xl font-bold text-white">
               Your next game is waiting.

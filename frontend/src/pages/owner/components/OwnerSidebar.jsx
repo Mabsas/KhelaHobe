@@ -99,31 +99,41 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
 
     return (
         <aside
-            className={`fixed left-0 top-0 z-40 flex h-screen flex-col overflow-visible border-r border-slate-200 bg-white transition-all duration-300 ${collapsed ? "w-[80px]" : "w-[260px]"
-                }`}
+            className={`fixed left-0 top-0 z-40 isolate flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${
+                collapsed ? "w-[80px]" : "w-[260px]"
+            }`}
         >
+            {/* Decorative gradient glows */}
+            <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/25 blur-[100px]" />
+                <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-blue-400/20 blur-[110px]" />
+                <div className="absolute right-0 top-1/3 h-48 w-48 rounded-full bg-violet-500/10 blur-[90px]" />
+            </div>
+
             {/* Brand */}
             <div
-                className={`relative flex h-[76px] shrink-0 items-center border-b border-slate-100 ${collapsed ? "justify-center px-2" : "px-5"
-                    }`}
+                className={`relative z-10 flex h-[76px] shrink-0 items-center border-b border-white/10 ${
+                    collapsed ? "justify-center px-2" : "px-5"
+                }`}
             >
                 <NavLink
                     to="/owner/dashboard"
                     title="KhelaHobe Owner Portal"
-                    className={`flex min-w-0 items-center ${collapsed ? "justify-center" : "gap-3"
-                        }`}
+                    className={`flex min-w-0 items-center ${
+                        collapsed ? "justify-center" : "gap-3"
+                    }`}
                 >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-200">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl">
                         <Trophy size={21} strokeWidth={2.2} />
                     </div>
 
                     {!collapsed && (
                         <div className="min-w-0">
-                            <h1 className="whitespace-nowrap text-lg font-extrabold tracking-tight text-slate-900">
-                                Khela<span className="text-indigo-600">Hobe</span>
+                            <h1 className="whitespace-nowrap text-lg font-extrabold tracking-tight text-white">
+                                Khela<span className="text-blue-300">Hobe</span>
                             </h1>
 
-                            <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                            <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
                                 Owner Portal
                             </p>
                         </div>
@@ -131,13 +141,13 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                 </NavLink>
             </div>
 
-            {/* Sidebar toggle - vertically centered */}
+            {/* Sidebar toggle */}
             <button
                 type="button"
                 onClick={onToggle}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-md transition hover:bg-indigo-50 hover:text-indigo-600"
+                className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white"
             >
                 {collapsed ? (
                     <ChevronRight size={16} />
@@ -147,7 +157,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
             </button>
 
             {/* Navigation */}
-            <nav className="flex-1 overflow-hidden px-3 py-7">
+            <nav className="relative z-10 flex-1 overflow-hidden px-3 py-7">
                 <div className="space-y-7">
                     {navigation.map((group) => (
                         <div key={group.title}>
@@ -167,12 +177,14 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                                             to={item.path}
                                             title={collapsed ? item.label : undefined}
                                             className={({ isActive }) =>
-                                                `group flex items-center rounded-xl py-3 text-[13px] font-semibold transition-all duration-200 ${collapsed
-                                                    ? "justify-center px-2"
-                                                    : "gap-3 px-3"
-                                                } ${isActive
-                                                    ? "bg-indigo-50 text-indigo-700 shadow-sm"
-                                                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                                `group flex items-center rounded-xl border py-3 text-[13px] font-semibold transition-all duration-200 ${
+                                                    collapsed
+                                                        ? "justify-center px-2"
+                                                        : "gap-3 px-3"
+                                                } ${
+                                                    isActive
+                                                        ? "border-white/20 bg-white/15 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl"
+                                                        : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/10 hover:text-white"
                                                 }`
                                             }
                                         >
@@ -181,11 +193,11 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                                                     <Icon
                                                         size={19}
                                                         strokeWidth={isActive ? 2.3 : 1.9}
-                                                        className={
+                                                        className={`shrink-0 transition-colors ${
                                                             isActive
-                                                                ? "shrink-0 text-indigo-600"
-                                                                : "shrink-0 text-slate-400 group-hover:text-slate-600"
-                                                        }
+                                                                ? "text-blue-300"
+                                                                : "text-slate-400 group-hover:text-white"
+                                                        }`}
                                                     />
 
                                                     {!collapsed && (
@@ -195,7 +207,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                                                             </span>
 
                                                             {isActive && (
-                                                                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-600" />
+                                                                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-300 shadow-[0_0_8px_rgba(147,197,253,0.8)]" />
                                                             )}
                                                         </>
                                                     )}
@@ -211,7 +223,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
             </nav>
 
             {/* Bottom actions */}
-            <div className="shrink-0 border-t border-slate-100 p-3">
+            <div className="relative z-10 shrink-0 border-t border-white/10 p-3">
                 {/* Settings */}
                 <div>
                     <button
@@ -219,13 +231,15 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                         onClick={() => setSettingsOpen((prev) => !prev)}
                         aria-expanded={settingsOpen}
                         title={collapsed ? "Settings" : undefined}
-                        className={`flex w-full items-center rounded-xl py-3 text-[13px] font-semibold transition ${collapsed
-                            ? "justify-center px-2"
-                            : "justify-between px-3"
-                            } ${settingsOpen
-                                ? "bg-indigo-50 text-indigo-700"
-                                : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                            }`}
+                        className={`flex w-full items-center rounded-xl border py-3 text-[13px] font-semibold transition ${
+                            collapsed
+                                ? "justify-center border-transparent px-2"
+                                : "justify-between border-transparent px-3"
+                        } ${
+                            settingsOpen
+                                ? "border-white/20 bg-white/15 text-white"
+                                : "text-slate-300 hover:border-white/10 hover:bg-white/10 hover:text-white"
+                        }`}
                     >
                         <span className={`flex items-center ${collapsed ? "" : "gap-3"}`}>
                             <Settings size={19} />
@@ -235,20 +249,22 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                         {!collapsed && (
                             <ChevronDown
                                 size={16}
-                                className={`transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""
-                                    }`}
+                                className={`transition-transform duration-200 ${
+                                    settingsOpen ? "rotate-180" : ""
+                                }`}
                             />
                         )}
                     </button>
 
                     {!collapsed && settingsOpen && (
-                        <div className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-3">
+                        <div className="ml-4 mt-2 space-y-1 border-l border-white/20 pl-3">
                             <NavLink
                                 to="/owner/settings"
                                 className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${isActive
-                                        ? "bg-indigo-50 text-indigo-700"
-                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
+                                        isActive
+                                            ? "bg-white/15 text-white"
+                                            : "text-slate-300 hover:bg-white/10 hover:text-white"
                                     }`
                                 }
                             >
@@ -259,9 +275,10 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                             <NavLink
                                 to="/owner/change-password"
                                 className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${isActive
-                                        ? "bg-indigo-50 text-indigo-700"
-                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
+                                        isActive
+                                            ? "bg-white/15 text-white"
+                                            : "text-slate-300 hover:bg-white/10 hover:text-white"
                                     }`
                                 }
                             >
@@ -277,8 +294,9 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                     type="button"
                     onClick={handleLogout}
                     title={collapsed ? "Sign out" : undefined}
-                    className={`mt-1 flex w-full items-center rounded-xl py-3 text-[13px] font-semibold text-rose-500 transition hover:bg-rose-50 ${collapsed ? "justify-center px-2" : "gap-3 px-3"
-                        }`}
+                    className={`mt-1 flex w-full items-center rounded-xl border border-transparent py-3 text-[13px] font-semibold text-rose-300 transition hover:border-rose-300/20 hover:bg-rose-400/10 hover:text-rose-200 ${
+                        collapsed ? "justify-center px-2" : "gap-3 px-3"
+                    }`}
                 >
                     <LogOut size={19} />
                     {!collapsed && "Sign out"}
