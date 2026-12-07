@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import OwnerSidebar from "./components/OwnerSidebar";
@@ -40,18 +41,31 @@ const OwnerLayout = () => {
   const location = useLocation();
   const { user } = useAuth();
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   const currentPage = pageDetails[location.pathname] || {
     title: "Owner Portal",
     description: "Manage your sports venues and business.",
   };
 
+  const toggleSidebar = () => {
+    setSidebarCollapsed((previous) => !previous);
+  };
+
   return (
     <div className="h-screen overflow-hidden bg-slate-50">
       {/* Fixed Sidebar */}
-      <OwnerSidebar />
+      <OwnerSidebar
+        collapsed={sidebarCollapsed}
+        onToggle={toggleSidebar}
+      />
 
-      {/* Independently Scrollable Main Content */}
-      <div className="ml-[260px] flex h-full min-w-0 flex-col overflow-y-auto overflow-x-hidden">
+      {/* Main Content */}
+      <div
+        className={`flex h-full min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out ${
+          sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
+        }`}
+      >
         <OwnerHeader
           title={currentPage.title}
           description={currentPage.description}
