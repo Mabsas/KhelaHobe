@@ -9,18 +9,11 @@ import {
     AlertCircle,
     ClipboardList,
     ArrowRight,
+    Ban,
+    XCircle,
 } from "lucide-react";
 
 import api from "../../services/api";
-
-const filters = [
-    "ALL",
-    "PENDING",
-    "CONFIRMED",
-    "COMPLETED",
-    "CANCELLED",
-    "REJECTED",
-];
 
 const statusStyles = {
     PENDING: "bg-amber-50 text-amber-700",
@@ -62,7 +55,6 @@ const CustomerBookings = () => {
             setError("");
 
             const response = await api.get("/bookings");
-
             setBookings(response.data.data || []);
         } catch (err) {
             console.error("Failed to fetch customer bookings:", err);
@@ -80,6 +72,25 @@ const CustomerBookings = () => {
         fetchBookings();
     }, [fetchBookings]);
 
+    const filterCounts = useMemo(() => {
+        const counts = {
+            ALL: bookings.length,
+            PENDING: 0,
+            CONFIRMED: 0,
+            COMPLETED: 0,
+            CANCELLED: 0,
+            REJECTED: 0,
+        };
+
+        bookings.forEach((booking) => {
+            if (counts[booking.status] !== undefined) {
+                counts[booking.status]++;
+            }
+        });
+
+        return counts;
+    }, [bookings]);
+
     const filteredBookings = useMemo(() => {
         if (activeFilter === "ALL") return bookings;
 
@@ -88,19 +99,56 @@ const CustomerBookings = () => {
         );
     }, [bookings, activeFilter]);
 
-    const filterCounts = useMemo(() => {
-        const counts = { ALL: bookings.length };
-
-        filters.forEach((filter) => {
-            if (filter !== "ALL") {
-                counts[filter] = bookings.filter(
-                    (booking) => booking.status === filter
-                ).length;
-            }
-        });
-
-        return counts;
-    }, [bookings]);
+    const summaryCards = [
+        {
+            label: "Total Bookings",
+            filter: "ALL",
+            value: filterCounts.ALL,
+            icon: ClipboardList,
+            color: "bg-indigo-50 text-indigo-600",
+            active: "border-indigo-400 bg-indigo-50/70 ring-2 ring-indigo-100",
+        },
+        {
+            label: "Pending",
+            filter: "PENDING",
+            value: filterCounts.PENDING,
+            icon: Clock3,
+            color: "bg-amber-50 text-amber-600",
+            active: "border-amber-400 bg-amber-50/70 ring-2 ring-amber-100",
+        },
+        {
+            label: "Confirmed",
+            filter: "CONFIRMED",
+            value: filterCounts.CONFIRMED,
+            icon: CalendarDays,
+            color: "bg-emerald-50 text-emerald-600",
+            active: "border-emerald-400 bg-emerald-50/70 ring-2 ring-emerald-100",
+        },
+        {
+            label: "Completed",
+            filter: "COMPLETED",
+            value: filterCounts.COMPLETED,
+            icon: Wallet,
+            color: "bg-blue-50 text-blue-600",
+            active: "border-blue-400 bg-blue-50/70 ring-2 ring-blue-100",
+        },
+        {
+            label: "Cancelled",
+            filter: "CANCELLED",
+            value: filterCounts.CANCELLED,
+            icon: Ban,
+            color: "bg-slate-100 text-slate-600",
+            active: "border-slate-400 bg-slate-100 ring-2 ring-slate-200",
+        },
+        {
+            label: "Rejected",
+            filter: "REJECTED",
+            value: filterCounts.REJECTED,
+            icon: XCircle,
+            color: "bg-rose-50 text-rose-600",
+            active: "border-rose-400 bg-rose-50/70 ring-2 ring-rose-100",
+        },
+    ];
 
     return (
         <div className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
@@ -135,40 +183,23 @@ const CustomerBookings = () => {
                 </button>
             </section>
 
-            {/* Summary cards */}
-            <section className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[
-                    {
-                        label: "Total Bookings",
-                        value: bookings.length,
-                        icon: ClipboardList,
-                        color: "bg-indigo-50 text-indigo-600",
-                    },
-                    {
-                        label: "Pending",
-                        value: filterCounts.PENDING || 0,
-                        icon: Clock3,
-                        color: "bg-amber-50 text-amber-600",
-                    },
-                    {
-                        label: "Confirmed",
-                        value: filterCounts.CONFIRMED || 0,
-                        icon: CalendarDays,
-                        color: "bg-emerald-50 text-emerald-600",
-                    },
-                    {
-                        label: "Completed",
-                        value: filterCounts.COMPLETED || 0,
-                        icon: Wallet,
-                        color: "bg-blue-50 text-blue-600",
-                    },
-                ].map((item) => {
+            {/* Clickable summary cards */}
+            <section className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+                {summaryCards.map((item) => {
                     const Icon = item.icon;
+                    const isActive = activeFilter === item.filter;
 
                     return (
-                        <div
-                            key={item.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                        <button
+                            key={item.filter}
+                            type="button"
+                            onClick={() => setActiveFilter(item.filter)}
+                            aria-pressed={isActive}
+                            className={`rounded-2xl border bg-white p-5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md ${
+                                isActive
+                                    ? item.active
+                                    : "border-slate-200 hover:border-indigo-200"
+                            }`}
                         >
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
@@ -183,7 +214,11 @@ const CustomerBookings = () => {
                             <p className="mt-4 text-3xl font-extrabold text-slate-900">
                                 {loading ? "—" : item.value}
                             </p>
-                        </div>
+
+                            <p className="mt-2 text-xs font-medium text-slate-400">
+                                {isActive ? "Currently selected" : "Click to view bookings"}
+                            </p>
+                        </button>
                     );
                 })}
             </section>
@@ -194,47 +229,21 @@ const CustomerBookings = () => {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900">
-                            All Reservations
+                            {activeFilter === "ALL"
+                                ? "All Reservations"
+                                : `${activeFilter.charAt(0)}${activeFilter.slice(1).toLowerCase()} Reservations`}
                         </h2>
 
                         <p className="mt-1 text-sm text-slate-500">
-                            Your complete booking history.
+                            {activeFilter === "ALL"
+                                ? "Your complete booking history."
+                                : `Showing your ${activeFilter.toLowerCase()} bookings.`}
                         </p>
                     </div>
 
                     <span className="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">
                         {loading ? "Loading..." : `${filteredBookings.length} bookings`}
                     </span>
-                </div>
-
-                {/* Status filters */}
-                <div className="mt-6 flex gap-2 overflow-x-auto border-b border-slate-100 pb-3">
-                    {filters.map((filter) => {
-                        const isActive = activeFilter === filter;
-
-                        return (
-                            <button
-                                key={filter}
-                                type="button"
-                                onClick={() => setActiveFilter(filter)}
-                                className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${isActive
-                                        ? "bg-indigo-600 text-white shadow-sm"
-                                        : "bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                                    }`}
-                            >
-                                {filter === "ALL"
-                                    ? "All"
-                                    : filter.charAt(0) + filter.slice(1).toLowerCase()}
-
-                                <span className={`rounded-md px-1.5 py-0.5 text-[10px] ${isActive
-                                        ? "bg-white/20 text-white"
-                                        : "bg-white text-slate-500"
-                                    }`}>
-                                    {filterCounts[filter] || 0}
-                                </span>
-                            </button>
-                        );
-                    })}
                 </div>
 
                 {/* Error state */}
@@ -247,7 +256,9 @@ const CustomerBookings = () => {
                                 Unable to load bookings
                             </p>
 
-                            <p className="mt-1 text-sm text-rose-600">{error}</p>
+                            <p className="mt-1 text-sm text-rose-600">
+                                {error}
+                            </p>
                         </div>
                     </div>
                 )}
