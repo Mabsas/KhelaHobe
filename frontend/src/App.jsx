@@ -25,6 +25,7 @@ import CustomerLayout from "./pages/customer/CustomerLayout";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
+import CustomerReviews from "./pages/customer/CustomerReviews";
 
 function CustomerDashboardTest() {
   return (
@@ -145,6 +146,13 @@ function App() {
               path="bookings/:bookingId"
               element={<CustomerBookingDetails />}
             />
+
+            <Route
+             path="reviews" 
+             element={<CustomerReviews />} 
+            />
+
+
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />

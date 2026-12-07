@@ -10,6 +10,7 @@ import {
   LogOut,
   Settings,
   ClipboardList,
+  Star,
 } from "lucide-react";
 
 const navigation = [
@@ -27,6 +28,11 @@ const navigation = [
   label: "My Bookings",
   path: "/customer/bookings",
   icon: ClipboardList,
+  },
+  {
+  label: "My Reviews",
+  path: "/customer/reviews",
+  icon: Star,
   },
 ];
 
