@@ -35,6 +35,8 @@ const getCustomerBookings = async ({
         b.id,
         b.resource_id AS "resourceId",
         r.name AS "resourceName",
+        v.id AS "venueId",
+        v.name AS "venueName",
         b.start_time AS "startTime",
         b.end_time AS "endTime",
         b.total_price AS "totalPrice",
@@ -47,6 +49,8 @@ const getCustomerBookings = async ({
       FROM bookings b
       JOIN resources r
         ON r.id = b.resource_id
+      JOIN venues v
+      ON v.id = r.venue_id
       WHERE ${conditions.join(" AND ")}
       ORDER BY b.start_time DESC
     `,
