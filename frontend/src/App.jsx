@@ -26,6 +26,7 @@ import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 import CustomerReviews from "./pages/customer/CustomerReviews";
+import MarketplaceRoute from "./routes/MarketplaceRoute";
 
 function CustomerDashboardTest() {
   return (
@@ -58,10 +59,21 @@ function App() {
   return (
     <div key={location.pathname} className="kh-page-transition">
       <Routes>
-        {/* Public routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/venues" element={<Venues />} />
-        <Route path="/venues/:venueId" element={<VenueDetails />} />
+        {/* Public homepage — guests only */}
+        <Route element={<GuestRoute />}>
+          <Route path="/" element={<Home />} />
+        </Route>
+
+        {/* Public homepage — guests only */}
+        <Route element={<GuestRoute />}>
+          <Route path="/" element={<Home />} />
+        </Route>
+
+        {/* Marketplace — guests and customers only */}
+        <Route element={<MarketplaceRoute />}>
+          <Route path="/venues" element={<Venues />} />
+          <Route path="/venues/:venueId" element={<VenueDetails />} />
+        </Route>
         {/* Guest-only authentication routes */}
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
@@ -148,8 +160,8 @@ function App() {
             />
 
             <Route
-             path="reviews" 
-             element={<CustomerReviews />} 
+              path="reviews"
+              element={<CustomerReviews />}
             />
 
 
