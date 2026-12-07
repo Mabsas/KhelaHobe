@@ -43,11 +43,6 @@ const navigation = [
     path: "/customer/reviews",
     icon: Star,
   },
-  {
-    label: "Settings",
-    path: "/customer/settings",
-    icon: Settings,
-  },
 ];
 
 const CustomerLayout = () => {

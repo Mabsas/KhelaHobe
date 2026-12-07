@@ -157,7 +157,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
             </button>
 
             {/* Navigation */}
-            <nav className="relative z-10 flex-1 overflow-hidden px-3 py-7">
+            <nav className="owner-sidebar-nav relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-7">
                 <div className="space-y-7">
                     {navigation.map((group) => (
                         <div key={group.title}>

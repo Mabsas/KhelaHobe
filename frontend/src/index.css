@@ -128,3 +128,13 @@
     background-position: 0% 50%;
   }
 }
+
+/* Hide scrollbar but preserve scrolling */
+.owner-sidebar-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.owner-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}

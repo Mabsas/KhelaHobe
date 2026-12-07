@@ -2,20 +2,17 @@
 import OverviewStats from "./components/OverviewStats";
 import RecentBookings from "./components/RecentBookings";
 import VenueOverview from "./components/VenueOverview";
+import { useAuth } from "../../context/AuthContext";
 
 const OwnerDashboard = () => {
-  const userName = "Venue Owner";
+  const { user } = useAuth();
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
       {/* Welcome section */}
       <section className="mb-8">
-        <p className="text-sm font-medium text-indigo-600">
-          OWNER OVERVIEW
-        </p>
-
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back, {userName}!
+          Welcome back, {user?.name?.split(" ")[0] || "Owner"}!
         </h2>
 
         <p className="mt-2 text-sm text-slate-500">

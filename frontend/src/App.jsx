@@ -45,7 +45,7 @@ function App() {
   const location = useLocation();
 
   return (
-    <div key={location.pathname} className="kh-page-transition">
+    <div className="kh-page-transition">
       <Routes>
         {/* Public marketplace pages — guests only */}
         <Route element={<GuestRoute />}>
