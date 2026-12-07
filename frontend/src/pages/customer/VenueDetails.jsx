@@ -45,10 +45,10 @@ const formatDate = (date) => {
     });
 };
 
-function LoadingPage() {
+function LoadingPage({ portalMode }) {
     return (
         <div className="min-h-screen bg-white">
-            <Navbar />
+            {!portalMode && <Navbar />}
 
             <div className="mx-auto w-full animate-pulse px-5 py-12 sm:px-8 lg:px-12 2xl:px-16">
                 <div className="h-5 w-32 rounded bg-slate-200" />
@@ -91,7 +91,7 @@ const formatTime = (dateTime) => {
     });
 };
 
-function VenueDetails() {
+function VenueDetails({ portalMode = false }) {
     const { venueId } = useParams();
     const navigate = useNavigate();
     const routerLocation = useLocation();
@@ -231,13 +231,13 @@ function VenueDetails() {
     }, [venueId, selectedResourceId, selectedDate, user, availabilityRefreshKey]);
 
     if (loading) {
-        return <LoadingPage />;
+        return <LoadingPage portalMode={portalMode} />;
     }
 
     if (error || !venue) {
         return (
             <div className="min-h-screen bg-slate-50">
-                <Navbar />
+                {!portalMode && <Navbar />}
 
                 <div className="mx-auto flex min-h-[65vh] max-w-2xl flex-col items-center justify-center px-6 text-center">
                     <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-red-50 text-red-500">
@@ -254,11 +254,11 @@ function VenueDetails() {
                     </p>
 
                     <Link
-                        to="/"
+                        to={portalMode ? "/customer/venues" : "/"}
                         className="mt-7 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
                     >
                         <ArrowLeft size={18} />
-                        Back to home
+                        {portalMode ? "Back to venues" : "Back to home"}
                     </Link>
                 </div>
             </div>
@@ -366,13 +366,13 @@ function VenueDetails() {
 
     return (
         <div className="kh-page-bg min-h-screen w-full overflow-x-hidden text-slate-900">
-            <Navbar />
+            {!portalMode && <Navbar />}
 
             {/* Breadcrumb */}
             <div className="bg-white/75 backdrop-blur-xl">
                 <div className="mx-auto w-full px-5 py-5 sm:px-8 lg:px-12 2xl:px-16">
                     <Link
-                        to="/venues"
+                        to={portalMode ? "/customer/venues" : "/venues"}
                         className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
                     >
                         <ArrowLeft size={17} />

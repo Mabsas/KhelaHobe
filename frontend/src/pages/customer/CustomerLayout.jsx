@@ -21,18 +21,18 @@ const navigation = [
   },
   {
     label: "Explore Venues",
-    path: "/venues",
+    path: "/customer/venues",
     icon: Compass,
   },
   {
-  label: "My Bookings",
-  path: "/customer/bookings",
-  icon: ClipboardList,
+    label: "My Bookings",
+    path: "/customer/bookings",
+    icon: ClipboardList,
   },
   {
-  label: "My Reviews",
-  path: "/customer/reviews",
-  icon: Star,
+    label: "My Reviews",
+    path: "/customer/reviews",
+    icon: Star,
   },
 ];
 
@@ -85,10 +85,9 @@ const CustomerLayout = () => {
                 to={item.path}
                 end
                 className={({ isActive }) =>
-                  `group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${
-                    isActive
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                  `group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${isActive
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                   }`
                 }
               >
@@ -144,18 +143,6 @@ const CustomerLayout = () => {
       {/* Main content */}
       <div className="ml-[250px] min-h-screen">
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-8 backdrop-blur-xl">
-          <div>
-            <p className="text-sm font-semibold text-slate-800">
-              Welcome to KhelaHobe
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Your sports and gaming bookings, all in one place.
-            </p>
-          </div>
-
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500">
-            <UserRound size={19} />
-          </div>
         </header>
 
         <main className="min-w-0">

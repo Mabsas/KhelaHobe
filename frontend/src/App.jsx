@@ -8,6 +8,7 @@ import Register from "./pages/auth/Register";
 import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
+
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import OwnerVenues from "./pages/owner/pages/OwnerVenues";
 import OwnerBookings from "./pages/owner/pages/OwnerBookings";
@@ -21,27 +22,12 @@ import OwnerSchedule from "./pages/owner/pages/OwnerSchedule";
 import OwnerSettings from "./pages/owner/pages/OwnerSettings";
 import OwnerChangePassword from "./pages/owner/pages/OwnerChangePassword";
 import OwnerReviews from "./pages/owner/pages/OwnerReviews";
+
 import CustomerLayout from "./pages/customer/CustomerLayout";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 import CustomerReviews from "./pages/customer/CustomerReviews";
-import MarketplaceRoute from "./routes/MarketplaceRoute";
-
-function CustomerDashboardTest() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50">
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Customer Route Protected
-        </h1>
-        <p className="mt-3 text-slate-500">
-          You can see this page because you are authenticated as a CUSTOMER.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 function NotFound() {
   return (
@@ -59,18 +45,13 @@ function App() {
   return (
     <div key={location.pathname} className="kh-page-transition">
       <Routes>
-        {/* Public homepage — guests only */}
+        {/* Public marketplace pages — guests only */}
         <Route element={<GuestRoute />}>
           <Route path="/" element={<Home />} />
-        </Route>
-
-        {/* Marketplace — guests and customers only */}
-        <Route element={<MarketplaceRoute />}>
           <Route path="/venues" element={<Venues />} />
           <Route path="/venues/:venueId" element={<VenueDetails />} />
-        </Route>
-        {/* Guest-only authentication routes */}
-        <Route element={<GuestRoute />}>
+
+          {/* Guest-only authentication pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
@@ -78,39 +59,22 @@ function App() {
         {/* Protected owner routes */}
         <Route element={<ProtectedRoute allowedRoles={["OWNER"]} />}>
           <Route path="/owner" element={<OwnerLayout />}>
-            <Route
-              path="dashboard"
-              element={<OwnerDashboard />}
-            />
+            <Route path="dashboard" element={<OwnerDashboard />} />
 
-            <Route
-              path="venues"
-              element={<OwnerVenues />}
-            />
+            <Route path="venues" element={<OwnerVenues />} />
+
             <Route
               path="venues/:venueId"
               element={<OwnerVenueDetails />}
             />
 
-            <Route
-              path="bookings"
-              element={<OwnerBookings />}
-            />
+            <Route path="bookings" element={<OwnerBookings />} />
 
-            <Route
-              path="schedule"
-              element={<OwnerSchedule />}
-            />
+            <Route path="schedule" element={<OwnerSchedule />} />
 
-            <Route
-              path="resources"
-              element={<OwnerResources />}
-            />
+            <Route path="resources" element={<OwnerResources />} />
 
-            <Route
-              path="games"
-              element={<OwnerGames />}
-            />
+            <Route path="games" element={<OwnerGames />} />
 
             <Route
               path="activity-requests"
@@ -122,46 +86,41 @@ function App() {
               element={<OwnerAreaRequests />}
             />
 
-            <Route
-              path="settings"
-              element={<OwnerSettings />}
-            />
+            <Route path="settings" element={<OwnerSettings />} />
+
             <Route
               path="change-password"
               element={<OwnerChangePassword />}
             />
 
-            <Route
-              path="reviews"
-              element={<OwnerReviews />}
-            />
+            <Route path="reviews" element={<OwnerReviews />} />
           </Route>
         </Route>
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
-
           <Route path="/customer" element={<CustomerLayout />}>
+            <Route path="dashboard" element={<CustomerDashboard />} />
 
-            <Route path="dashboard" element={<CustomerDashboard />}
+            <Route path="venues" element={<Venues portalMode />} />
+
+            <Route
+              path="venues/:venueId"
+              element={<VenueDetails portalMode />}
             />
 
-            <Route path="bookings" element={<CustomerBookings />}
-            />
+            <Route path="bookings" element={<CustomerBookings />} />
 
             <Route
               path="bookings/:bookingId"
               element={<CustomerBookingDetails />}
             />
 
-            <Route
-              path="reviews"
-              element={<CustomerReviews />}
-            />
-
-
+            <Route path="reviews" element={<CustomerReviews />} />
           </Route>
         </Route>
+
+        {/* 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

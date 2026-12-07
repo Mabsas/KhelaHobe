@@ -37,7 +37,7 @@ const formatPrice = (price) => {
   return `৳${Number(price).toLocaleString("en-BD")} / hour`;
 };
 
-function Venues() {
+function Venues({ portalMode = false }) {
   const [activities, setActivities] = useState([]);
   const [venues, setVenues] = useState([]);
 
@@ -71,7 +71,7 @@ function Venues() {
 
         setError(
           err.response?.data?.message ||
-            "Unable to load venues. Please try again."
+          "Unable to load venues. Please try again."
         );
       } finally {
         setLoading(false);
@@ -119,7 +119,7 @@ function Venues() {
       setVenues([]);
       setError(
         err.response?.data?.message ||
-          "Unable to search venues. Please try again."
+        "Unable to search venues. Please try again."
       );
     } finally {
       setLoading(false);
@@ -150,14 +150,17 @@ function Venues() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      <Navbar />
+      {!portalMode && <Navbar />}
 
       {/* Page heading */}
       <section className="border-b border-slate-100 bg-slate-50/70">
         <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
           <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
-            <Link to="/" className="transition hover:text-blue-600">
-              Home
+            <Link
+              to={portalMode ? "/customer/dashboard" : "/"}
+              className="transition hover:text-blue-600"
+            >
+              {portalMode ? "Dashboard" : "Home"}
             </Link>
             <ChevronRight size={15} />
             <span className="font-semibold text-slate-700">
@@ -448,7 +451,11 @@ function Venues() {
                   </div>
 
                   <Link
-                    to={`/venues/${venue.id}`}
+                    to={
+  portalMode
+    ? `/customer/venues/${venue.id}`
+    : `/venues/${venue.id}`
+}
                     className="mt-5 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                   >
                     View venue details
@@ -474,10 +481,10 @@ function Venues() {
           </div>
 
           <Link
-            to="/"
+            to={portalMode ? "/customer/dashboard" : "/"}
             className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-400"
           >
-            Back to home
+            {portalMode ? "Back to dashboard" : "Back to home"}
             <ArrowRight size={18} />
           </Link>
         </div>
