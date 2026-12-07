@@ -167,14 +167,6 @@ const CustomerDashboard = () => {
             />
             Refresh
           </button>
-
-          <Link
-            to="/venues"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            Explore Venues
-            <ArrowRight size={16} />
-          </Link>
         </div>
       </section>
 
@@ -270,7 +262,7 @@ const CustomerDashboard = () => {
             </p>
 
             <Link
-              to="/venues"
+              to="/customer/venues"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
               Explore Venues

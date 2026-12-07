@@ -28,6 +28,8 @@ import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 import CustomerReviews from "./pages/customer/CustomerReviews";
+import CustomerSettings from "./pages/customer/CustomerSettings";
+import CustomerChangePassword from "./pages/customer/CustomerChangePassword";
 
 function NotFound() {
   return (
@@ -117,6 +119,12 @@ function App() {
             />
 
             <Route path="reviews" element={<CustomerReviews />} />
+            <Route path="settings" element={<CustomerSettings />} />
+
+            <Route
+              path="change-password"
+              element={<CustomerChangePassword />}
+            />
           </Route>
         </Route>
 

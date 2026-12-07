@@ -1,7 +1,11 @@
-
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useEffect, useState } from "react";
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -12,6 +16,10 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  Settings,
+  UserRound,
+  LockKeyhole,
+  ChevronDown,
 } from "lucide-react";
 
 const navigation = [
@@ -35,6 +43,11 @@ const navigation = [
     path: "/customer/reviews",
     icon: Star,
   },
+  {
+    label: "Settings",
+    path: "/customer/settings",
+    icon: Settings,
+  },
 ];
 
 const CustomerLayout = () => {
@@ -42,6 +55,17 @@ const CustomerLayout = () => {
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (
+      location.pathname.startsWith("/customer/settings") ||
+      location.pathname.startsWith("/customer/change-password")
+    ) {
+      setSettingsOpen(true);
+    }
+  }, [location.pathname]);
 
   const initials = (user?.name || "Customer")
     .split(" ")
@@ -64,9 +88,8 @@ const CustomerLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${
-          sidebarCollapsed ? "w-[80px]" : "w-[260px]"
-        }`}
+        className={`fixed left-0 top-0 z-40 flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${sidebarCollapsed ? "w-[80px]" : "w-[260px]"
+          }`}
       >
         {/* Decorative glow effects */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -76,16 +99,14 @@ const CustomerLayout = () => {
 
         {/* Brand */}
         <div
-          className={`relative z-10 flex h-[76px] shrink-0 items-center border-b border-white/10 ${
-            sidebarCollapsed ? "justify-center px-2" : "px-5"
-          }`}
+          className={`relative z-10 flex h-[76px] shrink-0 items-center border-b border-white/10 ${sidebarCollapsed ? "justify-center px-2" : "px-5"
+            }`}
         >
           <NavLink
             to="/customer/dashboard"
             title="KhelaHobe Customer Portal"
-            className={`flex min-w-0 items-center ${
-              sidebarCollapsed ? "justify-center" : "gap-3"
-            }`}
+            className={`flex min-w-0 items-center ${sidebarCollapsed ? "justify-center" : "gap-3"
+              }`}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white shadow-lg shadow-indigo-950/30 backdrop-blur-xl">
               <Trophy size={21} strokeWidth={2.2} />
@@ -137,14 +158,12 @@ const CustomerLayout = () => {
                   end
                   title={sidebarCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `group flex items-center rounded-xl border py-3 text-[13px] font-semibold backdrop-blur-md transition-all duration-200 ${
-                      sidebarCollapsed
-                        ? "justify-center px-2"
-                        : "gap-3 px-3"
-                    } ${
-                      isActive
-                        ? "border-white/20 bg-white/15 text-white shadow-lg shadow-slate-950/10"
-                        : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/10 hover:text-white"
+                    `group flex items-center rounded-xl border py-3 text-[13px] font-semibold backdrop-blur-md transition-all duration-200 ${sidebarCollapsed
+                      ? "justify-center px-2"
+                      : "gap-3 px-3"
+                    } ${isActive
+                      ? "border-white/20 bg-white/15 text-white shadow-lg shadow-slate-950/10"
+                      : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/10 hover:text-white"
                     }`
                   }
                 >
@@ -179,29 +198,77 @@ const CustomerLayout = () => {
           </div>
         </nav>
 
+
         {/* Bottom actions */}
         <div className="relative z-10 shrink-0 border-t border-white/10 p-3">
+          {/* Settings dropdown */}
+          <div className="mb-2">
 
-          {/* Customer profile */}
-          <div
-            title={sidebarCollapsed ? user?.name || "Customer" : undefined}
-            className={`mb-3 flex items-center rounded-xl border border-white/10 bg-white/[0.08] p-3 shadow-inner backdrop-blur-xl ${
-              sidebarCollapsed ? "justify-center" : "gap-3"
-            }`}
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-indigo-300/20 text-sm font-bold text-blue-100">
-              {initials}
-            </div>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((prev) => !prev)}
+              title={sidebarCollapsed ? "Settings" : undefined}
+              className={`flex w-full items-center rounded-xl border py-3 text-[13px] font-semibold transition-all ${settingsOpen ||
+                  location.pathname.startsWith("/customer/settings") ||
+                  location.pathname.startsWith("/customer/change-password")
+                  ? "border-white/20 bg-white/15 text-white"
+                  : "border-transparent text-slate-300 hover:bg-white/10 hover:text-white"
+                } ${sidebarCollapsed
+                  ? "justify-center px-2"
+                  : "gap-3 px-3"
+                }`}
+            >
+              <Settings size={19} />
 
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-white">
-                  {user?.name || "Customer"}
-                </p>
+              {!sidebarCollapsed && (
+                <>
+                  <span>Settings</span>
+                  <ChevronDown
+                    size={15}
+                    className={`ml-auto transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""
+                      }`}
+                  />
+                </>
+              )}
+            </button>
 
-                <p className="text-[11px] font-medium text-slate-300">
-                  Customer Account
-                </p>
+            {settingsOpen && (
+              <div className="ml-3 mt-2 space-y-1 border-l border-white/20 pl-3">
+
+                <NavLink
+                  to="/customer/settings"
+                  title={sidebarCollapsed ? "Edit Profile" : undefined}
+                  className={({ isActive }) =>
+                    `flex items-center rounded-lg py-2.5 text-xs font-medium transition ${sidebarCollapsed
+                      ? "justify-center px-1"
+                      : "gap-3 px-2"
+                    } ${isActive
+                      ? "bg-white/10 text-white"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
+                    }`
+                  }
+                >
+                  <UserRound size={16} />
+                  {!sidebarCollapsed && "Edit Profile"}
+                </NavLink>
+
+                <NavLink
+                  to="/customer/change-password"
+                  title={sidebarCollapsed ? "Change Password" : undefined}
+                  className={({ isActive }) =>
+                    `flex items-center rounded-lg py-2.5 text-xs font-medium transition ${sidebarCollapsed
+                      ? "justify-center px-1"
+                      : "gap-3 px-2"
+                    } ${isActive
+                      ? "bg-white/10 text-white"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
+                    }`
+                  }
+                >
+                  <LockKeyhole size={16} />
+                  {!sidebarCollapsed && "Change Password"}
+                </NavLink>
+
               </div>
             )}
           </div>
@@ -211,25 +278,41 @@ const CustomerLayout = () => {
             type="button"
             onClick={handleLogout}
             title={sidebarCollapsed ? "Sign out" : undefined}
-            className={`flex w-full items-center rounded-xl py-3 text-[13px] font-semibold text-rose-300 transition hover:bg-rose-400/10 hover:text-rose-200 ${
-              sidebarCollapsed
+            className={`flex w-full items-center rounded-xl py-3 text-[13px] font-semibold text-rose-300 transition hover:bg-rose-400/10 hover:text-rose-200 ${sidebarCollapsed
                 ? "justify-center px-2"
                 : "gap-3 px-3"
-            }`}
+              }`}
           >
             <LogOut size={19} />
             {!sidebarCollapsed && "Sign out"}
           </button>
+
         </div>
+
       </aside>
 
       {/* Main content */}
       <div
-        className={`h-screen overflow-y-auto overflow-x-hidden transition-all duration-300 ${
-          sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
-        }`}
+        className={`h-screen overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
+          }`}
       >
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-8 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-end border-b border-slate-200 bg-white/95 px-8 backdrop-blur-xl">
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <p className="text-sm font-semibold text-slate-800">
+                {user?.name || "Customer"}
+              </p>
+              <p className="text-xs text-slate-500">
+                {user?.role
+                  ? `${user.role.charAt(0)}${user.role.slice(1).toLowerCase()} Account`
+                  : "User Account"}
+              </p>
+            </div>
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
+              {initials}
+            </div>
+          </div>
         </header>
 
         <main className="min-w-0">
