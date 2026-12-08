@@ -4,7 +4,16 @@ import generateToken from "../utils/jwtUtils.js";
 
 
 //Registration
-const registerUser = async ({ name, email, password, role }) => {
+
+const registerUser = async ({
+  name,
+  email,
+  phone,
+  password,
+  role,
+  presentAddress,
+  permanentAddress
+}) => {
   // 1. Check whether the email already exists
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE email = $1",
@@ -20,27 +29,34 @@ const registerUser = async ({ name, email, password, role }) => {
   // 2. Hash the password
   const passwordHash = await bcrypt.hash(password, 12);
 
-  const userRole = role || "CUSTOMER";
-
   // 3. Insert the new user
   const result = await pool.query(
     `
     INSERT INTO users (
       name,
       email,
+      phone,
       password_hash,
-      role
+      role,
+      present_address,
+      permanent_address
     )
-    VALUES ($1, $2, $3, $4)
-    RETURNING id, name, email, role, status, created_at
-  `,
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING id, name, email, phone, role,
+              present_address, permanent_address,
+              status, created_at
+    `,
     [
-      name,
-      email,
+      name.trim(),
+      email.trim(),
+      phone,
       passwordHash,
-      userRole
+      role,
+      role === "OWNER" ? presentAddress.trim() : null,
+      role === "OWNER" ? permanentAddress.trim() : null
     ]
   );
+
   // 4. Return the newly created user
   return result.rows[0];
 };

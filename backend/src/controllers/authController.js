@@ -17,6 +17,8 @@ import {
 } from "../validators/authValidator.js";
 
 // Registration controller
+
+// Registration controller
 const registerUser = async (req, res, next) => {
   try {
     // Validate registration input
@@ -30,14 +32,25 @@ const registerUser = async (req, res, next) => {
       return next(error);
     }
 
-    const { name, email, password, role } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      password,
+      role,
+      presentAddress,
+      permanentAddress
+    } = req.body;
 
     // Call registration service
     const user = await registerUserService({
       name,
       email,
+      phone,
       password,
-      role
+      role,
+      presentAddress,
+      permanentAddress
     });
 
     res.status(201).json({

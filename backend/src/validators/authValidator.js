@@ -1,8 +1,12 @@
+
 const validateRegistrationInput = ({
   name,
   email,
+  phone,
   password,
-  role
+  role,
+  presentAddress,
+  permanentAddress
 }) => {
   const errors = {};
 
@@ -18,6 +22,13 @@ const validateRegistrationInput = ({
     errors.email = "Please provide a valid email address";
   }
 
+  // Validate phone number
+  if (!phone || typeof phone !== "string") {
+    errors.phone = "Phone number is required";
+  } else if (!/^01[3-9]\d{8}$/.test(phone)) {
+    errors.phone = "Please provide a valid Bangladeshi phone number";
+  }
+
   // Validate password
   if (!password || typeof password !== "string") {
     errors.password = "Password is required";
@@ -26,9 +37,28 @@ const validateRegistrationInput = ({
   }
 
   // Validate role
-  if (role !== undefined) {
-    if (!["CUSTOMER", "OWNER"].includes(role)) {
-      errors.role = "Role must be CUSTOMER or OWNER";
+  if (!role) {
+    errors.role = "Please select an account type";
+  } else if (!["CUSTOMER", "OWNER"].includes(role)) {
+    errors.role = "Role must be CUSTOMER or OWNER";
+  }
+
+  // Validate addresses for Venue Owners only
+  if (role === "OWNER") {
+    if (
+      !presentAddress ||
+      typeof presentAddress !== "string" ||
+      presentAddress.trim().length === 0
+    ) {
+      errors.presentAddress = "Present address is required";
+    }
+
+    if (
+      !permanentAddress ||
+      typeof permanentAddress !== "string" ||
+      permanentAddress.trim().length === 0
+    ) {
+      errors.permanentAddress = "Permanent address is required";
     }
   }
 
@@ -37,6 +67,7 @@ const validateRegistrationInput = ({
     errors
   };
 };
+
 
 // Login validation
 const validateLoginInput = ({ email, password }) => {
