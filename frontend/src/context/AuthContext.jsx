@@ -60,17 +60,30 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   };
 
+
   // Register a new CUSTOMER or OWNER.
-  const register = async (name, email, password, role = "CUSTOMER") => {
+  const register = async ({
+    name,
+    email,
+    phone,
+    password,
+    role,
+    presentAddress,
+    permanentAddress,
+  }) => {
     const response = await api.post("/auth/register", {
       name,
       email,
+      phone,
       password,
       role,
+      presentAddress: role === "OWNER" ? presentAddress : undefined,
+      permanentAddress: role === "OWNER" ? permanentAddress : undefined,
     });
 
     return response.data.data;
   };
+
 
   // Log out the current user.
   const logout = () => {
