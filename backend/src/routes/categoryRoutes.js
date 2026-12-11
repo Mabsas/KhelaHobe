@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import authenticateUser from "../middleware/authMiddleware.js";
@@ -11,6 +12,13 @@ import {
 
 const router = express.Router();
 
+// Everyone can view categories
+router.get(
+  "/categories",
+  getAllCategoriesController
+);
+
+// Only Super Admin can create categories
 router.post(
   "/categories",
   authenticateUser,
@@ -18,13 +26,7 @@ router.post(
   createCategoryController
 );
 
-router.get(
-  "/categories",
-  authenticateUser,
-  authorizeRoles("SUPER_ADMIN"),
-  getAllCategoriesController
-);
-
+// Only Super Admin can update categories
 router.patch(
   "/categories/:categoryId",
   authenticateUser,
