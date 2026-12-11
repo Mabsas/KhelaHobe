@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "migrate": "node --env-file=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate -m migrations",
+    "migrate": "node ./node_modules/node-pg-migrate/bin/node-pg-migrate -m migrations",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
