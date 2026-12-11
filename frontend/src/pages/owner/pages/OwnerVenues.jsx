@@ -169,6 +169,9 @@ function VenueCard({ venue, index, onEdit, onDelete, deleting }) {
 function CreateVenueModal({ onClose, onCreated }) {
   const [activities, setActivities] = useState([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
+
+  const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -214,19 +217,20 @@ function CreateVenueModal({ onClose, onCreated }) {
     fetchActivities();
   }, []);
 
-  const categories = [
-    ...new Map(
-      activities
-        .filter((activity) => activity.category_id && activity.category_name)
-        .map((activity) => [
-          String(activity.category_id),
-          {
-            id: activity.category_id,
-            name: activity.category_name,
-          },
-        ])
-    ).values(),
-  ];
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await api.get("/categories");
+        setCategories(response.data.categories || []);
+      } catch (err) {
+        console.error("Unable to load categories:", err);
+      } finally {
+        setLoadingCategories(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const handleLocationChange = (values) => {
     setLocation(values);
@@ -459,14 +463,30 @@ function CreateVenueModal({ onClose, onCreated }) {
               <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                 <div>
                   <label className={labelClass}>Category *</label>
-                  <select name="categoryId" value={form.categoryId} onChange={handleChange} required className={fieldClass}>
-                    <option value="">Select category</option>
+
+                  <select
+                    name="categoryId"
+                    value={form.categoryId}
+                    onChange={handleChange}
+                    required
+                    disabled={loadingCategories || submitting}
+                    className={fieldClass}
+                  >
+                    <option value="">
+                      {loadingCategories ? "Loading categories..." : "Select category"}
+                    </option>
+
                     {categories.map((category) => (
-                      <option key={category.id} value={category.id}>{category.name}</option>
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
                     ))}
                   </select>
-                  {categories.length === 0 && !loadingActivities && (
-                    <p className="mt-1 text-xs text-rose-600">Unable to determine categories from the activities list.</p>
+
+                  {!loadingCategories && categories.length === 0 && (
+                    <p className="mt-1 text-xs text-rose-600">
+                      No categories available. Please try again later.
+                    </p>
                   )}
                 </div>
                 <div>
@@ -794,10 +814,10 @@ export default function OwnerVenues() {
               <div className="mb-5 flex items-start justify-between">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-xl ${deleteDialog.type === "error"
-                      ? "bg-rose-50 text-rose-600"
-                      : deleteDialog.type === "success"
-                        ? "bg-emerald-50 text-emerald-600"
-                        : "bg-amber-50 text-amber-600"
+                    ? "bg-rose-50 text-rose-600"
+                    : deleteDialog.type === "success"
+                      ? "bg-emerald-50 text-emerald-600"
+                      : "bg-amber-50 text-amber-600"
                     }`}
                 >
                   {deleteDialog.type === "confirm" ? (
