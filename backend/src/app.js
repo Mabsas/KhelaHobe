@@ -61,7 +61,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/test", testRoutes);
 app.use("/api/v1/super-admin", superAdminRoutes);
 app.use("/api/v1/owner", activityRequestRoutes);
-app.use("/api/v1/super-admin", categoryRoutes);
+app.use("/api/v1", categoryRoutes);
 app.use("/api/v1/super-admin", activityRoutes);
 app.use("/api/v1/super-admin", areaRoutes);
 app.use("/api/v1/owner", areaRequestRoutes);
