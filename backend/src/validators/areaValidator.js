@@ -1,52 +1,45 @@
-const validateCreateArea = ({
-  districtId,
-  name
-}) => {
+const validateCreateArea = ({ districtId, name }) => {
   const errors = {};
 
   if (
-    !districtId ||
-    !Number.isInteger(Number(districtId)) ||
-    Number(districtId) <= 0
+    districtId === undefined ||
+    districtId === null ||
+    !/^[1-9]\\d*$/.test(String(districtId))
   ) {
-    errors.districtId =
-      "District ID must be a positive integer";
+    errors.districtId = "District ID must be a positive integer";
   }
 
-  if (
-    !name ||
-    typeof name !== "string" ||
-    name.trim() === ""
-  ) {
+  if (typeof name !== "string" || name.trim() === "") {
     errors.name = "Area name is required";
   } else if (name.trim().length > 100) {
-    errors.name =
-      "Area name must not exceed 100 characters";
+    errors.name = "Area name must not exceed 100 characters";
   }
 
   return {
     isValid: Object.keys(errors).length === 0,
-    errors
+    errors,
+    value: {
+      districtId: Number(districtId),
+      name: typeof name === "string" ? name.trim() : name
+    }
   };
 };
 
 const validateUpdateArea = ({ name }) => {
   const errors = {};
 
-  if (
-    !name ||
-    typeof name !== "string" ||
-    name.trim() === ""
-  ) {
+  if (typeof name !== "string" || name.trim() === "") {
     errors.name = "Area name is required";
   } else if (name.trim().length > 100) {
-    errors.name =
-      "Area name must not exceed 100 characters";
+    errors.name = "Area name must not exceed 100 characters";
   }
 
   return {
     isValid: Object.keys(errors).length === 0,
-    errors
+    errors,
+    value: {
+      name: typeof name === "string" ? name.trim() : name
+    }
   };
 };
 
@@ -83,11 +76,11 @@ const validateGetSuperAdminAreasQuery = (query = {}) => {
     errors.search = "Search must not exceed 100 characters";
   }
 
-  if (districtId !== undefined && !/^[1-9]\d*$/.test(districtId)) {
+  if (districtId !== undefined && !/^[1-9]\\d*$/.test(districtId)) {
     errors.districtId = "District ID must be a positive integer";
   }
 
-  if (divisionId !== undefined && !/^[1-9]\d*$/.test(divisionId)) {
+  if (divisionId !== undefined && !/^[1-9]\\d*$/.test(divisionId)) {
     errors.divisionId = "Division ID must be a positive integer";
   }
 
