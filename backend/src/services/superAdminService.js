@@ -214,17 +214,17 @@ const getAllUsers = async ({
 
   if (search) {
     values.push(`%${search}%`);
-    conditions.push(`(name ILIKE ${values.length} OR email ILIKE ${values.length})`);
+    conditions.push(`(name ILIKE $${values.length} OR email ILIKE ${values.length})`);
   }
 
   if (role) {
     values.push(role);
-    conditions.push(`role = ${values.length}`);
+    conditions.push(`role = $${values.length}`);
   }
 
   if (status) {
     values.push(status);
-    conditions.push(`status = ${values.length}`);
+    conditions.push(`status = $${values.length}`);
   }
 
   const whereClause = conditions.length
