@@ -7,7 +7,8 @@ import {
   createActivityController,
   getAllActivitiesController,
   getSuperAdminActivitiesController,
-  updateActivityController
+  updateActivityController,
+  deleteActivityController
 } from "../controllers/activityController.js";
 
 const router = express.Router();
@@ -24,6 +25,13 @@ router.get(
   authenticateUser,
   authorizeRoles("SUPER_ADMIN"),
   getSuperAdminActivitiesController
+);
+
+router.delete(
+  "/activities/:activityId",
+  authenticateUser,
+  authorizeRoles("SUPER_ADMIN"),
+  deleteActivityController
 );
 
 router.patch(
