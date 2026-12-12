@@ -31,9 +31,11 @@ const uploadVenueImage = async ({ ownerId, venueId, file }) => {
             throw error;
         }
 
-        if (venueResult.rows[0].status !== "APPROVED") {
+        const imageEditableStatuses = ["DRAFT", "REJECTED", "APPROVED"];
+
+        if (!imageEditableStatuses.includes(venueResult.rows[0].status)) {
             const error = new Error(
-                "Images can only be managed for approved Venues."
+                "Venue images can only be managed for draft, rejected, or approved venues."
             );
             error.statusCode = 409;
             throw error;
@@ -215,9 +217,11 @@ const deleteVenueImage = async ({ ownerId, venueId }) => {
             throw error;
         }
 
-        if (venueResult.rows[0].status !== "APPROVED") {
+        const imageEditableStatuses = ["DRAFT", "REJECTED", "APPROVED"];
+
+        if (!imageEditableStatuses.includes(venueResult.rows[0].status)) {
             const error = new Error(
-                "Images can only be managed for approved Venues."
+                "Venue images can only be managed for draft, rejected, or approved venues."
             );
             error.statusCode = 409;
             throw error;
