@@ -1,4 +1,3 @@
-
 import {
   validateGetAreaRequestsQuery,
   validateAreaRequestId,
@@ -12,7 +11,6 @@ import {
   rejectAreaRequest
 } from "../services/areaRequestManagementService.js";
 
-// 1. Get Area Requests
 const getAreaRequestsController = async (req, res, next) => {
   try {
     const validation = validateGetAreaRequestsQuery(req.query);
@@ -20,23 +18,23 @@ const getAreaRequestsController = async (req, res, next) => {
     if (!validation.isValid) {
       return res.status(400).json({
         success: false,
+        message: "Invalid area request query parameters",
         errors: validation.errors
       });
     }
 
-    const areaRequests = await getAreaRequests(validation.status);
+    const result = await getAreaRequests(validation.value);
 
     return res.status(200).json({
       success: true,
-      count: areaRequests.length,
-      areaRequests
+      message: "Area requests retrieved successfully",
+      data: result
     });
   } catch (error) {
     next(error);
   }
 };
 
-// 2. Approve an Area Request
 const approveAreaRequestController = async (req, res, next) => {
   try {
     const idValidation = validateAreaRequestId({
@@ -46,6 +44,7 @@ const approveAreaRequestController = async (req, res, next) => {
     if (!idValidation.isValid) {
       return res.status(400).json({
         success: false,
+        message: "Validation failed",
         errors: idValidation.errors
       });
     }
@@ -55,6 +54,7 @@ const approveAreaRequestController = async (req, res, next) => {
     if (!bodyValidation.isValid) {
       return res.status(400).json({
         success: false,
+        message: "Validation failed",
         errors: bodyValidation.errors
       });
     }
@@ -66,15 +66,14 @@ const approveAreaRequestController = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: "Area Request approved successfully",
-      ...result
+      message: "Area request approved successfully",
+      data: result
     });
   } catch (error) {
     next(error);
   }
 };
 
-// 3. Reject an Area Request
 const rejectAreaRequestController = async (req, res, next) => {
   try {
     const idValidation = validateAreaRequestId({
@@ -84,6 +83,7 @@ const rejectAreaRequestController = async (req, res, next) => {
     if (!idValidation.isValid) {
       return res.status(400).json({
         success: false,
+        message: "Validation failed",
         errors: idValidation.errors
       });
     }
@@ -93,6 +93,7 @@ const rejectAreaRequestController = async (req, res, next) => {
     if (!bodyValidation.isValid) {
       return res.status(400).json({
         success: false,
+        message: "Validation failed",
         errors: bodyValidation.errors
       });
     }
@@ -104,8 +105,8 @@ const rejectAreaRequestController = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: "Area Request rejected successfully",
-      areaRequest
+      message: "Area request rejected successfully",
+      data: areaRequest
     });
   } catch (error) {
     next(error);
