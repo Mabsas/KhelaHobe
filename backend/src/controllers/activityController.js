@@ -2,13 +2,15 @@ import {
   createActivity,
   getAllActivities,
   getSuperAdminActivities,
-  updateActivity
+  updateActivity,
+  deleteActivity
 } from "../services/activityService.js";
 
 import {
   validateCreateActivity,
   validateGetSuperAdminActivitiesQuery,
-  validateUpdateActivity
+  validateUpdateActivity,
+  validateActivityId
 } from "../validators/activityValidator.js";
 
 const createActivityController = async (req, res, next) => {
@@ -88,6 +90,30 @@ const getSuperAdminActivitiesController = async (req, res, next) => {
   }
 };
 
+const deleteActivityController = async (req, res, next) => {
+  try {
+    const { activityId } = req.params;
+    const { isValid, errors } = validateActivityId(activityId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const activity = await deleteActivity(activityId);
+
+    res.status(200).json({
+      success: true,
+      message: "Activity deleted successfully",
+      activity
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const updateActivityController = async (req, res, next) => {
   try {
     const { activityId } = req.params;
@@ -139,5 +165,6 @@ export {
   createActivityController,
   getAllActivitiesController,
   getSuperAdminActivitiesController,
-  updateActivityController
+  updateActivityController,
+  deleteActivityController
 };
