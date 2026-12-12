@@ -85,6 +85,88 @@ const getAllActivities = async () => {
 };
 
 
+const getSuperAdminActivities = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  categoryId,
+  sortBy = "name",
+  sortOrder = "ASC"
+}) => {
+  const conditions = [];
+  const values = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`(
+      a.name ILIKE ${values.length}
+      OR c.name ILIKE ${values.length}
+    )`);
+  }
+
+  if (categoryId) {
+    values.push(categoryId);
+    conditions.push(`a.category_id = ${values.length}`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const joins = `
+    FROM activities a
+    INNER JOIN categories c ON c.id = a.category_id
+  `;
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total_activities
+      ${joins}
+      ${whereClause}
+    `,
+    values
+  );
+
+  const sortColumns = {
+    name: "a.name",
+    created_at: "a.created_at",
+    updated_at: "a.updated_at"
+  };
+
+  const offset = (page - 1) * limit;
+  const listValues = [...values, limit, offset];
+
+  const result = await pool.query(
+    `
+      SELECT
+        a.id,
+        a.category_id,
+        c.name AS category_name,
+        a.name,
+        a.created_at,
+        a.updated_at
+      ${joins}
+      ${whereClause}
+      ORDER BY ${sortColumns[sortBy]} ${sortOrder}, a.id ASC
+      LIMIT ${values.length + 1}
+      OFFSET ${values.length + 2}
+    `,
+    listValues
+  );
+
+  const totalActivities = countResult.rows[0].total_activities;
+
+  return {
+    activities: result.rows,
+    pagination: {
+      page,
+      limit,
+      totalActivities,
+      totalPages: Math.ceil(totalActivities / limit)
+    }
+  };
+};
+
 const updateActivity = async ({
   activityId,
   name
@@ -154,5 +236,6 @@ const updateActivity = async ({
 export {
   createActivity,
   getAllActivities,
+  getSuperAdminActivities,
   updateActivity
 };
