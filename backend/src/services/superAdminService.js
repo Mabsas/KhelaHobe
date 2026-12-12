@@ -1,5 +1,107 @@
 import pool from "../db/pool.js";
 
+const getDashboardStatistics = async () => {
+  const [
+    usersResult,
+    venuesResult,
+    bookingsResult,
+    activityRequestsResult,
+    areaRequestsResult,
+    reviewsResult,
+    recentUsersResult,
+    recentVenueSubmissionsResult
+  ] = await Promise.all([
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE role = 'CUSTOMER')::int AS customers,
+        COUNT(*) FILTER (WHERE role = 'OWNER')::int AS owners,
+        COUNT(*) FILTER (WHERE role = 'SUPER_ADMIN')::int AS super_admins,
+        COUNT(*) FILTER (WHERE status = 'ACTIVE')::int AS active,
+        COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int AS suspended,
+        COUNT(*) FILTER (WHERE status = 'DEACTIVATED')::int AS deactivated
+      FROM users
+    `),
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'DRAFT')::int AS draft,
+        COUNT(*) FILTER (WHERE status = 'PENDING_APPROVAL')::int AS pending_approval,
+        COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
+        COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int AS suspended
+      FROM venues
+    `),
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+        COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
+        COUNT(*) FILTER (WHERE status = 'COMPLETED')::int AS completed,
+        COUNT(*) FILTER (WHERE status = 'CANCELLED')::int AS cancelled,
+        COUNT(*) FILTER (WHERE status = 'EXPIRED')::int AS expired
+      FROM bookings
+    `),
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+        COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected
+      FROM activity_requests
+    `),
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+        COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected
+      FROM area_requests
+    `),
+    pool.query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'VISIBLE')::int AS visible,
+        COUNT(*) FILTER (WHERE status = 'HIDDEN')::int AS hidden
+      FROM reviews
+    `),
+    pool.query(`
+      SELECT id, name, email, role, status, created_at
+      FROM users
+      ORDER BY created_at DESC, id DESC
+      LIMIT 5
+    `),
+    pool.query(`
+      SELECT
+        v.id,
+        v.name,
+        v.status,
+        v.created_at,
+        v.updated_at,
+        u.id AS owner_id,
+        u.name AS owner_name,
+        u.email AS owner_email
+      FROM venues v
+      INNER JOIN users u ON u.id = v.owner_id
+      WHERE v.status = 'PENDING_APPROVAL'
+      ORDER BY v.updated_at DESC, v.id DESC
+      LIMIT 5
+    `)
+  ]);
+
+  return {
+    users: usersResult.rows[0],
+    venues: venuesResult.rows[0],
+    bookings: bookingsResult.rows[0],
+    activityRequests: activityRequestsResult.rows[0],
+    areaRequests: areaRequestsResult.rows[0],
+    reviews: reviewsResult.rows[0],
+    recentRegistrations: recentUsersResult.rows,
+    recentVenueSubmissions: recentVenueSubmissionsResult.rows
+  };
+};
+
 const suspendUser = async (userId) => {
   // 1. Find the target user
   const result = await pool.query(
@@ -111,6 +213,7 @@ const getAllUsers = async () => {
 };
 
 export {
+  getDashboardStatistics,
   suspendUser,
   reactivateUser,
   getAllUsers
