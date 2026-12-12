@@ -4,7 +4,7 @@ const validateCreateArea = ({ districtId, name }) => {
   if (
     districtId === undefined ||
     districtId === null ||
-    !/^[1-9]\\d*$/.test(String(districtId))
+    !/^[1-9]\d*$/.test(String(districtId))
   ) {
     errors.districtId = "District ID must be a positive integer";
   }
@@ -76,11 +76,11 @@ const validateGetSuperAdminAreasQuery = (query = {}) => {
     errors.search = "Search must not exceed 100 characters";
   }
 
-  if (districtId !== undefined && !/^[1-9]\\d*$/.test(districtId)) {
+  if (districtId !== undefined && !/^[1-9]\d*$/.test(districtId)) {
     errors.districtId = "District ID must be a positive integer";
   }
 
-  if (divisionId !== undefined && !/^[1-9]\\d*$/.test(divisionId)) {
+  if (divisionId !== undefined && !/^[1-9]\d*$/.test(divisionId)) {
     errors.divisionId = "Division ID must be a positive integer";
   }
 
