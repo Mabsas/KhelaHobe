@@ -4,35 +4,33 @@ import authenticateUser from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/roleMiddleware.js";
 
 import {
+  getDashboardStatisticsController,
   suspendUserAccount,
   reactivateUserAccount,
   getAllUsersAccount
 } from "../controllers/superAdminController.js";
 
-
-
 const router = Router();
+
+// All Super Admin endpoints require an active authenticated Super Admin.
+router.use(authenticateUser);
+router.use(authorizeRoles("SUPER_ADMIN"));
+
+router.get("/dashboard", getDashboardStatisticsController);
 
 router.patch(
   "/users/:userId/suspend",
-  authenticateUser,
-  authorizeRoles("SUPER_ADMIN"),
   suspendUserAccount
 );
 
 router.patch(
   "/users/:userId/reactivate",
-  authenticateUser,
-  authorizeRoles("SUPER_ADMIN"),
   reactivateUserAccount
 );
 
 router.get(
   "/users",
-  authenticateUser,
-  authorizeRoles("SUPER_ADMIN"),
   getAllUsersAccount
 );
-
 
 export default router;
