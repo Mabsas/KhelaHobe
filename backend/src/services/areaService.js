@@ -58,6 +58,94 @@ const createArea = async ({ districtId, name }) => {
   return result.rows[0];
 };
 
+const getSuperAdminAreas = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  districtId,
+  divisionId,
+  sortBy = "name",
+  sortOrder = "ASC"
+}) => {
+  const conditions = [];
+  const values = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`a.name ILIKE ${values.length}`);
+  }
+
+  if (districtId) {
+    values.push(districtId);
+    conditions.push(`a.district_id = ${values.length}`);
+  }
+
+  if (divisionId) {
+    values.push(divisionId);
+    conditions.push(`d.division_id = ${values.length}`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const joins = `
+    FROM areas a
+    INNER JOIN districts d ON d.id = a.district_id
+    INNER JOIN divisions dv ON dv.id = d.division_id
+  `;
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total_areas
+      ${joins}
+      ${whereClause}
+    `,
+    values
+  );
+
+  const sortColumns = {
+    name: "a.name",
+    created_at: "a.created_at",
+    updated_at: "a.updated_at"
+  };
+
+  const offset = (page - 1) * limit;
+  const listValues = [...values, limit, offset];
+
+  const result = await pool.query(
+    `
+      SELECT
+        a.id,
+        a.district_id,
+        d.name AS district_name,
+        d.division_id,
+        dv.name AS division_name,
+        a.name,
+        a.created_at,
+        a.updated_at
+      ${joins}
+      ${whereClause}
+      ORDER BY ${sortColumns[sortBy]} ${sortOrder}, a.id ASC
+      LIMIT ${values.length + 1}
+      OFFSET ${values.length + 2}
+    `,
+    listValues
+  );
+
+  const totalAreas = countResult.rows[0].total_areas;
+
+  return {
+    areas: result.rows,
+    pagination: {
+      page,
+      limit,
+      totalAreas,
+      totalPages: Math.ceil(totalAreas / limit)
+    }
+  };
+};
+
 const getAllAreas = async () => {
   const result = await pool.query(
     `
@@ -146,6 +234,6 @@ const updateArea = async ({ areaId, name }) => {
 
 export {
   createArea,
-  getAllAreas,
+  getAllAreas,\n  getSuperAdminAreas,
   updateArea
 };
