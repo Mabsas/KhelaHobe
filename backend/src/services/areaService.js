@@ -127,8 +127,8 @@ const getSuperAdminAreas = async ({
       ${joins}
       ${whereClause}
       ORDER BY ${sortColumns[sortBy]} ${sortOrder}, a.id ASC
-      LIMIT ${values.length + 1}
-      OFFSET ${values.length + 2}
+      LIMIT $${values.length + 1}
+      OFFSET $${values.length + 2}
     `,
     listValues
   );
