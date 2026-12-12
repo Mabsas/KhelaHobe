@@ -214,7 +214,7 @@ const getAllUsers = async ({
 
   if (search) {
     values.push(`%${search}%`);
-    conditions.push(`(name ILIKE $${values.length} OR email ILIKE ${values.length})`);
+    conditions.push(`(name ILIKE $${values.length} OR email ILIKE $${values.length})`);
   }
 
   if (role) {
