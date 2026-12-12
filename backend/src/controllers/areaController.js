@@ -1,12 +1,12 @@
-
 import {
   validateCreateArea,
-  validateUpdateArea
+  validateUpdateArea,
+  validateGetSuperAdminAreasQuery
 } from "../validators/areaValidator.js";
 
 import {
   createArea,
-  getAllAreas,
+  getSuperAdminAreas,
   updateArea
 } from "../services/areaService.js";
 
@@ -46,12 +46,22 @@ const createAreaController = async (req, res, next) => {
 // GET /api/v1/super-admin/areas
 const getAllAreasController = async (req, res, next) => {
   try {
-    const areas = await getAllAreas();
+    const validation = validateGetSuperAdminAreasQuery(req.query);
+
+    if (!validation.isValid) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: validation.errors
+      });
+    }
+
+    const data = await getSuperAdminAreas(validation.value);
 
     return res.status(200).json({
       success: true,
       message: "Areas retrieved successfully",
-      areas
+      data
     });
   } catch (error) {
     next(error);
