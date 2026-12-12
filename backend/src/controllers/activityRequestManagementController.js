@@ -1,4 +1,3 @@
-
 import {
   getActivityRequests,
   approveActivityRequest,
@@ -25,14 +24,13 @@ const getActivityRequestsController = async (req, res, next) => {
       });
     }
 
-    const activityRequests = await getActivityRequests(validation.status);
+    const result = await getActivityRequests(validation.value);
 
     return res.status(200).json({
       success: true,
-      count: activityRequests.length,
-      data: activityRequests
+      message: "Activity requests retrieved successfully",
+      data: result
     });
-
   } catch (error) {
     next(error);
   }
@@ -71,7 +69,6 @@ const approveActivityRequestController = async (req, res, next) => {
       message: "Activity request approved successfully",
       data: result
     });
-
   } catch (error) {
     next(error);
   }
@@ -110,7 +107,6 @@ const rejectActivityRequestController = async (req, res, next) => {
       message: "Activity request rejected successfully",
       data: activityRequest
     });
-
   } catch (error) {
     next(error);
   }
