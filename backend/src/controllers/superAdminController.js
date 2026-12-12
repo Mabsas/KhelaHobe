@@ -4,7 +4,7 @@ import {
   reactivateUser,
   getAllUsers
 } from "../services/superAdminService.js";
-import { validateUserId } from "../validators/superAdminValidator.js";
+import { validateUserId, validateGetAllUsersQuery } from "../validators/superAdminValidator.js";
 
 const getDashboardStatisticsController = async (req, res, next) => {
   try {
@@ -71,12 +71,21 @@ const reactivateUserAccount = async (req, res, next) => {
 
 const getAllUsersAccount = async (req, res, next) => {
   try {
-    const users = await getAllUsers();
+    const { isValid, errors, value } = validateGetAllUsersQuery(req.query);
+
+    if (!isValid) {
+      const error = new Error("Invalid user list query parameters");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const result = await getAllUsers(value);
 
     res.status(200).json({
       success: true,
       message: "Users retrieved successfully",
-      users
+      data: result
     });
   } catch (error) {
     next(error);
