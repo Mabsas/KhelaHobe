@@ -200,6 +200,83 @@ const reactivateUser = async (userId) => {
   return updateResult.rows[0];
 };
 
+const getUserDetails = async (userId) => {
+  const userResult = await pool.query(
+    `
+      SELECT
+        id,
+        name,
+        email,
+        phone,
+        role,
+        status,
+        created_at,
+        updated_at
+      FROM users
+      WHERE id = $1
+    `,
+    [userId]
+  );
+
+  if (userResult.rows.length === 0) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const [bookingsResult, reviewsResult, venuesResult] = await Promise.all([
+    pool.query(
+      `
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+          COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed,
+          COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
+          COUNT(*) FILTER (WHERE status = 'COMPLETED')::int AS completed,
+          COUNT(*) FILTER (WHERE status = 'CANCELLED')::int AS cancelled,
+          COUNT(*) FILTER (WHERE status = 'EXPIRED')::int AS expired
+        FROM bookings
+        WHERE user_id = $1
+      `,
+      [userId]
+    ),
+    pool.query(
+      `
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'VISIBLE')::int AS visible,
+          COUNT(*) FILTER (WHERE status = 'HIDDEN')::int AS hidden
+        FROM reviews
+        WHERE user_id = $1
+      `,
+      [userId]
+    ),
+    pool.query(
+      `
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'DRAFT')::int AS draft,
+          COUNT(*) FILTER (WHERE status = 'PENDING_APPROVAL')::int AS pending_approval,
+          COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
+          COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
+          COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int AS suspended
+        FROM venues
+        WHERE owner_id = $1
+      `,
+      [userId]
+    )
+  ]);
+
+  return {
+    user: userResult.rows[0],
+    activity: {
+      bookings: bookingsResult.rows[0],
+      reviews: reviewsResult.rows[0],
+      venues: venuesResult.rows[0]
+    }
+  };
+};
+
 const getAllUsers = async ({
   page = 1,
   limit = 10,
@@ -274,5 +351,6 @@ export {
   getDashboardStatistics,
   suspendUser,
   reactivateUser,
-  getAllUsers
+  getAllUsers,
+  getUserDetails
 };
