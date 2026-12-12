@@ -7,7 +7,8 @@ import {
   getDashboardStatisticsController,
   suspendUserAccount,
   reactivateUserAccount,
-  getAllUsersAccount
+  getAllUsersAccount,
+  getUserDetailsController
 } from "../controllers/superAdminController.js";
 
 const router = Router();
@@ -26,6 +27,11 @@ router.patch(
 router.patch(
   "/users/:userId/reactivate",
   reactivateUserAccount
+);
+
+router.get(
+  "/users/:userId",
+  getUserDetailsController
 );
 
 router.get(
