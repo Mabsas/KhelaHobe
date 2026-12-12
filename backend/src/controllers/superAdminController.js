@@ -2,7 +2,8 @@ import {
   getDashboardStatistics,
   suspendUser,
   reactivateUser,
-  getAllUsers
+  getAllUsers,
+  getUserDetails
 } from "../services/superAdminService.js";
 import { validateUserId, validateGetAllUsersQuery } from "../validators/superAdminValidator.js";
 
@@ -69,6 +70,29 @@ const reactivateUserAccount = async (req, res, next) => {
   }
 };
 
+const getUserDetailsController = async (req, res, next) => {
+  try {
+    const { isValid, errors } = validateUserId(req.params.userId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const result = await getUserDetails(req.params.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "User details retrieved successfully",
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getAllUsersAccount = async (req, res, next) => {
   try {
     const { isValid, errors, value } = validateGetAllUsersQuery(req.query);
@@ -96,5 +120,6 @@ export {
   getDashboardStatisticsController,
   suspendUserAccount,
   reactivateUserAccount,
-  getAllUsersAccount
+  getAllUsersAccount,
+  getUserDetailsController
 };
