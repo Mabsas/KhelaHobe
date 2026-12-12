@@ -99,14 +99,14 @@ const getSuperAdminActivities = async ({
   if (search) {
     values.push(`%${search}%`);
     conditions.push(`(
-      a.name ILIKE ${values.length}
-      OR c.name ILIKE ${values.length}
+      a.name ILIKE $${values.length}
+      OR c.name ILIKE $${values.length}
     )`);
   }
 
   if (categoryId) {
     values.push(categoryId);
-    conditions.push(`a.category_id = ${values.length}`);
+    conditions.push(`a.category_id = $${values.length}`);
   }
 
   const whereClause = conditions.length
@@ -148,8 +148,8 @@ const getSuperAdminActivities = async ({
       ${joins}
       ${whereClause}
       ORDER BY ${sortColumns[sortBy]} ${sortOrder}, a.id ASC
-      LIMIT ${values.length + 1}
-      OFFSET ${values.length + 2}
+      LIMIT $${values.length + 1}
+      OFFSET $${values.length + 2}
     `,
     listValues
   );
