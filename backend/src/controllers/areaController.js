@@ -13,12 +13,7 @@ import {
 // POST /api/v1/super-admin/areas
 const createAreaController = async (req, res, next) => {
   try {
-    const { districtId, name } = req.body;
-
-    const validation = validateCreateArea({
-      districtId,
-      name
-    });
+    const validation = validateCreateArea(req.body);
 
     if (!validation.isValid) {
       return res.status(400).json({
@@ -28,10 +23,7 @@ const createAreaController = async (req, res, next) => {
       });
     }
 
-    const area = await createArea({
-      districtId: Number(districtId),
-      name
-    });
+    const area = await createArea(validation.value);
 
     return res.status(201).json({
       success: true,
@@ -71,20 +63,16 @@ const getAllAreasController = async (req, res, next) => {
 // PATCH /api/v1/super-admin/areas/:areaId
 const updateAreaController = async (req, res, next) => {
   try {
-    const areaId = Number(req.params.areaId);
-    const { name } = req.body;
+    const areaIdValue = String(req.params.areaId);
 
-    if (
-      !Number.isInteger(areaId) ||
-      areaId <= 0
-    ) {
+    if (!/^[1-9]\\d*$/.test(areaIdValue)) {
       return res.status(400).json({
         success: false,
         message: "Area ID must be a positive integer"
       });
     }
 
-    const validation = validateUpdateArea({ name });
+    const validation = validateUpdateArea(req.body);
 
     if (!validation.isValid) {
       return res.status(400).json({
@@ -95,8 +83,8 @@ const updateAreaController = async (req, res, next) => {
     }
 
     const area = await updateArea({
-      areaId,
-      name
+      areaId: Number(areaIdValue),
+      name: validation.value.name
     });
 
     return res.status(200).json({
