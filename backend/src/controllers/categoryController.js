@@ -1,5 +1,6 @@
 import {
   createCategory,
+  deleteCategory,
   getAllCategories,
   getSuperAdminCategories,
   updateCategory
@@ -154,8 +155,35 @@ const updateCategoryController = async (req, res, next) => {
   }
 };
 
+const deleteCategoryController = async (req, res, next) => {
+  try {
+    const { categoryId } = req.params;
+
+    if (
+      !categoryId ||
+      !Number.isInteger(Number(categoryId)) ||
+      Number(categoryId) <= 0
+    ) {
+      const error = new Error("Category ID must be a positive integer");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const result = await deleteCategory({ categoryId });
+
+    res.status(200).json({
+      success: true,
+      message: "Category deleted successfully",
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createCategoryController,
+  deleteCategoryController,
   getAllCategoriesController,
   getSuperAdminCategoriesController,
   updateCategoryController
