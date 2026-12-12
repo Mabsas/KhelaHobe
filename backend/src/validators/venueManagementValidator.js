@@ -47,7 +47,7 @@ const validateGetVenuesQuery = (query = {}) => {
     ["districtId", districtId],
     ["areaId", areaId]
   ]) {
-    if (value !== undefined && !/^[1-9]\\d*$/.test(value)) {
+    if (value !== undefined && !/^[1-9]\d*$/.test(value)) {
       errors[field] = `${field} must be a positive integer`;
     }
   }
@@ -81,7 +81,7 @@ const validateGetVenuesQuery = (query = {}) => {
 const validateVenueId = (venueId) => {
   const errors = {};
 
-  if (!venueId || !/^[1-9]\\d*$/.test(venueId)) {
+  if (!venueId || !/^[1-9]\d*$/.test(venueId)) {
     errors.venueId = "Venue ID must be a positive integer";
   }
 
