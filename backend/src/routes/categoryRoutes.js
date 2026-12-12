@@ -5,6 +5,7 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 
 import {
   createCategoryController,
+  deleteCategoryController,
   getAllCategoriesController,
   getSuperAdminCategoriesController,
   updateCategoryController
@@ -40,6 +41,14 @@ router.patch(
   authenticateUser,
   authorizeRoles("SUPER_ADMIN"),
   updateCategoryController
+);
+
+// Only Super Admin can delete unused categories
+router.delete(
+  "/categories/:categoryId",
+  authenticateUser,
+  authorizeRoles("SUPER_ADMIN"),
+  deleteCategoryController
 );
 
 export default router;
