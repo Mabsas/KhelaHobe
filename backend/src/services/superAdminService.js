@@ -253,8 +253,8 @@ const getAllUsers = async ({
       FROM users
       ${whereClause}
       ORDER BY ${safeSortColumn} ${sortOrder}, id DESC
-      LIMIT ${values.length + 1}
-      OFFSET ${values.length + 2}
+      LIMIT $${values.length + 1}
+      OFFSET $${values.length + 2}
     `,
     listValues
   );
