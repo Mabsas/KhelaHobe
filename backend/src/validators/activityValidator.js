@@ -79,7 +79,7 @@ const validateGetSuperAdminActivitiesQuery = (query = {}) => {
     errors.search = "Search must not exceed 100 characters";
   }
 
-  if (categoryId !== undefined && !/^[1-9]\\d*$/.test(categoryId)) {
+  if (categoryId !== undefined && !/^[1-9]\d*$/.test(categoryId)) {
     errors.categoryId = "Category ID must be a positive integer";
   }
 
