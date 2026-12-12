@@ -1,5 +1,5 @@
 const validateActivityId = (activityId) => {
-  const isValid = activityId !== undefined && /^[1-9]\\d*$/.test(String(activityId));
+  const isValid = activityId !== undefined && /^[1-9]\d*$/.test(String(activityId));
   return {
     isValid,
     errors: isValid ? {} : { activityId: "Activity ID must be a positive integer" }
