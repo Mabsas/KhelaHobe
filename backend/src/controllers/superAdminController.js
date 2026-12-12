@@ -1,8 +1,24 @@
-import { suspendUser,
-         reactivateUser,
-         getAllUsers
- } from "../services/superAdminService.js";
+import {
+  getDashboardStatistics,
+  suspendUser,
+  reactivateUser,
+  getAllUsers
+} from "../services/superAdminService.js";
 import { validateUserId } from "../validators/superAdminValidator.js";
+
+const getDashboardStatisticsController = async (req, res, next) => {
+  try {
+    const statistics = await getDashboardStatistics();
+
+    return res.status(200).json({
+      success: true,
+      message: "Dashboard statistics retrieved successfully",
+      data: statistics
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 const suspendUserAccount = async (req, res, next) => {
   try {
@@ -68,6 +84,7 @@ const getAllUsersAccount = async (req, res, next) => {
 };
 
 export {
+  getDashboardStatisticsController,
   suspendUserAccount,
   reactivateUserAccount,
   getAllUsersAccount
