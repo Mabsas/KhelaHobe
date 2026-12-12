@@ -200,16 +200,74 @@ const reactivateUser = async (userId) => {
   return updateResult.rows[0];
 };
 
-const getAllUsers = async () => {
-  const result = await pool.query(
+const getAllUsers = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  role,
+  status,
+  sortBy = "created_at",
+  sortOrder = "DESC"
+}) => {
+  const conditions = [];
+  const values = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`(name ILIKE ${values.length} OR email ILIKE ${values.length})`);
+  }
+
+  if (role) {
+    values.push(role);
+    conditions.push(`role = ${values.length}`);
+  }
+
+  if (status) {
+    values.push(status);
+    conditions.push(`status = ${values.length}`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const countResult = await pool.query(
+    `SELECT COUNT(*)::int AS total FROM users ${whereClause}`,
+    values
+  );
+
+  const totalUsers = countResult.rows[0].total;
+  const offset = (page - 1) * limit;
+  const sortColumns = {
+    id: "id",
+    name: "name",
+    email: "email",
+    created_at: "created_at"
+  };
+  const safeSortColumn = sortColumns[sortBy];
+
+  const listValues = [...values, limit, offset];
+  const usersResult = await pool.query(
     `
       SELECT id, name, email, role, status, created_at, updated_at
       FROM users
-      ORDER BY id ASC
-    `
+      ${whereClause}
+      ORDER BY ${safeSortColumn} ${sortOrder}, id DESC
+      LIMIT ${values.length + 1}
+      OFFSET ${values.length + 2}
+    `,
+    listValues
   );
 
-  return result.rows;
+  return {
+    users: usersResult.rows,
+    pagination: {
+      page,
+      limit,
+      totalUsers,
+      totalPages: Math.ceil(totalUsers / limit)
+    }
+  };
 };
 
 export {
