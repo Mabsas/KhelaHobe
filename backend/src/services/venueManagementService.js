@@ -129,7 +129,8 @@ const getVenues = async ({
 };
 
 
-// 2. Retrieve complete details of one Venue.
+// 2. Retrieve complete details of one Venue, including its owner,
+// uploaded image, selected facilities, and operating hours.
 const getVenueById = async (venueId) => {
   const result = await pool.query(
     `
@@ -138,6 +139,9 @@ const getVenueById = async (venueId) => {
         v.owner_id,
         u.name AS owner_name,
         u.email AS owner_email,
+        u.phone AS owner_phone,
+        u.role AS owner_role,
+        u.status AS owner_status,
 
         v.activity_id,
         a.name AS activity_name,
@@ -190,9 +194,63 @@ const getVenueById = async (venueId) => {
     throw error;
   }
 
-  return result.rows[0];
-};
+  const row = result.rows[0];
 
+  const [imagesResult, facilitiesResult, operatingHoursResult] =
+    await Promise.all([
+      pool.query(
+        `
+          SELECT id, image_url, storage_key, is_primary, created_at
+          FROM venue_images
+          WHERE venue_id = $1
+          ORDER BY is_primary DESC, id ASC
+        `,
+        [venueId]
+      ),
+      pool.query(
+        `
+          SELECT f.id, f.name, f.description
+          FROM facilities f
+          INNER JOIN venue_facilities vf
+            ON vf.facility_id = f.id
+          WHERE vf.venue_id = $1
+          ORDER BY f.name ASC
+        `,
+        [venueId]
+      ),
+      pool.query(
+        `
+          SELECT day_of_week, opening_time, closing_time
+          FROM operating_hours
+          WHERE venue_id = $1
+          ORDER BY day_of_week ASC
+        `,
+        [venueId]
+      )
+    ]);
+
+  const {
+    owner_phone,
+    owner_role,
+    owner_status,
+    ...venue
+  } = row;
+
+  return {
+    ...venue,
+    owner: {
+      id: venue.owner_id,
+      name: venue.owner_name,
+      email: venue.owner_email,
+      phone: owner_phone,
+      role: owner_role,
+      status: owner_status
+    },
+    images: imagesResult.rows,
+    facilities: facilitiesResult.rows,
+    operatingHours: operatingHoursResult.rows
+  };
+};
 
 const approveVenue = async (venueId) => {
   const client = await pool.connect();
