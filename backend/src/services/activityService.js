@@ -167,6 +167,62 @@ const getSuperAdminActivities = async ({
   };
 };
 
+const deleteActivity = async (activityId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lock the activity row while checking references and deleting.
+    const activityResult = await client.query(
+      `SELECT id FROM activities WHERE id = $1 FOR UPDATE`,
+      [activityId]
+    );
+
+    if (activityResult.rows.length === 0) {
+      const error = new Error("Activity not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venueResult = await client.query(
+      `SELECT id FROM venues WHERE activity_id = $1 LIMIT 1`,
+      [activityId]
+    );
+
+    if (venueResult.rows.length > 0) {
+      const error = new Error(
+        "Activity cannot be deleted because it is assigned to one or more venues"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const deleteResult = await client.query(
+      `DELETE FROM activities WHERE id = $1 RETURNING id, name`,
+      [activityId]
+    );
+
+    await client.query("COMMIT");
+    return deleteResult.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    // Retain the database foreign-key constraint as a final safeguard.
+    if (error.code === "23503") {
+      const conflictError = new Error(
+        "Activity cannot be deleted because it is referenced by another record"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 const updateActivity = async ({
   activityId,
   name
@@ -237,5 +293,6 @@ export {
   createActivity,
   getAllActivities,
   getSuperAdminActivities,
-  updateActivity
+  updateActivity,
+  deleteActivity
 };
