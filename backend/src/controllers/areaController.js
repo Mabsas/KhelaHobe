@@ -65,7 +65,7 @@ const updateAreaController = async (req, res, next) => {
   try {
     const areaIdValue = String(req.params.areaId);
 
-    if (!/^[1-9]\\d*$/.test(areaIdValue)) {
+    if (!/^[1-9]\d*$/.test(areaIdValue)) {
       return res.status(400).json({
         success: false,
         message: "Area ID must be a positive integer"
