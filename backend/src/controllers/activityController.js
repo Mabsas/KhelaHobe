@@ -1,11 +1,13 @@
 import {
   createActivity,
   getAllActivities,
+  getSuperAdminActivities,
   updateActivity
 } from "../services/activityService.js";
 
 import {
   validateCreateActivity,
+  validateGetSuperAdminActivitiesQuery,
   validateUpdateActivity
 } from "../validators/activityValidator.js";
 
@@ -62,6 +64,30 @@ const getAllActivitiesController = async (req, res, next) => {
   }
 };
 
+const getSuperAdminActivitiesController = async (req, res, next) => {
+  try {
+    const { isValid, errors, value } =
+      validateGetSuperAdminActivitiesQuery(req.query);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const data = await getSuperAdminActivities(value);
+
+    res.status(200).json({
+      success: true,
+      message: "Activities retrieved successfully",
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const updateActivityController = async (req, res, next) => {
   try {
     const { activityId } = req.params;
@@ -112,5 +138,6 @@ const updateActivityController = async (req, res, next) => {
 export {
   createActivityController,
   getAllActivitiesController,
+  getSuperAdminActivitiesController,
   updateActivityController
 };
