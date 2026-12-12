@@ -72,17 +72,17 @@ const getSuperAdminAreas = async ({
 
   if (search) {
     values.push(`%${search}%`);
-    conditions.push(`a.name ILIKE ${values.length}`);
+    conditions.push("a.name ILIKE $" + values.length);
   }
 
   if (districtId) {
     values.push(districtId);
-    conditions.push(`a.district_id = ${values.length}`);
+    conditions.push("a.district_id = $" + values.length);
   }
 
   if (divisionId) {
     values.push(divisionId);
-    conditions.push(`d.division_id = ${values.length}`);
+    conditions.push("d.division_id = $" + values.length);
   }
 
   const whereClause = conditions.length
