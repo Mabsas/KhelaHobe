@@ -1,4 +1,3 @@
-
 import pool from "../db/pool.js";
 
 const createCategory = async ({ name }) => {
@@ -65,6 +64,66 @@ const getAllCategories = async () => {
   );
 
   return result.rows;
+};
+
+const getSuperAdminCategories = async ({
+  page,
+  limit,
+  search
+}) => {
+  const offset = (page - 1) * limit;
+  const values = [];
+  const conditions = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`name ILIKE $1`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total_categories
+      FROM categories
+      ${whereClause}
+    `,
+    values
+  );
+
+  const queryValues = [...values, limit, offset];
+  const limitPosition = values.length + 1;
+  const offsetPosition = values.length + 2;
+
+  const result = await pool.query(
+    `
+      SELECT
+        id,
+        name,
+        created_at,
+        updated_at
+      FROM categories
+      ${whereClause}
+      ORDER BY id ASC
+      LIMIT $${limitPosition}
+      OFFSET $${offsetPosition}
+    `,
+    queryValues
+  );
+
+  const totalCategories = countResult.rows[0].total_categories;
+
+  return {
+    categories: result.rows,
+    pagination: {
+      page,
+      limit,
+      totalCategories,
+      totalPages: Math.ceil(totalCategories / limit)
+    }
+  };
 };
 
 const updateCategory = async ({ categoryId, name }) => {
@@ -139,5 +198,6 @@ const updateCategory = async ({ categoryId, name }) => {
 export {
   createCategory,
   getAllCategories,
+  getSuperAdminCategories,
   updateCategory
 };
