@@ -6,6 +6,7 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 import {
   createActivityController,
   getAllActivitiesController,
+  getSuperAdminActivitiesController,
   updateActivityController
 } from "../controllers/activityController.js";
 
@@ -22,7 +23,7 @@ router.get(
   "/activities",
   authenticateUser,
   authorizeRoles("SUPER_ADMIN"),
-  getAllActivitiesController
+  getSuperAdminActivitiesController
 );
 
 router.patch(
