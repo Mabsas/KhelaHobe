@@ -234,6 +234,7 @@ const updateArea = async ({ areaId, name }) => {
 
 export {
   createArea,
-  getAllAreas,\n  getSuperAdminAreas,
+  getAllAreas,
+  getSuperAdminAreas,
   updateArea
 };
