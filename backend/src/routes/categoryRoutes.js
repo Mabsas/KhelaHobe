@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import authenticateUser from "../middleware/authMiddleware.js";
@@ -7,6 +6,7 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 import {
   createCategoryController,
   getAllCategoriesController,
+  getSuperAdminCategoriesController,
   updateCategoryController
 } from "../controllers/categoryController.js";
 
@@ -16,6 +16,14 @@ const router = express.Router();
 router.get(
   "/categories",
   getAllCategoriesController
+);
+
+// Only Super Admin can view the searchable, paginated category list
+router.get(
+  "/super-admin/categories",
+  authenticateUser,
+  authorizeRoles("SUPER_ADMIN"),
+  getSuperAdminCategoriesController
 );
 
 // Only Super Admin can create categories
