@@ -69,7 +69,7 @@ const validateGetActivityRequestsQuery = (query = {}) => {
   let categoryId;
   if (query.categoryId !== undefined) {
     if (
-      !/^[1-9]\\d*$/.test(String(query.categoryId))
+      !/^[1-9]\d*$/.test(String(query.categoryId))
     ) {
       errors.categoryId = "Category ID must be a positive integer";
     } else {
@@ -109,7 +109,7 @@ const validateGetActivityRequestsQuery = (query = {}) => {
 const validateActivityRequestId = (requestId) => {
   const errors = {};
 
-  if (!requestId || !/^[1-9]\\d*$/.test(requestId)) {
+  if (!requestId || !/^[1-9]\d*$/.test(requestId)) {
     errors.requestId = "Activity Request ID must be a positive integer";
   }
 
