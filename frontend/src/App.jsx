@@ -1,5 +1,5 @@
 
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
 import VenueDetails from "./pages/customer/VenueDetails";
@@ -52,10 +52,8 @@ function NotFound() {
 }
 
 function App() {
-  const location = useLocation();
-
   return (
-    <div className="kh-page-transition">
+    <div className="min-w-0">
       <Routes>
         {/* Public marketplace pages — guests only */}
         <Route element={<GuestRoute />}>
