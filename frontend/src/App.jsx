@@ -38,6 +38,7 @@ import SuperAdminActivities from "./pages/super-admin/SuperAdminActivities";
 import SuperAdminAreas from "./pages/super-admin/SuperAdminAreas";
 import SuperAdminAreaRequests from "./pages/super-admin/SuperAdminAreaRequests";
 import SuperAdminActivityRequests from "./pages/super-admin/SuperAdminActivityRequests";
+import SuperAdminReviews from "./pages/super-admin/SuperAdminReviews";
 
 function NotFound() {
   return (
@@ -117,6 +118,7 @@ function App() {
             <Route path="areas" element={<SuperAdminAreas />} />
             <Route path="area-requests" element={<SuperAdminAreaRequests />} />
             <Route path="activity-requests" element={<SuperAdminActivityRequests />} />
+            <Route path="reviews" element={<SuperAdminReviews />} />
           </Route>
         </Route>
 
