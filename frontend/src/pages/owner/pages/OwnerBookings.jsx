@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import ownerService from "../../../services/ownerService";
+import { useNotification } from "../../../context/NotificationContext";
 
 const statusStyles = {
   PENDING: "bg-amber-50 text-amber-700 ring-amber-200",
@@ -106,7 +107,7 @@ const OwnerBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
-  const [notice, setNotice] = useState("");
+  const { notify } = useNotification();
   const [pendingPaymentAction, setPendingPaymentAction] = useState(null);
 
   const fetchData = useCallback(async () => {
@@ -198,30 +199,26 @@ const OwnerBookings = () => {
 
     try {
       setActionId(booking.id);
-      setNotice("");
       setPendingPaymentAction(null);
 
       if (isVerify) {
         await ownerService.verifyBookingPayment(booking.id);
 
-        setNotice(
-          `Booking #KH-${booking.id} payment verified successfully.`
-        );
+        notify(`Booking #KH-${booking.id} payment verified successfully.`, "success");
       } else {
         await ownerService.rejectBookingPayment(booking.id);
 
-        setNotice(
-          `Booking #KH-${booking.id} payment rejected.`
-        );
+        notify(`Booking #KH-${booking.id} payment rejected.`, "success");
       }
 
       await fetchData();
     } catch (err) {
       console.error("Booking payment action failed:", err);
 
-      setNotice(
+      notify(
         err.response?.data?.message ||
-        "The payment action could not be completed."
+        "The payment action could not be completed.",
+        "error"
       );
     } finally {
       setActionId(null);
@@ -369,23 +366,6 @@ const OwnerBookings = () => {
               </select>
             </div>
           </div>
-
-          {/* Notification */}
-          {notice && (
-            <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3.5 text-sm text-indigo-700 sm:mx-8">
-              <AlertCircle size={18} className="mt-0.5 shrink-0" />
-
-              <p className="flex-1">{notice}</p>
-
-              <button
-                onClick={() => setNotice("")}
-                className="text-lg font-semibold leading-none text-indigo-400 hover:text-indigo-700"
-                aria-label="Dismiss notification"
-              >
-                ×
-              </button>
-            </div>
-          )}
 
           {/* Error state */}
           {error ? (
