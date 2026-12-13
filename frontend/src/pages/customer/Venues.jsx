@@ -165,7 +165,7 @@ function Venues({ portalMode = false }) {
       {/* Page heading */}
       <section className={portalMode ? "border-b border-slate-100 bg-slate-50/70" : "relative isolate overflow-hidden bg-[#071a33] text-white"}>
         {!portalMode && <>
-          <div className="absolute inset-0 -z-20 kh-sports-image absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=2000&q=85')" }} />
+          <div className="absolute inset-0 -z-20 kh-sports-image bg-cover bg-center opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=2000&q=85')" }} />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06172d]/95 via-[#08234a]/90 to-[#071a33]/65" />
           <div className="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-blue-500/25 blur-[110px]" />
           <div className="absolute -bottom-44 left-1/3 -z-10 h-96 w-96 rounded-full bg-cyan-400/15 blur-[110px]" />
