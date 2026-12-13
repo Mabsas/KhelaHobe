@@ -20,6 +20,8 @@ import {
   UserRound,
   LockKeyhole,
   ChevronDown,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navigation = [
@@ -47,11 +49,14 @@ const navigation = [
 
 const CustomerLayout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => { setMobileSidebarOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     if (
@@ -79,12 +84,11 @@ const CustomerLayout = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-slate-50">
+    <div className="h-dvh overflow-hidden bg-slate-50">
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${sidebarCollapsed ? "w-[80px]" : "w-[260px]"
-          }`}
+        className={`fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 lg:translate-x-0 ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} ${sidebarCollapsed ? "lg:w-[80px]" : "lg:w-[260px]"} w-[min(280px,85vw)]` }
       >
         {/* Decorative glow effects */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -124,7 +128,7 @@ const CustomerLayout = () => {
         {/* Sidebar toggle */}
         <button
           type="button"
-          onClick={toggleSidebar}
+          onClick={() => { if (window.matchMedia("(min-width: 1024px)").matches) toggleSidebar(); else setMobileSidebarOpen(false); }}
           aria-label={
             sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
           }
@@ -151,6 +155,7 @@ const CustomerLayout = () => {
                   key={item.path}
                   to={item.path}
                   end
+                  onClick={() => setMobileSidebarOpen(false)}
                   title={sidebarCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
                     `group flex items-center rounded-xl border py-3 text-[13px] font-semibold backdrop-blur-md transition-all duration-200 ${sidebarCollapsed
@@ -287,13 +292,12 @@ const CustomerLayout = () => {
       </aside>
 
       {/* Main content */}
-      <div
-        className={`h-screen overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
-          }`}
-      >
-        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-end border-b border-slate-200 bg-white/95 px-8 backdrop-blur-xl">
+      <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className={`fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden ${mobileSidebarOpen ? "block" : "hidden"}`} />
+      <div className={`h-dvh min-w-0 overflow-y-auto overflow-x-hidden transition-all duration-300 lg:${sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"}`}>
+        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xl sm:px-8 lg:justify-end">
+          <button type="button" onClick={() => setMobileSidebarOpen(true)} aria-label="Open navigation menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"><Menu size={21} /></button>
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-slate-800">
                 {user?.name || "Customer"}
               </p>
