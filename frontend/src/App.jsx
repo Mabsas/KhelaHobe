@@ -2,6 +2,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
+import Activities from "./pages/Activities";
 import VenueDetails from "./pages/customer/VenueDetails";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -58,6 +59,7 @@ function App() {
         {/* Public marketplace pages — accessible to guests and signed-in users */}
         <Route element={<PageTransition />}>
           <Route path="/" element={<Home />} />
+          <Route path="/activities" element={<Activities />} />
           <Route path="/venues" element={<Venues />} />
           <Route path="/venues/:venueId" element={<VenueDetails />} />
 
