@@ -1,9 +1,10 @@
 
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import OwnerSidebar from "./components/OwnerSidebar";
 import OwnerHeader from "./components/OwnerHeader";
+import PageTransition from "../../components/PageTransition";
 
 const pageDetails = {
   "/owner/dashboard": {
@@ -76,7 +77,7 @@ const OwnerLayout = () => {
         />
 
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <PageTransition />
         </main>
       </div>
     </div>
