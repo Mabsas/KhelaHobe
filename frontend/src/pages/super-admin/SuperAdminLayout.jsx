@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+
 import SuperAdminSidebar from "./components/SuperAdminSidebar";
 import SuperAdminHeader from "./components/SuperAdminHeader";
+import PageTransition from "../../components/PageTransition";
 
 const SuperAdminLayout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -21,7 +22,7 @@ const SuperAdminLayout = () => {
       <div className={`h-dvh min-w-0 overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
         <SuperAdminHeader onMenuClick={() => setMobileSidebarOpen(true)} />
         <main className="min-w-0">
-          <Outlet />
+          <PageTransition />
         </main>
       </div>
     </div>
