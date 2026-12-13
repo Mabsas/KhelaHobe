@@ -36,6 +36,7 @@ import SuperAdminUsers from "./pages/super-admin/SuperAdminUsers";
 import SuperAdminVenues from "./pages/super-admin/SuperAdminVenues";
 import SuperAdminActivities from "./pages/super-admin/SuperAdminActivities";
 import SuperAdminAreas from "./pages/super-admin/SuperAdminAreas";
+import SuperAdminAreaRequests from "./pages/super-admin/SuperAdminAreaRequests";
 
 function NotFound() {
   return (
