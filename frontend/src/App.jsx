@@ -114,6 +114,7 @@ function App() {
             <Route path="venues" element={<SuperAdminVenues />} />
             <Route path="activities" element={<SuperAdminActivities />} />
             <Route path="areas" element={<SuperAdminAreas />} />
+            <Route path="area-requests" element={<SuperAdminAreaRequests />} />
           </Route>
         </Route>
 
