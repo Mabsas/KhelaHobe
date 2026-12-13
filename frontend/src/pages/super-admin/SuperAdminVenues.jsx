@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Building2,
   Search,
@@ -544,7 +545,7 @@ const SuperAdminVenues = () => {
         </section>
       </div>
 
-      {(detailsLoading || detailsError || selectedVenue) && (
+      {(detailsLoading || detailsError || selectedVenue) && createPortal(
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
@@ -799,7 +800,8 @@ const SuperAdminVenues = () => {
               ) : null}
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
 
       {notice && (
@@ -829,7 +831,7 @@ const SuperAdminVenues = () => {
         </div>
       )}
 
-      {confirmAction && (
+      {confirmAction && createPortal(
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${
@@ -909,7 +911,8 @@ const SuperAdminVenues = () => {
               </button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </main>
   );
