@@ -14,8 +14,7 @@ const validateCreateActivity = ({
 
   if (
     !categoryId ||
-    !Number.isInteger(Number(categoryId)) ||
-    Number(categoryId) <= 0
+    !/^[1-9]\\d*$/.test(String(categoryId))
   ) {
     errors.categoryId =
       "Category ID must be a positive integer";
