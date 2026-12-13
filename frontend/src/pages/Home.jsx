@@ -12,10 +12,8 @@ import {
   CheckCircle2,
   Clock3,
   Compass,
-  CreditCard,
   Gamepad2,
   MapPin,
-  Menu,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -76,14 +74,10 @@ const ownerFeatures = [
 ];
 
 const platformFeatures = [
-  { icon: SearchIcon, title: "Discover with clarity", text: "Explore venues by activity and location, then review the details before choosing." },
+  { icon: Compass, title: "Discover with clarity", text: "Explore venues by activity and location, then review the details before choosing." },
   { icon: CalendarCheck, title: "Availability-led booking", text: "See available time slots before submitting a booking request." },
   { icon: ShieldCheck, title: "Managed platform", text: "Venue and platform information is supported by administrative review and management." },
 ];
-
-function SearchIcon(props) {
-  return <Compass {...props} />;
-}
 
 function SectionHeading({ eyebrow, title, description, light = false, centered = false }) {
   return (
@@ -523,7 +517,7 @@ function Home() {
               return (
                 <Reveal key={feature.title} reduceMotion={reduceMotion} delay={index * 0.08}>
                   <div className="kh-feature-card group h-full rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 transition duration-300 group-hover:rotate-[-6deg] group-hover:bg-blue-600 group-hover:text-white"><feature.icon size={25} /></div>
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 transition duration-300 group-hover:rotate-[-6deg] group-hover:bg-blue-600 group-hover:text-white"><Icon size={25} /></div>
                     <h3 className="mt-7 text-xl font-extrabold text-slate-900">{feature.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-slate-500">{feature.text}</p>
                   </div>
