@@ -4,6 +4,7 @@ import api from "../../../services/api";
 import LocationSelector from "../../../components/LocationSelector";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
   MapPin,
@@ -377,7 +378,7 @@ function CreateVenueModal({ onClose, onCreated }) {
       : "bg-white text-slate-600 hover:bg-slate-50"
     }`;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
@@ -576,6 +577,7 @@ function CreateVenueModal({ onClose, onCreated }) {
         </form>
       </motion.div>
     </div>
+    document.body
   );
 }
 
