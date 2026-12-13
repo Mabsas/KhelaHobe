@@ -42,7 +42,7 @@ const navigation = [
   },
 ];
 
-const SuperAdminSidebar = ({ collapsed, onToggle }) => {
+const SuperAdminSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -53,9 +53,7 @@ const SuperAdminSidebar = ({ collapsed, onToggle }) => {
 
   return (
     <aside
-      className={`fixed left-0 top-0 z-40 isolate flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${
-        collapsed ? "w-[80px]" : "w-[260px]"
-      }`}
+      className={`fixed left-0 top-0 z-50 isolate flex h-dvh flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[80px]" : "lg:w-[260px]"} w-[min(280px,85vw)]` }
     >
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/25 blur-[100px]" />
@@ -91,7 +89,7 @@ const SuperAdminSidebar = ({ collapsed, onToggle }) => {
 
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => { if (window.matchMedia("(min-width: 1024px)").matches) onToggle(); else onClose(); }}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white"
@@ -116,6 +114,7 @@ const SuperAdminSidebar = ({ collapsed, onToggle }) => {
                       key={item.path}
                       to={item.path}
                       end
+                      onClick={onClose}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         `group flex items-center rounded-xl border py-3 text-[13px] font-semibold transition-all duration-200 ${
@@ -159,6 +158,7 @@ const SuperAdminSidebar = ({ collapsed, onToggle }) => {
         <button
           type="button"
           onClick={handleLogout}
+          onClick={onClose}
           title={collapsed ? "Sign out" : undefined}
           className={`flex w-full items-center rounded-xl border border-transparent py-3 text-[13px] font-semibold text-rose-300 transition hover:border-rose-300/20 hover:bg-rose-400/10 hover:text-rose-200 ${
             collapsed ? "justify-center px-2" : "gap-3 px-3"
