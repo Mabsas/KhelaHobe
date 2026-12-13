@@ -84,12 +84,12 @@ function Navbar() {
               </NavLink>
             ))}
 
-            <a
-              href="/#activities"
+            <Link
+              to="/activities"
               className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
             >
               Activities
-            </a>
+            </Link>
           </div>
         )}
 
@@ -195,13 +195,13 @@ function Navbar() {
                   </NavLink>
                 ))}
 
-                <a
-                  href="/#activities"
+                <Link
+                  to="/activities"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-sm font-semibold text-slate-600"
                 >
                   Activities
-                </a>
+                </Link>
               </>
             )}
 
