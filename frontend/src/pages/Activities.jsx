@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Search,
@@ -34,6 +35,7 @@ function Activities() {
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const reduceMotion = useReducedMotion();
 
   const fetchActivities = async () => {
     try {
@@ -92,19 +94,21 @@ function Activities() {
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-[#071426]">
-        <div className="absolute -right-28 -top-36 h-[430px] w-[430px] rounded-full bg-blue-600/20 blur-[110px]" />
-        <div className="absolute -bottom-48 -left-24 h-[420px] w-[420px] rounded-full bg-cyan-500/10 blur-[110px]" />
+        <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-35" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=2000&q=85')" }} />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06172d]/95 via-[#08234a]/90 to-[#071a33]/65" />
+        <div className="absolute -right-28 -top-36 h-[430px] w-[430px] rounded-full bg-blue-600/25 blur-[110px] animate-pulse" />
+        <div className="absolute -bottom-48 -left-24 h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[110px]" />
 
         <div className="relative mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-blue-200">
+          <motion.div className="max-w-3xl" initial={reduceMotion ? false : { opacity: 0, y: 26 }} animate={reduceMotion ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-blue-100 shadow-lg backdrop-blur-xl">
               <Sparkles size={15} />
               Find your kind of game
             </div>
 
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               What do you want
-              <span className="block text-blue-400">to play today?</span>
+              <span className="block bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent">to play today?</span>
             </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
@@ -122,13 +126,13 @@ function Activities() {
                 Venues across Bangladesh
               </span>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Activity discovery */}
       <main className="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-20">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" initial={reduceMotion ? false : { opacity: 0, y: 22 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6 }}>
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
               Browse activities
@@ -148,9 +152,9 @@ function Activities() {
             Explore all venues
             <ArrowRight size={17} />
           </Link>
-        </div>
+        </motion.div>
 
-        <div className="mt-9 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+        <motion.div className="mt-9 rounded-3xl border border-white/70 bg-white/75 p-4 shadow-xl shadow-blue-900/5 backdrop-blur-2xl sm:p-5" initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.55 }}>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative w-full lg:max-w-md">
               <Search
@@ -184,7 +188,7 @@ function Activities() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <div className="mt-8 flex items-center justify-between gap-4">
           <p className="text-sm text-slate-500">
@@ -257,10 +261,8 @@ function Activities() {
           </div>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredActivities.map((activity) => (
-              <article
-                key={activity.id}
-                className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
+            {filteredActivities.map((activity, index) => (
+              <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl transition group-hover:bg-blue-100">
@@ -289,7 +291,7 @@ function Activities() {
                     className="transition group-hover:translate-x-1"
                   />
                 </Link>
-              </article>
+              </motion.article>
             ))}
           </div>
         )}
@@ -297,7 +299,7 @@ function Activities() {
 
       {/* Bottom call to action */}
       <section className="bg-[#071426]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-12 text-center md:flex-row md:text-left lg:px-8">
+        <motion.div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-12 text-center md:flex-row md:text-left lg:px-8" initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
           <div>
             <h2 className="text-2xl font-bold text-white sm:text-3xl">
               Found your game?
@@ -313,7 +315,7 @@ function Activities() {
             Explore venues
             <ArrowRight size={18} />
           </Link>
-        </div>
+        </motion.div>
       </section>
     </div>
   );
