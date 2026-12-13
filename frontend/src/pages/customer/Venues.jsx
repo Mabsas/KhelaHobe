@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -39,6 +40,7 @@ const formatPrice = (price) => {
 
 function Venues({ portalMode = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const reduceMotion = useReducedMotion();
   const [activities, setActivities] = useState([]);
   const [venues, setVenues] = useState([]);
 
@@ -199,7 +201,7 @@ function Venues({ portalMode = false }) {
 
           <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 18 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="mt-8 flex flex-wrap gap-8">
             <div>
-              <p className="text-2xl font-extrabold text-slate-900">
+              <p className={"text-2xl font-extrabold " + (portalMode ? "text-slate-900" : "text-white")}>
                 {loading ? "..." : venues.length}
               </p>
               <p className={"mt-1 text-xs " + (portalMode ? "text-slate-500" : "text-blue-100/70")}>Venues found</p>
