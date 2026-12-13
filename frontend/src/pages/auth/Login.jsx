@@ -67,7 +67,7 @@ function Login() {
       } else if (loggedInUser.role === "CUSTOMER") {
         navigate("/customer/dashboard", { replace: true });
       } else if (loggedInUser.role === "SUPER_ADMIN") {
-        navigate("/admin/dashboard", { replace: true });
+        navigate("/super-admin/dashboard", { replace: true });
       } else {
         navigate("/", { replace: true });
       }
