@@ -55,14 +55,14 @@ function App() {
   return (
     <div className="min-w-0">
       <Routes>
-        {/* Public marketplace pages — guests only */}
-        <Route element={<GuestRoute />}>
-          <Route element={<PageTransition />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/venues" element={<Venues />} />
-            <Route path="/venues/:venueId" element={<VenueDetails />} />
+        {/* Public marketplace pages — accessible to guests and signed-in users */}
+        <Route element={<PageTransition />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/venues" element={<Venues />} />
+          <Route path="/venues/:venueId" element={<VenueDetails />} />
 
-            {/* Guest-only authentication pages */}
+          {/* Authentication pages remain guest-only */}
+          <Route element={<GuestRoute />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
