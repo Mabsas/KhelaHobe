@@ -111,7 +111,10 @@ const SuperAdminAreas = () => {
   const clearSearch = () => {
     setSearchInput("");
     setSearch("");
-    fetchAreas(1, "", divisionId, districtId, pagination.limit, sortBy, sortOrder);
+    setDivisionId("");
+    setDistrictId("");
+    setDistricts([]);
+    fetchAreas(1, "", "", "", pagination.limit, sortBy, sortOrder);
   };
 
   const chooseDivision = async (value) => {
