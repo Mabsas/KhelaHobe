@@ -121,12 +121,10 @@ const SuperAdminAreas = () => {
     setDivisionId(value);
     setDistrictId("");
     await loadDistricts(value);
-    fetchAreas(1, search, value, "", pagination.limit, sortBy, sortOrder);
   };
 
   const chooseDistrict = (value) => {
     setDistrictId(value);
-    fetchAreas(1, search, divisionId, value, pagination.limit, sortBy, sortOrder);
   };
 
   const changeSort = (column) => {
