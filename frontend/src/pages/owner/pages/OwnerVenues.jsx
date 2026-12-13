@@ -576,7 +576,7 @@ function CreateVenueModal({ onClose, onCreated }) {
           </div>
         </form>
       </motion.div>
-    </div>
+    </div>,
     document.body
   );
 }
