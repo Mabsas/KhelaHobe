@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Users,
   Search,
@@ -500,7 +501,7 @@ const SuperAdminUsers = () => {
         </div>
       )}
 
-      {(detailsLoading || detailsError || selectedUser) && (
+      {(detailsLoading || detailsError || selectedUser) && createPortal(
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
@@ -660,10 +661,11 @@ const SuperAdminUsers = () => {
               ) : null}
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {confirmAction && (
+      {confirmAction && createPortal(
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${
@@ -703,7 +705,8 @@ const SuperAdminUsers = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </main>
   );
