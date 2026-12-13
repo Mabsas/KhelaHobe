@@ -29,6 +29,18 @@ const getActivityEmoji = (name = "") => {
   return "🏆";
 };
 
+const getActivityImage = (name = "") => {
+  const value = name.toLowerCase();
+  if (value.includes("football")) return "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("cricket")) return "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("basketball")) return "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("badminton")) return "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("table tennis")) return "https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("gaming")) return "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=85";
+  if (value.includes("tennis")) return "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=85";
+  return "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=85";
+};
+
 function Activities() {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +106,7 @@ function Activities() {
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-[#071426]">
-        <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-35" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=2000&q=85')" }} />
+        <div className="absolute inset-0 -z-20 kh-sports-image absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=2000&q=85')" }} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06172d]/95 via-[#08234a]/90 to-[#071a33]/65" />
         <div className="absolute -right-28 -top-36 h-[430px] w-[430px] rounded-full bg-blue-600/25 blur-[110px] animate-pulse" />
         <div className="absolute -bottom-48 -left-24 h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[110px]" />
@@ -264,13 +276,13 @@ function Activities() {
             {filteredActivities.map((activity, index) => (
               <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl transition group-hover:bg-blue-100">
-                    {getActivityEmoji(activity.name)}
+                <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden bg-[#071a33]">
+                  <img src={getActivityImage(activity.name)} alt={activity.name} loading="lazy" className="kh-sports-image h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#06172d]/90 via-[#06172d]/15 to-transparent" />
+                  <div className="absolute bottom-4 left-5 flex items-end justify-between right-5">
+                    <span className="text-4xl drop-shadow-lg">{getActivityEmoji(activity.name)}</span>
+                    <span className="rounded-full border border-white/25 bg-slate-950/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">{activity.category_name || "Activity"}</span>
                   </div>
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500">
-                    {activity.category_name || "Activity"}
-                  </span>
                 </div>
 
                 <h3 className="mt-6 text-xl font-bold text-slate-950">
