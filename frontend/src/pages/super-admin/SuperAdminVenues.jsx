@@ -17,7 +17,7 @@ import {
   Clock3,
   Image as ImageIcon,
   MapPinned,
-  CheckCircle2,
+  Users,
 } from "lucide-react";
 import superAdminService from "../../services/superAdminService";
 
