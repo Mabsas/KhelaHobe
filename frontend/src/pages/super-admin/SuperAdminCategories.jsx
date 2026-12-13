@@ -60,14 +60,14 @@ const SuperAdminCategories = () => {
   };
 
   const openEditor = (category = null) => {
-    setEditor(category);
+    setEditor(category || { isNew: true });
     setCategoryName(category?.name || "Indoor");
   };
 
   const saveCategory = async () => {
     try {
       setSaving(true);
-      if (editor) {
+      if (editor?.id) {
         await superAdminService.updateCategory(editor.id, categoryName);
         setNotice({ type: "success", message: "Category updated successfully." });
       } else {
@@ -228,7 +228,7 @@ const SuperAdminCategories = () => {
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Platform Configuration</p><h2 className="mt-1 text-lg font-bold text-slate-900">{editor ? "Edit Category" : "Add Category"}</h2></div>
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Platform Configuration</p><h2 className="mt-1 text-lg font-bold text-slate-900">{editor?.id ? "Edit Category" : "Add Category"}</h2></div>
               <button type="button" onClick={() => setEditor(null)} disabled={saving} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X size={19} /></button>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-500">KhelaHobe currently supports the Indoor and Outdoor category types.</p>
@@ -238,7 +238,7 @@ const SuperAdminCategories = () => {
             </select>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setEditor(null)} disabled={saving} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
-              <button type="button" onClick={saveCategory} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving && <RefreshCw size={14} className="animate-spin" />}{saving ? "Saving..." : editor ? "Save Changes" : "Create Category"}</button>
+              <button type="button" onClick={saveCategory} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving && <RefreshCw size={14} className="animate-spin" />}{saving ? "Saving..." : editor?.id ? "Save Changes" : "Create Category"}</button>
             </div>
           </section>
         </div>
