@@ -120,15 +120,12 @@ const updateActivityController = async (req, res, next) => {
     const { name } = req.body;
 
     // 1. Validate Activity ID
-    if (
-      !activityId ||
-      !Number.isInteger(Number(activityId)) ||
-      Number(activityId) <= 0
-    ) {
-      const error = new Error(
-        "Activity ID must be a positive integer"
-      );
+    const idValidation = validateActivityId(activityId);
+
+    if (!idValidation.isValid) {
+      const error = new Error("Validation failed");
       error.statusCode = 400;
+      error.errors = idValidation.errors;
       throw error;
     }
 
