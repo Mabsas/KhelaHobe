@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import api from "../services/api";
 import LocationSelector from "../components/LocationSelector";
@@ -501,7 +502,7 @@ function Home() {
 
       {/* Activities */}
       <section
-        id="explore"
+        id="activities"
         className="mx-auto max-w-7xl px-6 py-20 lg:px-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -518,6 +519,13 @@ function Home() {
               Find a place that matches your game.
             </p>
           </div>
+          <Link
+            to="/activities"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-600"
+          >
+            View all activities
+            <ArrowRight size={17} />
+          </Link>
         </div>
 
         <div className="mt-10">
