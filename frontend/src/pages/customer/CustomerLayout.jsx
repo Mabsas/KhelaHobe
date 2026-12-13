@@ -1,5 +1,6 @@
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
+import PageTransition from "../../components/PageTransition";
 import {
   NavLink,
   Outlet,
@@ -315,7 +316,7 @@ const CustomerLayout = () => {
         </header>
 
         <main className="min-w-0">
-          <Outlet />
+          <PageTransition />
         </main>
       </div>
     </div>
