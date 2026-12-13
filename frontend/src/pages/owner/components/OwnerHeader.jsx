@@ -164,7 +164,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xl sm:px-6 lg:justify-end lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 kh-glass-header px-4 sm:px-6 lg:justify-end lg:px-10">
             <button type="button" onClick={onMenuClick} aria-label="Open navigation menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"><Menu size={21} /></button>
             <div className="flex items-center gap-3">
 
