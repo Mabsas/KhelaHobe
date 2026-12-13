@@ -158,7 +158,6 @@ const SuperAdminSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
         <button
           type="button"
           onClick={handleLogout}
-          onClick={onClose}
           title={collapsed ? "Sign out" : undefined}
           className={`flex w-full items-center rounded-xl border border-transparent py-3 text-[13px] font-semibold text-rose-300 transition hover:border-rose-300/20 hover:bg-rose-400/10 hover:text-rose-200 ${
             collapsed ? "justify-center px-2" : "gap-3 px-3"
