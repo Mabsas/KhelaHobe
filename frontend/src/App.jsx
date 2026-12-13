@@ -34,7 +34,7 @@ import SuperAdminLayout from "./pages/super-admin/SuperAdminLayout";
 import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard";
 import SuperAdminUsers from "./pages/super-admin/SuperAdminUsers";
 import SuperAdminVenues from "./pages/super-admin/SuperAdminVenues";
-import SuperAdminCategories from "./pages/super-admin/SuperAdminCategories";
+import SuperAdminActivities from "./pages/super-admin/SuperAdminActivities";
 
 function NotFound() {
   return (
@@ -110,7 +110,7 @@ function App() {
             <Route path="dashboard" element={<SuperAdminDashboard />} />
             <Route path="users" element={<SuperAdminUsers />} />
             <Route path="venues" element={<SuperAdminVenues />} />
-            <Route path="categories" element={<SuperAdminCategories />} />
+            <Route path="activities" element={<SuperAdminActivities />} />
           </Route>
         </Route>
 
