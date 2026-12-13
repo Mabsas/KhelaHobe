@@ -192,3 +192,17 @@
   }
 }
 
+
+
+/* Slow cinematic movement for sports photography used on public discovery pages. */
+@keyframes kh-sports-drift {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.10) translate3d(-1.2%, -1%, 0); }
+}
+.kh-sports-image {
+  animation: kh-sports-drift 22s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-sports-image { animation: none !important; }
+}
