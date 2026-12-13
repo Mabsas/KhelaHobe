@@ -31,6 +31,26 @@ const superAdminService = {
     return response.data;
   },
 
+  getActivities: async (params = {}) => {
+    const response = await api.get("/activities", { params });
+    return response.data;
+  },
+
+  createActivity: async (activityData) => {
+    const response = await api.post("/activities", activityData);
+    return response.data;
+  },
+
+  updateActivity: async (activityId, name) => {
+    const response = await api.patch(`/activities/${activityId}`, { name });
+    return response.data;
+  },
+
+  deleteActivity: async (activityId) => {
+    const response = await api.delete(`/activities/${activityId}`);
+    return response.data;
+  },
+
   getCategories: async (params = {}) => {
     const response = await api.get("/super-admin/categories", { params });
     return response.data;
