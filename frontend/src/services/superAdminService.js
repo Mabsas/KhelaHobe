@@ -71,6 +71,21 @@ const superAdminService = {
     return response.data;
   },
 
+  getActivityRequests: async (params = {}) => {
+    const response = await api.get("/super-admin/activity-requests", { params });
+    return response.data;
+  },
+
+  approveActivityRequest: async (requestId, approvedName) => {
+    const response = await api.patch(`/super-admin/activity-requests/${requestId}/approve`, { approvedName });
+    return response.data;
+  },
+
+  rejectActivityRequest: async (requestId, rejectionReason) => {
+    const response = await api.patch(`/super-admin/activity-requests/${requestId}/reject`, { rejectionReason });
+    return response.data;
+  },
+
   approveAreaRequest: async (requestId, approvedName) => {
     const response = await api.patch(`/super-admin/area-requests/${requestId}/approve`, { approvedName });
     return response.data;
