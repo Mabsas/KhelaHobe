@@ -33,6 +33,7 @@ import CustomerChangePassword from "./pages/customer/CustomerChangePassword";
 import SuperAdminLayout from "./pages/super-admin/SuperAdminLayout";
 import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard";
 import SuperAdminUsers from "./pages/super-admin/SuperAdminUsers";
+import SuperAdminVenues from "./pages/super-admin/SuperAdminVenues";
 
 function NotFound() {
   return (
@@ -107,6 +108,7 @@ function App() {
           <Route path="/super-admin" element={<SuperAdminLayout />}>
             <Route path="dashboard" element={<SuperAdminDashboard />} />
             <Route path="users" element={<SuperAdminUsers />} />
+            <Route path="venues" element={<SuperAdminVenues />} />
           </Route>
         </Route>
 
