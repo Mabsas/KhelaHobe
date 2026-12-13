@@ -208,7 +208,7 @@ function Venues({ portalMode = false }) {
             </div>
 
             <div>
-              <p className="text-2xl font-extrabold text-slate-900">
+              <p className={"text-2xl font-extrabold " + (portalMode ? "text-slate-900" : "text-white")}>
                 {activities.length || "..."}
               </p>
               <p className={"mt-1 text-xs " + (portalMode ? "text-slate-500" : "text-blue-100/70")}>Activities</p>
