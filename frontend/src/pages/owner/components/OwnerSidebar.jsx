@@ -94,7 +94,7 @@ const OwnerSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
 
     const handleLogout = () => {
         logout();
-        navigate("/", { replace: true });
+        navigate("/", { replace: true, viewTransition: true });
     };
 
     return (
