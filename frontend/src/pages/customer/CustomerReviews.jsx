@@ -282,7 +282,6 @@ const ReviewCard = ({ venue, onReviewChange, notify }) => {
         try {
             setDeleting(true);
             setError("");
-            setSuccess("");
 
             await reviewService.deleteReview(existingReview.id);
 
@@ -466,7 +465,6 @@ const ReviewCard = ({ venue, onReviewChange, notify }) => {
                                     setComment(existingReview.comment || "");
                                     setEditing(false);
                                     setError("");
-                                    setSuccess("");
                                 }}
                                 className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
                             >
