@@ -135,7 +135,7 @@ const CustomerLayout = () => {
           title={
             sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
           }
-          className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:bg-blue-50 hover:text-indigo-700"
+          className="absolute right-0 top-1/2 z-50 hidden h-8 w-8 lg:flex -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:bg-blue-50 hover:text-indigo-700"
         >
           {sidebarCollapsed ? (
             <ChevronRight size={16} />
