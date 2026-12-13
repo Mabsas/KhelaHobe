@@ -67,12 +67,12 @@ const superAdminService = {
   },
 
   getDivisions: async () => {
-    const response = await api.get("/divisions");
+    const response = await api.get("/locations/divisions");
     return response.data;
   },
 
   getDistricts: async (divisionId) => {
-    const response = await api.get("/districts", { params: { divisionId } });
+    const response = await api.get("/locations/districts", { params: { divisionId } });
     return response.data;
   },
 
