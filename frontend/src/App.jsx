@@ -30,6 +30,8 @@ import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 import CustomerReviews from "./pages/customer/CustomerReviews";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerChangePassword from "./pages/customer/CustomerChangePassword";
+import SuperAdminLayout from "./pages/super-admin/SuperAdminLayout";
+import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard";
 
 function NotFound() {
   return (
@@ -96,6 +98,13 @@ function App() {
             />
 
             <Route path="reviews" element={<OwnerReviews />} />
+          </Route>
+        </Route>
+
+        {/* Protected Super Admin routes */}
+        <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN"]} />}>
+          <Route path="/super-admin" element={<SuperAdminLayout />}>
+            <Route path="dashboard" element={<SuperAdminDashboard />} />
           </Route>
         </Route>
 
