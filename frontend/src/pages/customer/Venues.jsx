@@ -10,6 +10,11 @@ import {
   ArrowRight,
   ChevronRight,
   RefreshCw,
+  Users,
+  CalendarCheck,
+  Clock3,
+  ShieldCheck,
+  LayoutDashboard,
 } from "lucide-react";
 
 import Navbar from "../../components/Navbar";
@@ -229,10 +234,19 @@ function Venues({ portalMode = false }) {
             </motion.div>
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
               <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl shadow-blue-950/5">
-                <div className="relative h-44 overflow-hidden bg-[#071a33]">
-                  <div className="kh-sports-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1200&q=85')" }} />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#06172d]/90 to-blue-900/35" />
-                  <div className="absolute bottom-5 left-6 text-white"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">For customers</p><h3 className="mt-1 text-2xl font-extrabold">Book your next game</h3></div>
+                <div className="relative flex h-36 items-center justify-between overflow-hidden bg-gradient-to-br from-[#071a33] via-[#10366b] to-blue-600 px-7 text-white">
+                  <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute -right-1 -top-14 h-48 w-48 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute bottom-0 right-24 h-24 w-24 rounded-full bg-cyan-300/20 blur-2xl" />
+                  <div className="relative z-10">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">For customers</p>
+                    <h3 className="mt-2 text-2xl font-extrabold">Book your next game</h3>
+                    <p className="mt-1 text-xs text-blue-100/80">Discover. Choose. Play.</p>
+                  </div>
+                  <div className="relative mr-3 flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.6rem] border border-white/20 bg-white/10 shadow-xl shadow-blue-950/20 backdrop-blur-xl">
+                    <Users size={35} strokeWidth={1.7} className="text-cyan-100" />
+                    <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl border border-blue-300/30 bg-blue-500 text-white shadow-lg"><CalendarCheck size={16}/></span>
+                  </div>
                 </div>
                 <div className="grid gap-4 p-6 sm:grid-cols-2">
                   {[
@@ -245,10 +259,19 @@ function Venues({ portalMode = false }) {
                 <div className="px-6 pb-6"><Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700">Start exploring <ArrowRight size={16} /></Link></div>
               </motion.div>
               <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl shadow-blue-950/5">
-                <div className="relative h-44 overflow-hidden bg-[#071a33]">
-                  <div className="kh-sports-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=85')", animationDelay: "-4s" }} />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#06172d]/90 to-cyan-900/30" />
-                  <div className="absolute bottom-5 left-6 text-white"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">For venue owners</p><h3 className="mt-1 text-2xl font-extrabold">Bring your venue online</h3></div>
+                <div className="relative flex h-36 items-center justify-between overflow-hidden bg-gradient-to-br from-[#062b38] via-[#07566a] to-cyan-600 px-7 text-white">
+                  <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute -right-1 -top-14 h-48 w-48 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute bottom-0 right-24 h-24 w-24 rounded-full bg-emerald-300/20 blur-2xl" />
+                  <div className="relative z-10">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-100">For venue owners</p>
+                    <h3 className="mt-2 text-2xl font-extrabold">Bring your venue online</h3>
+                    <p className="mt-1 text-xs text-cyan-50/80">Create. Organize. Manage.</p>
+                  </div>
+                  <div className="relative mr-3 flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.6rem] border border-white/20 bg-white/10 shadow-xl shadow-cyan-950/20 backdrop-blur-xl">
+                    <Building2 size={35} strokeWidth={1.7} className="text-cyan-100" />
+                    <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-500 text-white shadow-lg"><LayoutDashboard size={16}/></span>
+                  </div>
                 </div>
                 <div className="grid gap-4 p-6 sm:grid-cols-2">
                   {[
