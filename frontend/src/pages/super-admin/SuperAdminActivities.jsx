@@ -73,7 +73,7 @@ const SuperAdminActivities = () => {
     try {
       const pairs = await Promise.all(categoryRows.map(async (category) => {
         const response = await superAdminService.getActivities({
-          page: 1, limit: 1, categoryId: category.id, sortBy: "name", sortOrder: "ASC",
+          page: 1, limit: 10, categoryId: category.id, sortBy: "name", sortOrder: "ASC",
         });
         return [category.id, response?.data?.pagination?.totalActivities ?? 0];
       }));
