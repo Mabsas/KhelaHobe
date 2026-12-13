@@ -165,7 +165,7 @@ function Venues({ portalMode = false }) {
       {/* Page heading */}
       <section className={portalMode ? "border-b border-slate-100 bg-slate-50/70" : "relative isolate overflow-hidden bg-[#071a33] text-white"}>
         {!portalMode && <>
-          <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-35" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=2000&q=85')" }} />
+          <div className="absolute inset-0 -z-20 kh-sports-image absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=2000&q=85')" }} />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06172d]/95 via-[#08234a]/90 to-[#071a33]/65" />
           <div className="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-blue-500/25 blur-[110px]" />
           <div className="absolute -bottom-44 left-1/3 -z-10 h-96 w-96 rounded-full bg-cyan-400/15 blur-[110px]" />
@@ -216,6 +216,54 @@ function Venues({ portalMode = false }) {
           </motion.div>
         </div>
       </section>
+
+      {/* How KhelaHobe works — customer and owner journeys */}
+      {!portalMode && (
+        <section className="relative overflow-hidden bg-[#f5f8fc] py-16 sm:py-20">
+          <div className="pointer-events-none absolute -right-28 top-0 h-80 w-80 rounded-full bg-blue-200/40 blur-[100px]" />
+          <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+            <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-600">One platform, two journeys</p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">From finding a venue to hosting the game.</h2>
+              <p className="mt-4 text-sm leading-7 text-slate-500 sm:text-base">Whether you want to book a playing space or bring your venue online, KhelaHobe keeps the process clear.</p>
+            </motion.div>
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl shadow-blue-950/5">
+                <div className="relative h-44 overflow-hidden bg-[#071a33]">
+                  <div className="kh-sports-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1200&q=85')" }} />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#06172d]/90 to-blue-900/35" />
+                  <div className="absolute bottom-5 left-6 text-white"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">For customers</p><h3 className="mt-1 text-2xl font-extrabold">Book your next game</h3></div>
+                </div>
+                <div className="grid gap-4 p-6 sm:grid-cols-2">
+                  {[
+                    ["01", "Discover", "Search venues by activity and location."],
+                    ["02", "Choose", "Open a venue and explore its resources."],
+                    ["03", "Check", "Select a date and view available time slots."],
+                    ["04", "Request", "Submit your booking and payment details."],
+                  ].map(([number, title, description]) => <div key={number} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-black text-blue-700">{number}</span><div><h4 className="text-sm font-bold text-slate-900">{title}</h4><p className="mt-1 text-xs leading-5 text-slate-500">{description}</p></div></div>)}
+                </div>
+                <div className="px-6 pb-6"><Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700">Start exploring <ArrowRight size={16} /></Link></div>
+              </motion.div>
+              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl shadow-blue-950/5">
+                <div className="relative h-44 overflow-hidden bg-[#071a33]">
+                  <div className="kh-sports-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=85')", animationDelay: "-4s" }} />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#06172d]/90 to-cyan-900/30" />
+                  <div className="absolute bottom-5 left-6 text-white"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">For venue owners</p><h3 className="mt-1 text-2xl font-extrabold">Bring your venue online</h3></div>
+                </div>
+                <div className="grid gap-4 p-6 sm:grid-cols-2">
+                  {[
+                    ["01", "Create account", "Register and choose the venue-owner role."],
+                    ["02", "Add venue", "Submit venue details, location and activity."],
+                    ["03", "Set up", "After approval, add resources and operating hours."],
+                    ["04", "Manage", "Handle availability, booking requests and payments."],
+                  ].map(([number, title, description]) => <div key={number} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-xs font-black text-cyan-700">{number}</span><div><h4 className="text-sm font-bold text-slate-900">{title}</h4><p className="mt-1 text-xs leading-5 text-slate-500">{description}</p></div></div>)}
+                </div>
+                <div className="px-6 pb-6"><Link to="/register" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">Become a venue partner <ArrowRight size={16} /></Link></div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Search and filters */}
       <section className={`w-full px-6 pt-8 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
