@@ -293,7 +293,7 @@ const CustomerLayout = () => {
 
       {/* Main content */}
       <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className={`fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden ${mobileSidebarOpen ? "block" : "hidden"}`} />
-      <div className={`h-dvh min-w-0 overflow-y-auto overflow-x-hidden transition-all duration-300 lg:${sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"}`}>
+      <div className={`h-dvh min-w-0 overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
         <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xl sm:px-8 lg:justify-end">
           <button type="button" onClick={() => setMobileSidebarOpen(true)} aria-label="Open navigation menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"><Menu size={21} /></button>
           <div className="flex items-center gap-3">
