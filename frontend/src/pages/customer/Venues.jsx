@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Search,
   MapPin,
@@ -38,10 +38,13 @@ const formatPrice = (price) => {
 };
 
 function Venues({ portalMode = false }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activities, setActivities] = useState([]);
   const [venues, setVenues] = useState([]);
 
-  const [selectedActivityId, setSelectedActivityId] = useState("");
+  const [selectedActivityId, setSelectedActivityId] = useState(
+    searchParams.get("activityId") || ""
+  );
   const [selectedLocation, setSelectedLocation] = useState({
     divisionId: "",
     districtId: "",
@@ -52,6 +55,10 @@ function Venues({ portalMode = false }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setSelectedActivityId(searchParams.get("activityId") || "");
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchInitialData = async () => {
@@ -128,6 +135,7 @@ function Venues({ portalMode = false }) {
 
   const handleReset = async () => {
     setSelectedActivityId("");
+    setSearchParams({});
     setSelectedLocation({
       divisionId: "",
       districtId: "",
