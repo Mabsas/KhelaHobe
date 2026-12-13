@@ -7,7 +7,7 @@ function GuestRoute() {
   const dashboardPath = {
     CUSTOMER: "/customer/dashboard",
     OWNER: "/owner/dashboard",
-    SUPER_ADMIN: "/admin/dashboard",
+    SUPER_ADMIN: "/super-admin/dashboard",
   };
 
   if (authLoading) {
