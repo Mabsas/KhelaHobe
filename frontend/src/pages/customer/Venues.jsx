@@ -252,7 +252,7 @@ function Venues({ portalMode = false }) {
                 </div>
                 <div className="grid gap-4 p-6 sm:grid-cols-2">
                   {[
-                    ["01", "Create account", "Register and choose the venue-owner role."],
+                    ["01", "Create account", "Create or access your venue-owner account."],
                     ["02", "Add venue", "Submit venue details, location and activity."],
                     ["03", "Set up", "After approval, add resources and operating hours."],
                     ["04", "Manage", "Handle availability, booking requests and payments."],
