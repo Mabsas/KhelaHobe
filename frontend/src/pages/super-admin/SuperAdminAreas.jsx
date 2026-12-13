@@ -27,10 +27,24 @@ const SuperAdminAreas = () => {
   const [districtLoading, setDistrictLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [noticeVisible, setNoticeVisible] = useState(false);
+
   useEffect(() => {
-    if (!notice || notice.type !== "success") return undefined;
-    const timeoutId = window.setTimeout(() => setNotice(null), 3000);
-    return () => window.clearTimeout(timeoutId);
+    if (!notice) {
+      setNoticeVisible(false);
+      return undefined;
+    }
+
+    setNoticeVisible(true);
+    if (notice.type !== "success") return undefined;
+
+    const hideTimer = window.setTimeout(() => setNoticeVisible(false), 2600);
+    const clearTimer = window.setTimeout(() => setNotice(null), 3100);
+
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(clearTimer);
+    };
   }, [notice]);
 
   const fetchAreas = useCallback(async (
@@ -309,10 +323,10 @@ const SuperAdminAreas = () => {
       </div>
 
       {notice && (
-        <div className={`fixed left-1/2 top-5 z-[80] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${notice.type === "success" ? "border-emerald-100" : "border-rose-100"}`}>
+        <div className={`fixed left-1/2 top-8 z-[80] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl transition-all duration-500 ease-in-out ${noticeVisible ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"} ${notice.type === "success" ? "border-emerald-100" : "border-rose-100"}`}>
           {notice.type === "success" ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-500" /> : <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-500" />}
           <p className="flex-1 text-sm font-medium text-slate-700">{notice.message}</p>
-          <button type="button" onClick={() => setNotice(null)} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>
+          <button type="button" onClick={() => { setNoticeVisible(false); window.setTimeout(() => setNotice(null), 500); }} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>
         </div>
       )}
 
