@@ -102,6 +102,8 @@ const validateRejectVenue = (body = {}) => {
     !rejectionReason.trim()
   ) {
     errors.rejectionReason = "Rejection reason is required";
+  } else if (rejectionReason.trim().length > 1000) {
+    errors.rejectionReason = "Rejection reason must not exceed 1000 characters";
   }
 
   return {
