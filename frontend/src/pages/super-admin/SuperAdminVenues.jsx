@@ -18,6 +18,9 @@ import {
   Image as ImageIcon,
   MapPinned,
   Users,
+  CheckCircle2,
+  Ban,
+  ShieldCheck,
 } from "lucide-react";
 import superAdminService from "../../services/superAdminService";
 
@@ -66,6 +69,10 @@ const SuperAdminVenues = () => {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   const fetchVenues = useCallback(async (
     page = 1,
@@ -181,6 +188,68 @@ const SuperAdminVenues = () => {
   const closeVenueDetails = () => {
     setSelectedVenue(null);
     setDetailsError("");
+  };
+
+
+  const startVenueAction = (venue, action) => {
+    setRejectionReason("");
+    setConfirmAction({ venue, action });
+  };
+
+  const runVenueAction = async () => {
+    if (!confirmAction) return;
+
+    const { venue, action } = confirmAction;
+
+    if (action === "reject" && !rejectionReason.trim()) {
+      setNotice({ type: "error", message: "Please provide a rejection reason." });
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+
+      if (action === "approve") {
+        await superAdminService.approveVenue(venue.id);
+      } else if (action === "reject") {
+        await superAdminService.rejectVenue(venue.id, rejectionReason.trim());
+      } else if (action === "suspend") {
+        await superAdminService.suspendVenue(venue.id);
+      } else if (action === "reactivate") {
+        await superAdminService.reactivateVenue(venue.id);
+      }
+
+      const messages = {
+        approve: "Venue approved successfully.",
+        reject: "Venue rejected successfully.",
+        suspend: "Venue suspended successfully.",
+        reactivate: "Venue reactivated successfully.",
+      };
+
+      setConfirmAction(null);
+      setNotice({ type: "success", message: messages[action] });
+
+      if (selectedVenue?.id === venue.id) {
+        const detailsResponse = await superAdminService.getVenueDetails(venue.id);
+        if (detailsResponse?.success && detailsResponse?.data) {
+          setSelectedVenue(detailsResponse.data);
+        } else {
+          setSelectedVenue(null);
+        }
+      }
+
+      await fetchVenues(pagination.page, filters, pagination.limit);
+    } catch (err) {
+      setConfirmAction(null);
+      setNotice({
+        type: "error",
+        message:
+          err.response?.data?.message ||
+          "The venue status could not be updated.",
+      });
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const formatTime = (value) => {
@@ -376,14 +445,52 @@ const SuperAdminVenues = () => {
                         </p>
                       </td>
                       <td className="px-7 py-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openVenueDetails(venue.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-                        >
-                          <Eye size={14} />
-                          View details
-                        </button>
+                        <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                          {venue.status === "PENDING_APPROVAL" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => startVenueAction(venue, "approve")}
+                                className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => startVenueAction(venue, "reject")}
+                                className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+                          {venue.status === "APPROVED" && (
+                            <button
+                              type="button"
+                              onClick={() => startVenueAction(venue, "suspend")}
+                              className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                            >
+                              Suspend
+                            </button>
+                          )}
+                          {venue.status === "SUSPENDED" && (
+                            <button
+                              type="button"
+                              onClick={() => startVenueAction(venue, "reactivate")}
+                              className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                              Reactivate
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openVenueDetails(venue.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                          >
+                            <Eye size={14} />
+                            Details
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -479,7 +586,47 @@ const SuperAdminVenues = () => {
                             {selectedVenue.activity_name || "Activity not assigned"}
                           </p>
                         </div>
-                        <StatusBadge status={selectedVenue.status} />
+                        <div className="flex flex-col items-end gap-2">
+                          <StatusBadge status={selectedVenue.status} />
+                          <div className="flex flex-wrap justify-end gap-2">
+                            {selectedVenue.status === "PENDING_APPROVAL" && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => startVenueAction(selectedVenue, "approve")}
+                                  className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => startVenueAction(selectedVenue, "reject")}
+                                  className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                            {selectedVenue.status === "APPROVED" && (
+                              <button
+                                type="button"
+                                onClick={() => startVenueAction(selectedVenue, "suspend")}
+                                className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                              >
+                                Suspend
+                              </button>
+                            )}
+                            {selectedVenue.status === "SUSPENDED" && (
+                              <button
+                                type="button"
+                                onClick={() => startVenueAction(selectedVenue, "reactivate")}
+                                className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+                              >
+                                Reactivate
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
                       <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">
                         {selectedVenue.description || "No description provided."}
@@ -631,6 +778,110 @@ const SuperAdminVenues = () => {
                   </div>
                 </>
               ) : null}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {notice && (
+        <div
+          role="status"
+          className={`fixed right-5 top-5 z-[260] flex max-w-md items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${
+            notice.type === "success"
+              ? "border-emerald-200 text-emerald-800"
+              : "border-rose-200 text-rose-800"
+          }`}
+        >
+          {notice.type === "success" ? (
+            <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-500" />
+          ) : (
+            <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-500" />
+          )}
+          <p className="flex-1 text-sm font-medium">{notice.message}</p>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss notification">
+            <X size={17} />
+          </button>
+        </div>
+      )}
+
+      {confirmAction && (
+        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+              confirmAction.action === "reject" || confirmAction.action === "suspend"
+                ? "bg-rose-50 text-rose-600"
+                : "bg-emerald-50 text-emerald-600"
+            }`}>
+              {confirmAction.action === "reject" || confirmAction.action === "suspend"
+                ? <Ban size={22} />
+                : <ShieldCheck size={22} />}
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-slate-900">
+              {confirmAction.action === "approve" && "Approve this venue?"}
+              {confirmAction.action === "reject" && "Reject this venue?"}
+              {confirmAction.action === "suspend" && "Suspend this venue?"}
+              {confirmAction.action === "reactivate" && "Reactivate this venue?"}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              {confirmAction.action === "approve" &&
+                `Are you sure you want to approve ${confirmAction.venue.name}? The venue will become available according to its existing status rules.`}
+              {confirmAction.action === "reject" &&
+                `Are you sure you want to reject ${confirmAction.venue.name}? Please provide a reason for the owner.`}
+              {confirmAction.action === "suspend" &&
+                `Are you sure you want to suspend ${confirmAction.venue.name}? Its status will change from Approved to Suspended.`}
+              {confirmAction.action === "reactivate" &&
+                `Are you sure you want to reactivate ${confirmAction.venue.name}? Its status will return to Approved.`}
+            </p>
+
+            {confirmAction.action === "reject" && (
+              <div className="mt-4">
+                <label className="mb-2 block text-xs font-bold text-slate-600">
+                  Rejection reason <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  value={rejectionReason}
+                  onChange={(event) => setRejectionReason(event.target.value)}
+                  maxLength={1000}
+                  rows={4}
+                  placeholder="Explain why this venue is being rejected..."
+                  className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-50"
+                />
+                <p className="mt-1 text-right text-[11px] text-slate-400">
+                  {rejectionReason.length}/1000 characters
+                </p>
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={() => setConfirmAction(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={actionLoading || (confirmAction.action === "reject" && !rejectionReason.trim())}
+                onClick={runVenueAction}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  confirmAction.action === "reject" || confirmAction.action === "suspend"
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : "bg-emerald-600 hover:bg-emerald-700"
+                }`}
+              >
+                {actionLoading && <RefreshCw size={14} className="animate-spin" />}
+                {actionLoading
+                  ? "Please wait..."
+                  : confirmAction.action === "approve"
+                    ? "Approve Venue"
+                    : confirmAction.action === "reject"
+                      ? "Reject Venue"
+                      : confirmAction.action === "suspend"
+                        ? "Suspend Venue"
+                        : "Reactivate Venue"}
+              </button>
             </div>
           </section>
         </div>
