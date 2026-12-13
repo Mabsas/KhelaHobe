@@ -3,7 +3,7 @@ const validateUserId = (userId) => {
 
   if (!userId) {
     errors.userId = "User ID is required";
-  } else if (!/^[1-9]\\d*$/.test(String(userId))) {
+  } else if (!/^[1-9]\d*$/.test(String(userId))) {
     errors.userId = "Invalid User ID";
   }
 
