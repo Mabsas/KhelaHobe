@@ -488,10 +488,13 @@ function Home() {
                       </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-blue-600">
-                      <span>Venue details coming next</span>
+                    <Link
+                      to={`/venues/${venue.id}`}
+                      className="mt-5 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                    >
+                      <span>View venue details</span>
                       <ChevronRight size={18} />
-                    </div>
+                    </Link>
                   </div>
                 </article>
               ))}
