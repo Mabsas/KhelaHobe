@@ -14,8 +14,10 @@ import {
 
 import api from "../../services/api";
 import reviewService from "../../services/reviewService";
+import { useNotification } from "../../context/NotificationContext";
 
 const CustomerReviews = () => {
+    const { notify } = useNotification();
     const [venues, setVenues] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -208,6 +210,7 @@ const CustomerReviews = () => {
                             key={venue.id}
                             venue={venue}
                             onReviewChange={handleReviewChange}
+                            notify={notify}
                         />
                     ))}
                 </section>
@@ -216,14 +219,13 @@ const CustomerReviews = () => {
     );
 };
 
-const ReviewCard = ({ venue, onReviewChange }) => {
+const ReviewCard = ({ venue, onReviewChange, notify }) => {
     const [rating, setRating] = useState(venue.review?.rating || 0);
     const [comment, setComment] = useState(venue.review?.comment || "");
     const [editing, setEditing] = useState(!venue.review);
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     const existingReview = venue.review;
 
@@ -238,7 +240,6 @@ const ReviewCard = ({ venue, onReviewChange }) => {
         try {
             setSaving(true);
             setError("");
-            setSuccess("");
 
             const reviewData = {
                 rating,
@@ -257,11 +258,12 @@ const ReviewCard = ({ venue, onReviewChange }) => {
 
             onReviewChange(venue.id, response.data);
             setEditing(false);
-            setSuccess("Your review has been saved successfully.");
+            notify("Your review has been saved successfully.", "success");
         } catch (err) {
-            setError(
+            notify(
                 err.response?.data?.message ||
-                "Unable to save your review. Please try again."
+                "Unable to save your review. Please try again.",
+                "error"
             );
         } finally {
             setSaving(false);
@@ -288,11 +290,12 @@ const ReviewCard = ({ venue, onReviewChange }) => {
             setRating(0);
             setComment("");
             setEditing(true);
-            setSuccess("Your review has been deleted.");
+            notify("Your review has been deleted.", "success");
         } catch (err) {
-            setError(
+            notify(
                 err.response?.data?.message ||
-                "Unable to delete your review. Please try again."
+                "Unable to delete your review. Please try again.",
+                "error"
             );
         } finally {
             setDeleting(false);
@@ -338,12 +341,6 @@ const ReviewCard = ({ venue, onReviewChange }) => {
                 </p>
             )}
 
-            {success && (
-                <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
-                    {success}
-                </p>
-            )}
-
             {existingReview && !editing ? (
                 <div className="mt-5">
                     <div className="flex items-center gap-1">
@@ -375,7 +372,6 @@ const ReviewCard = ({ venue, onReviewChange }) => {
                                 setComment(existingReview.comment || "");
                                 setEditing(true);
                                 setError("");
-                                setSuccess("");
                             }}
                             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
                         >
