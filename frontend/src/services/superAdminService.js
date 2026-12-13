@@ -66,6 +66,21 @@ const superAdminService = {
     return response.data;
   },
 
+  getAreaRequests: async (params = {}) => {
+    const response = await api.get("/super-admin/area-requests", { params });
+    return response.data;
+  },
+
+  approveAreaRequest: async (requestId, approvedName) => {
+    const response = await api.patch(`/super-admin/area-requests/${requestId}/approve`, { approvedName });
+    return response.data;
+  },
+
+  rejectAreaRequest: async (requestId, rejectionReason) => {
+    const response = await api.patch(`/super-admin/area-requests/${requestId}/reject`, { rejectionReason });
+    return response.data;
+  },
+
   getDivisions: async () => {
     const response = await api.get("/locations/divisions");
     return response.data;
