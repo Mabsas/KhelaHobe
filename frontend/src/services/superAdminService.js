@@ -51,6 +51,31 @@ const superAdminService = {
     return response.data;
   },
 
+  getAreas: async (params = {}) => {
+    const response = await api.get("/super-admin/areas", { params });
+    return response.data;
+  },
+
+  createArea: async (areaData) => {
+    const response = await api.post("/super-admin/areas", areaData);
+    return response.data;
+  },
+
+  updateArea: async (areaId, name) => {
+    const response = await api.patch(`/super-admin/areas/${areaId}`, { name });
+    return response.data;
+  },
+
+  getDivisions: async () => {
+    const response = await api.get("/divisions");
+    return response.data;
+  },
+
+  getDistricts: async (divisionId) => {
+    const response = await api.get("/districts", { params: { divisionId } });
+    return response.data;
+  },
+
   getCategories: async (params = {}) => {
     const response = await api.get("/super-admin/categories", { params });
     return response.data;
