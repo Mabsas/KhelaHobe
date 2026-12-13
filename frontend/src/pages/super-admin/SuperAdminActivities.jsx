@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity, Search, RefreshCw, ChevronLeft, ChevronRight, Plus,
   Pencil, Trash2, X, CheckCircle2, AlertCircle, Layers3, CalendarDays,
@@ -402,7 +403,7 @@ const SuperAdminActivities = () => {
         </div>
       )}
 
-      {editor !== null && (
+      {editor !== null && createPortal(
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
@@ -426,10 +427,11 @@ const SuperAdminActivities = () => {
               <button type="button" onClick={saveActivity} disabled={saving || !activityName.trim()} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving && <RefreshCw size={14} className="animate-spin" />}{saving ? "Saving..." : editor?.id ? "Save Changes" : "Create Activity"}</button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {deleteTarget && (
+      {deleteTarget && createPortal(
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600"><Trash2 size={21} /></div>
@@ -440,7 +442,8 @@ const SuperAdminActivities = () => {
               <button type="button" onClick={removeActivity} disabled={deleting} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{deleting && <RefreshCw size={14} className="animate-spin" />}{deleting ? "Deleting..." : "Delete Activity"}</button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </main>
   );
