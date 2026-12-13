@@ -27,6 +27,12 @@ const SuperAdminAreas = () => {
   const [districtLoading, setDistrictLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (!notice || notice.type !== "success") return undefined;
+    const timeoutId = window.setTimeout(() => setNotice(null), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [notice]);
+
   const fetchAreas = useCallback(async (
     page = 1, query = search, selectedDivision = divisionId,
     selectedDistrict = districtId, limit = pagination.limit,
@@ -303,7 +309,7 @@ const SuperAdminAreas = () => {
       </div>
 
       {notice && (
-        <div className={`fixed right-5 top-5 z-[80] flex max-w-md items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${notice.type === "success" ? "border-emerald-100" : "border-rose-100"}`}>
+        <div className={`fixed left-1/2 top-5 z-[80] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${notice.type === "success" ? "border-emerald-100" : "border-rose-100"}`}>
           {notice.type === "success" ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-500" /> : <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-500" />}
           <p className="flex-1 text-sm font-medium text-slate-700">{notice.message}</p>
           <button type="button" onClick={() => setNotice(null)} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>
