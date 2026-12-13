@@ -42,6 +42,7 @@ const OwnerLayout = () => {
   const { user } = useAuth();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const currentPage = pageDetails[location.pathname] || {
     title: "Owner Portal",
@@ -53,23 +54,25 @@ const OwnerLayout = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-slate-50">
+    <div className="h-dvh overflow-hidden bg-slate-50">
       {/* Fixed Sidebar */}
       <OwnerSidebar
+        mobileOpen={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
         collapsed={sidebarCollapsed}
         onToggle={toggleSidebar}
       />
 
+      {mobileSidebarOpen && <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" />}
+
       {/* Main Content */}
-      <div
-        className={`flex h-full min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out ${
-          sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
-        }`}
-      >
+      <div className={`flex h-dvh min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out lg:${sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"}`}>
+
         <OwnerHeader
           title={currentPage.title}
           description={currentPage.description}
           userName={user?.name || "Owner"}
+          onMenuClick={() => setMobileSidebarOpen(true)}
         />
 
         <main className="min-w-0 flex-1">
