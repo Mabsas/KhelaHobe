@@ -11,6 +11,13 @@ import {
   Eye,
   AlertCircle,
   Store,
+  X,
+  Phone,
+  Mail,
+  Clock3,
+  Image as ImageIcon,
+  MapPinned,
+  CheckCircle2,
 } from "lucide-react";
 import superAdminService from "../../services/superAdminService";
 
@@ -56,6 +63,9 @@ const SuperAdminVenues = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedVenue, setSelectedVenue] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
 
   const fetchVenues = useCallback(async (
     page = 1,
@@ -142,6 +152,50 @@ const SuperAdminVenues = () => {
   const changePage = (page) => {
     if (page < 1 || page > pagination.totalPages) return;
     fetchVenues(page, filters, pagination.limit);
+  };
+
+
+  const openVenueDetails = async (venueId) => {
+    try {
+      setSelectedVenue(null);
+      setDetailsError("");
+      setDetailsLoading(true);
+
+      const response = await superAdminService.getVenueDetails(venueId);
+      if (!response?.success || !response?.data) {
+        throw new Error("Venue details were not returned in the expected format.");
+      }
+
+      setSelectedVenue(response.data);
+    } catch (err) {
+      setDetailsError(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to load venue details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
+  const closeVenueDetails = () => {
+    setSelectedVenue(null);
+    setDetailsError("");
+  };
+
+  const formatTime = (value) => {
+    if (!value) return "—";
+    return String(value).slice(0, 5);
+  };
+
+  const dayNames = {
+    1: "Monday",
+    2: "Tuesday",
+    3: "Wednesday",
+    4: "Thursday",
+    5: "Friday",
+    6: "Saturday",
+    7: "Sunday",
   };
 
   const firstItem = pagination.totalVenues
@@ -322,10 +376,14 @@ const SuperAdminVenues = () => {
                         </p>
                       </td>
                       <td className="px-7 py-5 text-right">
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500">
+                        <button
+                          type="button"
+                          onClick={() => openVenueDetails(venue.id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                        >
                           <Eye size={14} />
-                          Details next
-                        </span>
+                          View details
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -359,6 +417,224 @@ const SuperAdminVenues = () => {
           </div>
         </section>
       </div>
+
+      {(detailsLoading || detailsError || selectedVenue) && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !detailsLoading) {
+              closeVenueDetails();
+            }
+          }}
+        >
+          <section className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-100 bg-white/95 px-6 py-5 backdrop-blur">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">
+                  Venue Administration
+                </p>
+                <h2 className="mt-1 text-lg font-bold text-slate-900">Venue Details</h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeVenueDetails}
+                disabled={detailsLoading}
+                aria-label="Close venue details"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-6">
+              {detailsLoading ? (
+                <div className="py-20 text-center">
+                  <RefreshCw size={27} className="mx-auto animate-spin text-indigo-500" />
+                  <p className="mt-3 text-sm text-slate-500">Loading venue details...</p>
+                </div>
+              ) : detailsError ? (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <AlertCircle size={17} />
+                    Unable to load venue details
+                  </div>
+                  <p className="mt-1">{detailsError}</p>
+                  <button
+                    type="button"
+                    onClick={closeVenueDetails}
+                    className="mt-3 font-bold underline underline-offset-4"
+                  >
+                    Close
+                  </button>
+                </div>
+              ) : selectedVenue ? (
+                <>
+                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+                    <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-white to-blue-50/70 p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold text-indigo-600">VENUE #{selectedVenue.id}</p>
+                          <h3 className="mt-2 text-xl font-bold text-slate-900">{selectedVenue.name}</h3>
+                          <p className="mt-1 text-sm text-slate-500">
+                            {selectedVenue.activity_name || "Activity not assigned"}
+                          </p>
+                        </div>
+                        <StatusBadge status={selectedVenue.status} />
+                      </div>
+                      <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">
+                        {selectedVenue.description || "No description provided."}
+                      </p>
+                    </div>
+
+                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                      {selectedVenue.images?.length ? (
+                        <img
+                          src={selectedVenue.images.find((image) => image.is_primary)?.image_url || selectedVenue.images[0].image_url}
+                          alt={selectedVenue.name}
+                          className="h-48 w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-48 flex-col items-center justify-center text-slate-300">
+                          <ImageIcon size={34} />
+                          <p className="mt-2 text-xs font-medium text-slate-400">No venue image uploaded</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {selectedVenue.status === "REJECTED" && selectedVenue.rejection_reason && (
+                    <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-rose-700">Rejection reason</p>
+                      <p className="mt-1 text-sm leading-6 text-rose-700">{selectedVenue.rejection_reason}</p>
+                    </div>
+                  )}
+
+                  <div className="mt-6 grid gap-5 lg:grid-cols-2">
+                    <section className="rounded-2xl border border-slate-200 p-5">
+                      <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <Users size={17} className="text-indigo-500" /> Owner Information
+                      </h3>
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-xs text-slate-400">Owner name</p>
+                          <p className="mt-1 text-sm font-semibold text-slate-800">{selectedVenue.owner?.name || selectedVenue.owner_name || "—"}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Email</p>
+                          <p className="mt-1 flex items-center gap-2 break-all text-sm text-slate-700">
+                            <Mail size={14} className="shrink-0 text-indigo-500" />
+                            {selectedVenue.owner?.email || selectedVenue.owner_email || "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Phone</p>
+                          <p className="mt-1 flex items-center gap-2 text-sm text-slate-700">
+                            <Phone size={14} className="shrink-0 text-indigo-500" />
+                            {selectedVenue.owner?.phone || "Not provided"}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <span className="rounded-full bg-violet-50 px-3 py-1 text-[10px] font-bold text-violet-700">
+                            {selectedVenue.owner?.role || "OWNER"}
+                          </span>
+                          <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${
+                            selectedVenue.owner?.status === "ACTIVE"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-slate-100 text-slate-600"
+                          }`}>
+                            {selectedVenue.owner?.status || "—"}
+                          </span>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200 p-5">
+                      <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <MapPinned size={17} className="text-indigo-500" /> Location & Contact
+                      </h3>
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-xs text-slate-400">Full address</p>
+                          <p className="mt-1 text-sm leading-6 text-slate-700">{selectedVenue.full_address || "No full address provided."}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Area / District / Division</p>
+                          <p className="mt-1 text-sm font-semibold text-slate-700">
+                            {[selectedVenue.area_name, selectedVenue.district_name, selectedVenue.division_name].filter(Boolean).join(", ") || "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Venue phone</p>
+                          <p className="mt-1 flex items-center gap-2 text-sm text-slate-700">
+                            <Phone size={14} className="text-indigo-500" />
+                            {selectedVenue.phone || "Not provided"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Slot duration</p>
+                          <p className="mt-1 text-sm font-semibold text-slate-700">
+                            {selectedVenue.slot_duration_minutes ? `${selectedVenue.slot_duration_minutes} minutes` : "—"}
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                    <section className="rounded-2xl border border-slate-200 p-5">
+                      <h3 className="mb-4 text-sm font-bold text-slate-900">Facilities</h3>
+                      {selectedVenue.facilities?.length ? (
+                        <div className="flex flex-wrap gap-2">
+                          {selectedVenue.facilities.map((facility) => (
+                            <span key={facility.id} className="rounded-lg border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-700" title={facility.description || ""}>
+                              {facility.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-400">No facilities listed.</p>
+                      )}
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200 p-5">
+                      <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <Clock3 size={17} className="text-indigo-500" /> Operating Hours
+                      </h3>
+                      {selectedVenue.operatingHours?.length ? (
+                        <div className="space-y-2">
+                          {selectedVenue.operatingHours.map((hours) => (
+                            <div key={hours.day_of_week} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                              <span className="text-xs font-medium text-slate-600">{dayNames[hours.day_of_week] || `Day ${hours.day_of_week}`}</span>
+                              <span className="text-xs font-semibold tabular-nums text-slate-800">
+                                {formatTime(hours.opening_time)} – {formatTime(hours.closing_time)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-400">No operating hours configured.</p>
+                      )}
+                    </section>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <p className="text-xs text-slate-400">
+                      Submitted {formatDate(selectedVenue.created_at)} · Last updated {formatDate(selectedVenue.updated_at)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={closeVenueDetails}
+                      className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 };
