@@ -42,7 +42,7 @@ function Navbar() {
   const handleLogout = () => {
     logout();
     setMobileMenuOpen(false);
-    navigate("/", { replace: true });
+    navigate("/", { replace: true, viewTransition: true });
   };
 
   return (
