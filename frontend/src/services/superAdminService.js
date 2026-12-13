@@ -76,6 +76,26 @@ const superAdminService = {
     return response.data;
   },
 
+  getReviews: async (params = {}) => {
+    const response = await api.get("/super-admin/reviews", { params });
+    return response.data;
+  },
+
+  hideReview: async (reviewId) => {
+    const response = await api.patch(`/super-admin/reviews/${reviewId}/hide`);
+    return response.data;
+  },
+
+  restoreReview: async (reviewId) => {
+    const response = await api.patch(`/super-admin/reviews/${reviewId}/restore`);
+    return response.data;
+  },
+
+  deleteReview: async (reviewId) => {
+    const response = await api.delete(`/super-admin/reviews/${reviewId}`);
+    return response.data;
+  },
+
   approveActivityRequest: async (requestId, approvedName) => {
     const response = await api.patch(`/super-admin/activity-requests/${requestId}/approve`, { approvedName });
     return response.data;
