@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   MapPin, Search, RefreshCw, ChevronLeft, ChevronRight, Plus, Pencil,
   X, CheckCircle2, AlertCircle, Building2, Map, Filter, ArrowUpDown,
@@ -331,7 +332,7 @@ const SuperAdminAreas = () => {
         </div>
       )}
 
-      {editor && (
+      {editor && createPortal(
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 px-4 py-8 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !saving && setEditor(null)}>
           <form onSubmit={saveArea} className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-100 bg-gradient-to-r from-white to-indigo-50/70 px-6 py-5">
@@ -348,7 +349,8 @@ const SuperAdminAreas = () => {
             </div>
             <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-4"><button type="button" onClick={() => setEditor(null)} disabled={saving} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button><button type="submit" disabled={saving || districtLoading} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50">{saving ? <RefreshCw size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}{saving ? "Saving..." : editor.id ? "Save Changes" : "Create Area"}</button></div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </main>
   );
