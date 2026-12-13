@@ -5,7 +5,6 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 
 import {
   createActivityRequestController,
-  getPendingActivityRequestsController,
   getOwnerActivityRequestsController
 } from "../controllers/activityRequestController.js";
 
@@ -16,13 +15,6 @@ router.post(
   authenticateUser,
   authorizeRoles("OWNER"),
   createActivityRequestController
-);
-
-router.get(
-  "/activity-requests",
-  authenticateUser,
-  authorizeRoles("OWNER"),
-  getPendingActivityRequestsController
 );
 
 router.get(
