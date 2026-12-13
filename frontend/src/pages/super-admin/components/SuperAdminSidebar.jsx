@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Users,
   Building2,
-  Layers3,
   Activity,
   MapPin,
   ClipboardCheck,
@@ -29,7 +28,6 @@ const navigation = [
     items: [
       { label: "Users", path: "/super-admin/users", icon: Users },
       { label: "Venues", path: "/super-admin/venues", icon: Building2 },
-      { label: "Categories", path: "/super-admin/categories", icon: Layers3 },
       { label: "Activities", path: "/super-admin/activities", icon: Activity },
       { label: "Areas", path: "/super-admin/areas", icon: MapPin },
     ],
