@@ -8,6 +8,7 @@ import Register from "./pages/auth/Register";
 import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
+import PageTransition from "./components/PageTransition";
 
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import OwnerVenues from "./pages/owner/pages/OwnerVenues";
@@ -58,13 +59,15 @@ function App() {
       <Routes>
         {/* Public marketplace pages — guests only */}
         <Route element={<GuestRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/venues" element={<Venues />} />
-          <Route path="/venues/:venueId" element={<VenueDetails />} />
+          <Route element={<PageTransition />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/venues" element={<Venues />} />
+            <Route path="/venues/:venueId" element={<VenueDetails />} />
 
-          {/* Guest-only authentication pages */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+            {/* Guest-only authentication pages */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
         </Route>
 
         {/* Protected owner routes */}
