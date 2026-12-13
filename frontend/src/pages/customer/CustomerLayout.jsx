@@ -77,7 +77,7 @@ const CustomerLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/", { replace: true });
+    navigate("/", { replace: true, viewTransition: true });
   };
 
   const toggleSidebar = () => {
