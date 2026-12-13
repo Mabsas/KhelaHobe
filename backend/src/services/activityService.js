@@ -41,27 +41,36 @@ const createActivity = async ({
   }
 
   // 3. Create the Activity
-  const result = await pool.query(
-    `
-      INSERT INTO activities (
-        category_id,
-        name
-      )
-      VALUES ($1, $2)
-      RETURNING
-        id,
-        category_id,
-        name,
-        created_at,
-        updated_at
-    `,
-    [
-      categoryId,
-      name.trim()
-    ]
-  );
+  try {
+    const result = await pool.query(
+      `
+        INSERT INTO activities (
+          category_id,
+          name
+        )
+        VALUES ($1, $2)
+        RETURNING
+          id,
+          category_id,
+          name,
+          created_at,
+          updated_at
+      `,
+      [categoryId, name.trim()]
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflictError = new Error(
+        "Activity already exists under this category"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  }
 };
 
 const getAllActivities = async () => {
@@ -267,26 +276,35 @@ const updateActivity = async ({
   }
 
   // 3. Update the Activity
-  const result = await pool.query(
-    `
-      UPDATE activities
-      SET name = $1,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = $2
-      RETURNING
-        id,
-        category_id,
-        name,
-        created_at,
-        updated_at
-    `,
-    [
-      name.trim(),
-      activityId
-    ]
-  );
+  try {
+    const result = await pool.query(
+      `
+        UPDATE activities
+        SET name = $1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+        RETURNING
+          id,
+          category_id,
+          name,
+          created_at,
+          updated_at
+      `,
+      [name.trim(), activityId]
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflictError = new Error(
+        "Activity already exists under this category"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  }
 };
 
 export {
