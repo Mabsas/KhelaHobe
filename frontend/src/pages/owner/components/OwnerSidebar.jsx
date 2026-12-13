@@ -145,7 +145,7 @@ const OwnerSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
                 onClick={() => { if (window.matchMedia("(min-width: 1024px)").matches) onToggle(); else onClose(); }}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white"
+                className={`absolute right-0 top-1/2 z-50 ${mobileOpen ? "flex" : "hidden"} h-8 w-8 lg:flex -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white"}
             >
                 {collapsed ? (
                     <ChevronRight size={16} />
