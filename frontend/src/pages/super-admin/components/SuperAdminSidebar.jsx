@@ -39,7 +39,6 @@ const navigation = [
       { label: "Area Requests", path: "/super-admin/area-requests", icon: ClipboardCheck },
       { label: "Activity Requests", path: "/super-admin/activity-requests", icon: ClipboardList },
       { label: "Review Moderation", path: "/super-admin/reviews", icon: Star },
-      { label: "Settings", path: "/super-admin/settings", icon: Settings },
     ],
   },
 ];
@@ -157,6 +156,41 @@ const SuperAdminSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
       </nav>
 
       <div className="relative z-10 shrink-0 border-t border-white/10 p-3">
+        <NavLink
+          to="/super-admin/settings"
+          end
+          onClick={onClose}
+          title={collapsed ? "Settings" : undefined}
+          className={({ isActive }) =>
+            `group mb-1 flex w-full items-center rounded-xl border py-3 text-[13px] font-semibold transition-all duration-200 ${
+              collapsed ? "justify-center px-2" : "gap-3 px-3"
+            } ${
+              isActive
+                ? "border-white/20 bg-white/15 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl"
+                : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/10 hover:text-white"
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <Settings
+                size={19}
+                strokeWidth={isActive ? 2.3 : 1.9}
+                className={`shrink-0 transition-colors ${
+                  isActive ? "text-blue-300" : "text-slate-400 group-hover:text-white"
+                }`}
+              />
+              {!collapsed && (
+                <>
+                  <span className="whitespace-nowrap">Settings</span>
+                  {isActive && (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-300 shadow-[0_0_8px_rgba(147,197,253,0.8)]" />
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </NavLink>
         <button
           type="button"
           onClick={handleLogout}
