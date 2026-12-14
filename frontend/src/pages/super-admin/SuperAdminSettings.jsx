@@ -30,7 +30,7 @@ const Section = ({ icon: Icon, title, description, children }) => (
 
 const SuperAdminSettings = () => {
   const { updateUser } = useAuth();
-  const [profile, setProfile] = useState({ name: "", email: "" });
+  const [profile, setProfile] = useState({ name: "", email: "", phone: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({ profile: false, email: false, password: false });
   const [notice, setNotice] = useState({ profile: emptyNotice, email: emptyNotice, password: emptyNotice });
@@ -41,7 +41,7 @@ const SuperAdminSettings = () => {
   useEffect(() => {
     let mounted = true;
     api.get("/auth/me").then(({ data }) => {
-      if (mounted) setProfile({ name: data.data.name || "", email: data.data.email || "" });
+      if (mounted) setProfile({ name: data.data.name || "", email: data.data.email || "", phone: data.data.phone || "" });
     }).catch((error) => {
       if (mounted) setNotice((p) => ({ ...p, profile: { type: "error", text: error.response?.data?.message || "Unable to load your account details." } }));
     }).finally(() => { if (mounted) setLoading(false); });
@@ -53,7 +53,7 @@ const SuperAdminSettings = () => {
   const handleProfile = async (e) => {
     e.preventDefault(); setBusy("profile", true); setMessage("profile", emptyNotice);
     try {
-      const { data } = await api.patch("/auth/me", { name: profile.name.trim() });
+      const { data } = await api.patch("/auth/me", { name: profile.name.trim(), phone: profile.phone });
       setProfile((p) => ({ ...p, name: data.data.name }));
       updateUser(data.data);
       setMessage("profile", { type: "success", text: "Your name has been updated successfully." });
