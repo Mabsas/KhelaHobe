@@ -16,6 +16,7 @@ import {
 
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import { Skeleton } from "../../components/LoadingState";
 
 const formatPrice = (price) =>
   `৳${Number(price || 0).toLocaleString("en-BD")}`;
@@ -205,7 +206,7 @@ const CustomerDashboard = () => {
 
               <div className="mt-5">
                 <p className="text-3xl font-extrabold tracking-tight text-slate-900">
-                  {loading ? "—" : stat.value}
+                  {loading ? <Skeleton className="h-8 w-16" /> : stat.value}
                 </p>
 
                 <p className="mt-1 text-xs text-slate-400">
