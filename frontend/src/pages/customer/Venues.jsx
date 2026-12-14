@@ -73,9 +73,16 @@ function Venues({ portalMode = false }) {
         setLoading(true);
         setError("");
 
+        const initialVenueParams = {};
+        const activityIdFromUrl = searchParams.get("activityId");
+
+        if (activityIdFromUrl) {
+          initialVenueParams.activityId = activityIdFromUrl;
+        }
+
         const [activityResponse, venueResponse] = await Promise.all([
           api.get("/activities"),
-          api.get("/public/venues"),
+          api.get("/public/venues", { params: initialVenueParams }),
         ]);
 
         setActivities(activityResponse.data.activities || []);
