@@ -1,6 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
 import PageTransition from "../../components/PageTransition";
+import khelahobeLogo from "../../assets/khelahobe-logo.png";
 import {
   NavLink,
   Outlet,
@@ -13,7 +14,6 @@ import {
   Compass,
   ClipboardList,
   Star,
-  Trophy,
   LogOut,
   ChevronLeft,
   ChevronRight,
