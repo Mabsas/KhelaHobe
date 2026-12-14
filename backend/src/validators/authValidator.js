@@ -172,7 +172,7 @@ const validateUpdateEmailInput = ({ newEmail, currentPassword }) => {
   const errors = {};
   if (!newEmail || typeof newEmail !== "string") {
     errors.newEmail = "New email address is required";
-  } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail.trim())) {
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.trim())) {
     errors.newEmail = "Please provide a valid email address";
   }
   if (!currentPassword || typeof currentPassword !== "string") {
