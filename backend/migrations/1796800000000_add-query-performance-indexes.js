@@ -67,18 +67,20 @@ export const up = (pgm) => {
 };
 
 export const down = (pgm) => {
-  pgm.dropIndex("area_requests", "status", { name: "area_requests_status_idx" });
-  pgm.dropIndex("activity_requests", "status", { name: "activity_requests_status_idx" });
-  pgm.dropIndex("reviews", ["user_id", "created_at"], { name: "reviews_user_created_at_idx" });
-  pgm.dropIndex("reviews", ["venue_id", "created_at"], { name: "reviews_venue_created_at_idx" });
-  pgm.dropIndex("bookings", "status", { name: "bookings_status_idx" });
-  pgm.dropIndex("bookings", ["resource_id", "start_time"], { name: "bookings_resource_start_time_idx" });
-  pgm.dropIndex("bookings", ["user_id", "start_time"], { name: "bookings_user_start_time_idx" });
-  pgm.dropIndex("resource_images", ["resource_id", "is_primary", "display_order", "id"], { name: "resource_images_lookup_idx" });
-  pgm.dropIndex("venue_images", ["venue_id", "is_primary", "created_at", "id"], { name: "venue_images_primary_lookup_idx" });
-  pgm.dropIndex("resources", ["venue_id", "status"], { name: "resources_venue_status_idx" });
-  pgm.dropIndex("venues", "owner_id", { name: "venues_owner_id_idx" });
-  pgm.dropIndex("venues", "area_id", { name: "venues_area_id_idx" });
-  pgm.dropIndex("venues", "activity_id", { name: "venues_activity_id_idx" });
-  pgm.dropIndex("venues", ["status", "created_at"], { name: "venues_status_created_at_idx" });
+  pgm.sql(`
+    DROP INDEX IF EXISTS area_requests_status_idx;
+    DROP INDEX IF EXISTS activity_requests_status_idx;
+    DROP INDEX IF EXISTS reviews_user_created_at_idx;
+    DROP INDEX IF EXISTS reviews_venue_created_at_idx;
+    DROP INDEX IF EXISTS bookings_status_idx;
+    DROP INDEX IF EXISTS bookings_resource_start_time_idx;
+    DROP INDEX IF EXISTS bookings_user_start_time_idx;
+    DROP INDEX IF EXISTS resource_images_lookup_idx;
+    DROP INDEX IF EXISTS venue_images_primary_lookup_idx;
+    DROP INDEX IF EXISTS resources_venue_status_idx;
+    DROP INDEX IF EXISTS venues_owner_id_idx;
+    DROP INDEX IF EXISTS venues_area_id_idx;
+    DROP INDEX IF EXISTS venues_activity_id_idx;
+    DROP INDEX IF EXISTS venues_status_created_at_idx;
+  `);
 };
