@@ -32,19 +32,37 @@ import venueImageRoutes from "./routes/venueImageRoutes.js";
 
 const app = express();
 
-// Allow frontend application to access the backend
-const allowedOrigins = [
-  "http://localhost:5173",
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+// Allow only the known frontend origins to access the backend.
+const normalizeOrigin = (value) => {
+  if (!value) return null;
+
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+};
+
+const allowedOrigins = new Set(
+  [
+    "http://localhost:5173",
+    "https://khela-hobe-two.vercel.app",
+    process.env.FRONTEND_URL,
+  ]
+    .map(normalizeOrigin)
+    .filter(Boolean)
+);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Requests without an Origin header (e.g. server-to-server/health checks)
+      // are not browser cross-origin requests and remain allowed.
+      if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
         return callback(null, true);
       }
 
+      console.warn(`[CORS] Rejected origin: ${origin}`);
       return callback(new Error("Not allowed by CORS"));
     },
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
