@@ -455,24 +455,6 @@ For implementation details, refer to the backend route files in the repository.
 
 ---
 
-## Screenshots
-
-Screenshots of the application can be added here to demonstrate the major interfaces.
-
-Recommended screenshots:
-
-1. Public Home Page
-2. Activities Page
-3. Explore Venues Page
-4. Customer Dashboard
-5. Customer Booking Flow
-6. Owner Dashboard
-7. Owner Venue and Resource Management
-8. Super Admin Dashboard
-9. Super Admin User and Venue Management
-
----
-
 ## Future Improvements
 
 Potential areas for future development include:
