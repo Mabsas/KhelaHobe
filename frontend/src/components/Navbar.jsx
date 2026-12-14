@@ -39,10 +39,10 @@ function Navbar() {
       : "text-slate-600 hover:text-blue-600"
     }`;
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     setMobileMenuOpen(false);
-    navigate("/", { replace: true, viewTransition: true });
+    await logout();
+    navigate("/", { replace: true });
   };
 
   return (
