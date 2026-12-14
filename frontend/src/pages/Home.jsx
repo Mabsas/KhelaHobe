@@ -117,6 +117,9 @@ function Home() {
   const [activitiesLoading, setActivitiesLoading] = useState(true);
   const [activitiesError, setActivitiesError] = useState("");
   const reduceMotion = useReducedMotion();
+  const featuredActivities = [...activities]
+    .sort((a, b) => (Number(b.booking_count) || 0) - (Number(a.booking_count) || 0))
+    .slice(0, 3);
 
   useEffect(() => {
     let active = true;
@@ -364,14 +367,14 @@ function Home() {
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {activitiesLoading ? (
-              [1, 2, 3, 4, 5, 6].map((item) => <div key={item} className="h-48 animate-pulse rounded-3xl border border-slate-200 bg-white" />)
+              [1, 2, 3].map((item) => <div key={item} className="h-48 animate-pulse rounded-3xl border border-slate-200 bg-white" />)
             ) : activitiesError ? (
               <div className="col-span-full rounded-3xl border border-amber-200 bg-white p-8 text-center">
                 <p className="font-semibold text-slate-800">Activities are temporarily unavailable.</p>
                 <p className="mt-2 text-sm text-slate-500">{activitiesError}</p>
               </div>
             ) : activities.length ? (
-              activities.map((activity, index) => {
+              featuredActivities.map((activity, index) => {
                 const visual = getActivityVisual(activity.name);
                 return (
                   <Reveal key={activity.id} reduceMotion={reduceMotion} delay={index * 0.055}>
