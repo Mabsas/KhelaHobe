@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import khelahobeLogo from "../assets/khelahobe-logo.png";
 import { motion, useReducedMotion } from "motion/react";
 import Navbar from "../components/Navbar";
 import { getPublicActivities } from "../services/publicDataService";
@@ -555,7 +556,7 @@ function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_.8fr_.8fr] lg:px-10">
           <div className="max-w-sm">
             <Link to="/" className="inline-flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/20"><Trophy size={22} /></span>
+              <img src={khelahobeLogo} alt="KhelaHobe" className="h-12 w-[190px] object-contain object-left" />
               <span className="text-2xl font-black tracking-tight">Khela<span className="text-blue-400">Hobe</span></span>
             </Link>
             <p className="mt-5 text-sm leading-7 text-slate-400">A connected platform for discovering sports venues, managing playing spaces, and making booking requests easier.</p>
