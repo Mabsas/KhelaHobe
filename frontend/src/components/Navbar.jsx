@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
-  Trophy,
   Menu,
   X,
   ArrowUpRight,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
+import khelahobeLogo from "../assets/khelahobe-logo.png";
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
