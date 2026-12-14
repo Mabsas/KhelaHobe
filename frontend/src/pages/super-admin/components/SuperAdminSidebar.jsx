@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Star,
+  Settings,
   LogOut,
   Trophy,
   ChevronLeft,
@@ -38,6 +39,7 @@ const navigation = [
       { label: "Area Requests", path: "/super-admin/area-requests", icon: ClipboardCheck },
       { label: "Activity Requests", path: "/super-admin/activity-requests", icon: ClipboardList },
       { label: "Review Moderation", path: "/super-admin/reviews", icon: Star },
+      { label: "Settings", path: "/super-admin/settings", icon: Settings },
     ],
   },
 ];
