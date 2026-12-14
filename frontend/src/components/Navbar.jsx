@@ -39,14 +39,14 @@ function Navbar() {
       : "text-slate-600 hover:text-blue-600"
     }`;
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     setMobileMenuOpen(false);
+    await logout();
     navigate("/", { replace: true });
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 kh-glass-header">
       <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
 
         {/* Brand */}
@@ -84,12 +84,12 @@ function Navbar() {
               </NavLink>
             ))}
 
-            <a
-              href="/#activities"
+            <Link
+              to="/activities"
               className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
             >
               Activities
-            </a>
+            </Link>
           </div>
         )}
 
@@ -195,13 +195,13 @@ function Navbar() {
                   </NavLink>
                 ))}
 
-                <a
-                  href="/#activities"
+                <Link
+                  to="/activities"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-sm font-semibold text-slate-600"
                 >
                   Activities
-                </a>
+                </Link>
               </>
             )}
 

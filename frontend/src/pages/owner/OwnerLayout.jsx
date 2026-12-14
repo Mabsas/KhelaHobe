@@ -1,9 +1,10 @@
 
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import OwnerSidebar from "./components/OwnerSidebar";
 import OwnerHeader from "./components/OwnerHeader";
+import PageTransition from "../../components/PageTransition";
 
 const pageDetails = {
   "/owner/dashboard": {
@@ -42,6 +43,7 @@ const OwnerLayout = () => {
   const { user } = useAuth();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const currentPage = pageDetails[location.pathname] || {
     title: "Owner Portal",
@@ -53,27 +55,29 @@ const OwnerLayout = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-slate-50">
+    <div className="h-dvh overflow-hidden bg-slate-50">
       {/* Fixed Sidebar */}
       <OwnerSidebar
+        mobileOpen={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
         collapsed={sidebarCollapsed}
         onToggle={toggleSidebar}
       />
 
+      {mobileSidebarOpen && <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" />}
+
       {/* Main Content */}
-      <div
-        className={`flex h-full min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out ${
-          sidebarCollapsed ? "ml-[80px]" : "ml-[260px]"
-        }`}
-      >
+      <div className={`flex h-dvh min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
+
         <OwnerHeader
           title={currentPage.title}
           description={currentPage.description}
           userName={user?.name || "Owner"}
+          onMenuClick={() => setMobileSidebarOpen(true)}
         />
 
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <PageTransition />
         </main>
       </div>
     </div>

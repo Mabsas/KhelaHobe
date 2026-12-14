@@ -1,12 +1,16 @@
 import {
   createActivity,
   getAllActivities,
-  updateActivity
+  getSuperAdminActivities,
+  updateActivity,
+  deleteActivity
 } from "../services/activityService.js";
 
 import {
   validateCreateActivity,
-  validateUpdateActivity
+  validateGetSuperAdminActivitiesQuery,
+  validateUpdateActivity,
+  validateActivityId
 } from "../validators/activityValidator.js";
 
 const createActivityController = async (req, res, next) => {
@@ -62,21 +66,66 @@ const getAllActivitiesController = async (req, res, next) => {
   }
 };
 
+const getSuperAdminActivitiesController = async (req, res, next) => {
+  try {
+    const { isValid, errors, value } =
+      validateGetSuperAdminActivitiesQuery(req.query);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const data = await getSuperAdminActivities(value);
+
+    res.status(200).json({
+      success: true,
+      message: "Activities retrieved successfully",
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteActivityController = async (req, res, next) => {
+  try {
+    const { activityId } = req.params;
+    const { isValid, errors } = validateActivityId(activityId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const activity = await deleteActivity(activityId);
+
+    res.status(200).json({
+      success: true,
+      message: "Activity deleted successfully",
+      activity
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const updateActivityController = async (req, res, next) => {
   try {
     const { activityId } = req.params;
     const { name } = req.body;
 
     // 1. Validate Activity ID
-    if (
-      !activityId ||
-      !Number.isInteger(Number(activityId)) ||
-      Number(activityId) <= 0
-    ) {
-      const error = new Error(
-        "Activity ID must be a positive integer"
-      );
+    const idValidation = validateActivityId(activityId);
+
+    if (!idValidation.isValid) {
+      const error = new Error("Validation failed");
       error.statusCode = 400;
+      error.errors = idValidation.errors;
       throw error;
     }
 
@@ -112,5 +161,7 @@ const updateActivityController = async (req, res, next) => {
 export {
   createActivityController,
   getAllActivitiesController,
-  updateActivityController
+  getSuperAdminActivitiesController,
+  updateActivityController,
+  deleteActivityController
 };

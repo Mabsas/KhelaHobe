@@ -6,7 +6,9 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 import {
   createActivityController,
   getAllActivitiesController,
-  updateActivityController
+  getSuperAdminActivitiesController,
+  updateActivityController,
+  deleteActivityController
 } from "../controllers/activityController.js";
 
 const router = express.Router();
@@ -22,7 +24,14 @@ router.get(
   "/activities",
   authenticateUser,
   authorizeRoles("SUPER_ADMIN"),
-  getAllActivitiesController
+  getSuperAdminActivitiesController
+);
+
+router.delete(
+  "/activities/:activityId",
+  authenticateUser,
+  authorizeRoles("SUPER_ADMIN"),
+  deleteActivityController
 );
 
 router.patch(

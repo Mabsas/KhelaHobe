@@ -86,22 +86,20 @@ const navigation = [
     },
 ];
 
-const OwnerSidebar = ({ collapsed, onToggle }) => {
+const OwnerSidebar = ({ collapsed, onToggle, mobileOpen, onClose }) => {
     const [settingsOpen, setSettingsOpen] = useState(false);
 
     const { logout } = useAuth();
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-        logout();
+    const handleLogout = async () => {
+        await logout();
         navigate("/", { replace: true });
     };
 
     return (
         <aside
-            className={`fixed left-0 top-0 z-40 isolate flex h-screen flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 ${
-                collapsed ? "w-[80px]" : "w-[260px]"
-            }`}
+            className={`fixed left-0 top-0 z-50 isolate flex h-dvh flex-col overflow-visible bg-[linear-gradient(155deg,#101B3B_0%,#172554_48%,#263B73_100%)] transition-all duration-300 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[80px]" : "lg:w-[260px]"} w-[min(280px,85vw)]` }
         >
             {/* Decorative gradient glows */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -144,10 +142,10 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
             {/* Sidebar toggle */}
             <button
                 type="button"
-                onClick={onToggle}
+                onClick={() => { if (window.matchMedia("(min-width: 1024px)").matches) onToggle(); else onClose(); }}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="absolute right-0 top-1/2 z-50 flex h-8 w-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white"
+                className={`absolute right-0 top-1/2 z-50 ${mobileOpen ? "flex" : "hidden"} h-8 w-8 lg:flex -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1B2B55] text-slate-200 shadow-lg transition hover:border-white/40 hover:bg-[#30477D] hover:text-white` }
             >
                 {collapsed ? (
                     <ChevronRight size={16} />
@@ -175,6 +173,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                                         <NavLink
                                             key={item.path}
                                             to={item.path}
+                                            onClick={onClose}
                                             title={collapsed ? item.label : undefined}
                                             className={({ isActive }) =>
                                                 `group flex items-center rounded-xl border py-3 text-[13px] font-semibold transition-all duration-200 ${
@@ -260,6 +259,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
                         <div className="ml-4 mt-2 space-y-1 border-l border-white/20 pl-3">
                             <NavLink
                                 to="/owner/settings"
+                                onClick={onClose}
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                                         isActive
@@ -274,6 +274,7 @@ const OwnerSidebar = ({ collapsed, onToggle }) => {
 
                             <NavLink
                                 to="/owner/change-password"
+                                onClick={onClose}
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                                         isActive

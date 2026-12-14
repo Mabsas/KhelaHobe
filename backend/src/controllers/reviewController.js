@@ -3,7 +3,8 @@ import {
   validateReviewId,
   validateVenueId,
   validateCreateReview,
-  validateUpdateReview
+  validateUpdateReview,
+  validateGetReviewsForModerationQuery
 } from "../validators/reviewValidator.js";
 
 import {
@@ -190,12 +191,22 @@ export const deleteCustomerReviewController = async (req, res, next) => {
 // Super Admin: get all reviews, including hidden reviews.
 export const getReviewsForModerationController = async (req, res, next) => {
   try {
-    const reviews = await getReviewsForModeration();
+    const validation = validateGetReviewsForModerationQuery(req.query);
+
+    if (!validation.isValid) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid review filters",
+        errors: validation.errors
+      });
+    }
+
+    const result = await getReviewsForModeration(validation.data);
 
     return res.status(200).json({
       success: true,
       message: "Reviews retrieved successfully",
-      data: reviews
+      data: result
     });
   } catch (error) {
     next(error);

@@ -220,6 +220,70 @@ const changeCurrentUserPassword = async (
   );
 };
 
+// Change the authenticated user's email after confirming their password.
+const updateCurrentUserEmail = async (userId, newEmail, currentPassword) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const userResult = await client.query(
+      "SELECT password_hash FROM users WHERE id = $1 FOR UPDATE",
+      [userId]
+    );
+
+    if (userResult.rows.length === 0) {
+      const error = new Error("User not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      currentPassword,
+      userResult.rows[0].password_hash
+    );
+
+    if (!passwordMatches) {
+      const error = new Error("Current password is incorrect");
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const normalizedEmail = newEmail.trim().toLowerCase();
+    const duplicate = await client.query(
+      "SELECT id FROM users WHERE LOWER(email) = $1 AND id <> $2",
+      [normalizedEmail, userId]
+    );
+
+    if (duplicate.rows.length > 0) {
+      const error = new Error("This email address is already in use");
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updated = await client.query(
+      `UPDATE users
+       SET email = $1, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2
+       RETURNING id, name, email, phone, role, status, created_at, updated_at`,
+      [normalizedEmail, userId]
+    );
+
+    await client.query("COMMIT");
+    return updated.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505") {
+      const conflict = new Error("This email address is already in use");
+      conflict.statusCode = 409;
+      throw conflict;
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 // *Deactivate current user account*
 
 const deactivateCurrentUser = async (userId, currentPassword) => {
@@ -350,6 +414,7 @@ export {
   loginUser,
   getCurrentUser,
   updateCurrentUserName,
+  updateCurrentUserEmail,
   changeCurrentUserPassword,
   deactivateCurrentUser,
   reactivateUser

@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { SessionLoadingScreen } from "../components/LoadingState";
 
 function GuestRoute() {
   const { user, authLoading } = useAuth();
@@ -7,7 +8,7 @@ function GuestRoute() {
   const dashboardPath = {
     CUSTOMER: "/customer/dashboard",
     OWNER: "/owner/dashboard",
-    SUPER_ADMIN: "/admin/dashboard",
+    SUPER_ADMIN: "/super-admin/dashboard",
   };
 
   if (authLoading) {

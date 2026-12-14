@@ -15,7 +15,10 @@ import {
   CreditCard,
 } from "lucide-react";
 
+import { createPortal } from "react-dom";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
+import { useNotification } from "../../../context/NotificationContext";
 
 const statusStyles = {
   PENDING: "bg-amber-50 text-amber-700 ring-amber-200",
@@ -106,7 +109,7 @@ const OwnerBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
-  const [notice, setNotice] = useState("");
+  const { notify } = useNotification();
   const [pendingPaymentAction, setPendingPaymentAction] = useState(null);
 
   const fetchData = useCallback(async () => {
@@ -198,30 +201,26 @@ const OwnerBookings = () => {
 
     try {
       setActionId(booking.id);
-      setNotice("");
       setPendingPaymentAction(null);
 
       if (isVerify) {
         await ownerService.verifyBookingPayment(booking.id);
 
-        setNotice(
-          `Booking #KH-${booking.id} payment verified successfully.`
-        );
+        notify(`Booking #KH-${booking.id} payment verified successfully.`, "success");
       } else {
         await ownerService.rejectBookingPayment(booking.id);
 
-        setNotice(
-          `Booking #KH-${booking.id} payment rejected.`
-        );
+        notify(`Booking #KH-${booking.id} payment rejected.`, "success");
       }
 
       await fetchData();
     } catch (err) {
       console.error("Booking payment action failed:", err);
 
-      setNotice(
+      notify(
         err.response?.data?.message ||
-        "The payment action could not be completed."
+        "The payment action could not be completed.",
+        "error"
       );
     } finally {
       setActionId(null);
@@ -370,23 +369,6 @@ const OwnerBookings = () => {
             </div>
           </div>
 
-          {/* Notification */}
-          {notice && (
-            <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3.5 text-sm text-indigo-700 sm:mx-8">
-              <AlertCircle size={18} className="mt-0.5 shrink-0" />
-
-              <p className="flex-1">{notice}</p>
-
-              <button
-                onClick={() => setNotice("")}
-                className="text-lg font-semibold leading-none text-indigo-400 hover:text-indigo-700"
-                aria-label="Dismiss notification"
-              >
-                ×
-              </button>
-            </div>
-          )}
-
           {/* Error state */}
           {error ? (
             <div className="px-6 py-20 text-center">
@@ -411,15 +393,9 @@ const OwnerBookings = () => {
               </button>
             </div>
           ) : loading ? (
-            <div className="px-6 py-24 text-center">
-              <RefreshCw
-                size={25}
-                className="mx-auto animate-spin text-indigo-500"
-              />
-
-              <p className="mt-4 text-sm font-medium text-slate-500">
-                Loading your bookings...
-              </p>
+            <div className="space-y-3 p-5" role="status" aria-label="Loading bookings">
+              <div className="grid grid-cols-5 gap-4 px-3 pb-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-3 w-full" />)}</div>
+              {[1, 2, 3, 4, 5].map((item) => <div key={item} className="grid grid-cols-5 items-center gap-4 rounded-xl border border-slate-100 p-4"><div className="col-span-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="mt-2 h-3 w-1/2" /></div><Skeleton className="h-4 w-2/3" /><Skeleton className="h-6 w-20 rounded-full" /><Skeleton className="h-8 w-16 rounded-lg" /></div>)}
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="px-6 py-24 text-center">
@@ -627,7 +603,7 @@ const OwnerBookings = () => {
         </section>
       </div>
 
-      {pendingPaymentAction && (
+      {pendingPaymentAction && createPortal(
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="p-6">
@@ -692,7 +668,8 @@ const OwnerBookings = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

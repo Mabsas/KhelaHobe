@@ -6,10 +6,10 @@ import {
   CalendarDays,
   Clock3,
   ArrowUpRight,
-  Loader2,
 } from "lucide-react";
 
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 
 const statConfig = [
   {
@@ -159,14 +159,7 @@ const OverviewStats = () => {
                 </p>
 
                 <h4 className="mt-2 flex items-center gap-2 text-3xl font-bold tracking-tight text-slate-900">
-                  {loading ? (
-                    <Loader2
-                      size={23}
-                      className="animate-spin text-slate-400"
-                    />
-                  ) : (
-                    stats[stat.key]
-                  )}
+                  {loading ? <Skeleton className="h-8 w-16" /> : stats[stat.key]}
                 </h4>
 
                 <p className="mt-2 text-xs text-slate-400">

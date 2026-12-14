@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -358,7 +359,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
     };
 
 
-    return (
+    return createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
             <div className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
                 <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
@@ -551,8 +552,8 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                     </div>
                 </div>
             )}
-        </div>
-
+        </div>,
+        document.body
     );
 }
 
@@ -646,7 +647,7 @@ function AddResourceModal({
         await onSubmit(targetVenueId, payload);
     };
 
-    return (
+    return createPortal(
         <AnimatePresence>
             <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
                 <motion.div
@@ -850,7 +851,8 @@ function AddResourceModal({
                     </form>
                 </motion.div>
             </div>
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }
 
@@ -933,7 +935,7 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
         await onSubmit(resource, payload);
     };
 
-    return (
+    return createPortal(
         <AnimatePresence>
             <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
                 <motion.div
@@ -1081,7 +1083,8 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
                     </form>
                 </motion.div>
             </div>
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }
 
@@ -1204,7 +1207,7 @@ function ManageGamesModal({ resource, onClose, onAssignedGamesChange, }) {
         }
     };
 
-    return (
+    return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
             <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.97 }}
@@ -1409,7 +1412,8 @@ function ManageGamesModal({ resource, onClose, onAssignedGamesChange, }) {
                     </div>
                 </div>
             </motion.div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

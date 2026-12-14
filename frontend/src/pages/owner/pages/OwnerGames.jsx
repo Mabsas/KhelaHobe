@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Gamepad2,
@@ -15,6 +16,7 @@ import {
   Layers3,
 } from "lucide-react";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 
 const emptyForm = {
   name: "",
@@ -407,7 +409,8 @@ const OwnerGames = () => {
       </div>
 
       {/* Create / Edit modal */}
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {modalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
             <motion.div
@@ -503,10 +506,13 @@ const OwnerGames = () => {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* Delete confirmation modal */}
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {deleteGame && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
             <motion.div
@@ -557,7 +563,9 @@ const OwnerGames = () => {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };

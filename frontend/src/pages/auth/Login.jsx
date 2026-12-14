@@ -61,15 +61,15 @@ function Login() {
       const redirectTo = location.state?.from?.pathname;
 
       if (redirectTo) {
-        navigate(redirectTo, { replace: true });
+        navigate(redirectTo, { replace: true, viewTransition: true });
       } else if (loggedInUser.role === "OWNER") {
-        navigate("/owner/dashboard", { replace: true });
+        navigate("/owner/dashboard", { replace: true, viewTransition: true });
       } else if (loggedInUser.role === "CUSTOMER") {
-        navigate("/customer/dashboard", { replace: true });
+        navigate("/customer/dashboard", { replace: true, viewTransition: true });
       } else if (loggedInUser.role === "SUPER_ADMIN") {
-        navigate("/admin/dashboard", { replace: true });
+        navigate("/super-admin/dashboard", { replace: true, viewTransition: true });
       } else {
-        navigate("/", { replace: true });
+        navigate("/", { replace: true, viewTransition: true });
       }
     } catch (err) {
       setError(

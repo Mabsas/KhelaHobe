@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import {
     Bell,
+    Menu,
     CheckCircle2,
     Clock3,
     MapPin,
@@ -15,7 +16,7 @@ import api from "../../../services/api";
 
 const READ_KEY = "khelahobe_owner_read_notifications";
 
-const OwnerHeader = ({ userName = "Venue Owner" }) => {
+const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     const [notifications, setNotifications] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -163,7 +164,8 @@ const OwnerHeader = ({ userName = "Venue Owner" }) => {
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-end border-b border-slate-200 bg-white/95 px-6 backdrop-blur-xl lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 kh-glass-header px-4 sm:px-6 lg:justify-end lg:px-10">
+            <button type="button" onClick={onMenuClick} aria-label="Open navigation menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"><Menu size={21} /></button>
             <div className="flex items-center gap-3">
 
                 {/* Notification button and panel */}

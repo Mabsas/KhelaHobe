@@ -1,4 +1,3 @@
-
 import pool from "../db/pool.js";
 import normalizeName from "../utils/normalizeName.js";
 
@@ -9,35 +8,100 @@ const createError = (message, statusCode) => {
   return error;
 };
 
-// 1. Get Activity Requests by status.
-const getActivityRequests = async (status) => {
-  let query = `
-    SELECT
-      id,
-      requested_by,
-      category_id,
-      requested_name,
-      verification_description,
-      approved_name,
-      status,
-      rejection_reason,
-      created_at,
-      updated_at
-    FROM activity_requests
-  `;
-
+// 1. Get Activity Requests with filtering, search, sorting, and pagination.
+const getActivityRequests = async ({
+  status,
+  page,
+  limit,
+  search,
+  categoryId,
+  sortBy,
+  sortOrder
+}) => {
+  const conditions = [];
   const values = [];
 
+  const addCondition = (sql, value) => {
+    values.push(value);
+    conditions.push(sql.replace("?", `$${values.length}`));
+  };
+
   if (status !== "ALL") {
-    query += ` WHERE status = $1`;
-    values.push(status);
+    addCondition("ar.status = ?", status);
   }
 
-  query += ` ORDER BY created_at DESC`;
+  if (categoryId !== undefined) {
+    addCondition("ar.category_id = ?", categoryId);
+  }
 
-  const result = await pool.query(query, values);
+  if (search) {
+    values.push(`%${search}%`);
+    const placeholder = `$${values.length}`;
+    conditions.push(`(
+      ar.requested_name ILIKE ${placeholder}
+      OR u.name ILIKE ${placeholder}
+      OR u.email ILIKE ${placeholder}
+    )`);
+  }
 
-  return result.rows;
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total_requests
+      FROM activity_requests ar
+      JOIN users u ON u.id = ar.requested_by
+      JOIN categories c ON c.id = ar.category_id
+      ${whereClause}
+    `,
+    values
+  );
+
+  const totalRequests = countResult.rows[0].total_requests;
+  const offset = (page - 1) * limit;
+  const dataValues = [...values, limit, offset];
+  const limitPlaceholder = `$${values.length + 1}`;
+  const offsetPlaceholder = `$${values.length + 2}`;
+
+  const result = await pool.query(
+    `
+      SELECT
+        ar.id,
+        ar.requested_by,
+        u.name AS owner_name,
+        u.email AS owner_email,
+        u.phone AS owner_phone,
+        ar.category_id,
+        c.name AS category_name,
+        ar.requested_name,
+        ar.verification_description,
+        ar.approved_name,
+        ar.status,
+        ar.rejection_reason,
+        ar.created_at,
+        ar.updated_at
+      FROM activity_requests ar
+      JOIN users u ON u.id = ar.requested_by
+      JOIN categories c ON c.id = ar.category_id
+      ${whereClause}
+      ORDER BY ar.${sortBy} ${sortOrder}, ar.id DESC
+      LIMIT ${limitPlaceholder}
+      OFFSET ${offsetPlaceholder}
+    `,
+    dataValues
+  );
+
+  return {
+    activityRequests: result.rows,
+    pagination: {
+      page,
+      limit,
+      totalRequests,
+      totalPages: Math.ceil(totalRequests / limit)
+    }
+  };
 };
 
 // 2. Approve an Activity Request.
@@ -50,8 +114,6 @@ const approveActivityRequest = async ({
   try {
     await client.query("BEGIN");
 
-    // Lock the request so another operation cannot
-    // approve or reject it simultaneously.
     const requestResult = await client.query(
       `
         SELECT
@@ -79,8 +141,6 @@ const approveActivityRequest = async ({
       );
     }
 
-    // Use the standardized name if provided.
-    // Otherwise, use the originally requested name.
     const finalName =
       approvedName !== undefined
         ? approvedName.trim()
@@ -88,8 +148,6 @@ const approveActivityRequest = async ({
 
     const normalizedName = normalizeName(finalName);
 
-    // Check for duplicate official Activities
-    // within the same Category.
     const existingActivity = await client.query(
       `
         SELECT id
@@ -107,7 +165,6 @@ const approveActivityRequest = async ({
       );
     }
 
-    // Create the official Activity.
     const activityResult = await client.query(
       `
         INSERT INTO activities (
@@ -122,16 +179,11 @@ const approveActivityRequest = async ({
           created_at,
           updated_at
       `,
-      [
-        activityRequest.category_id,
-        finalName
-      ]
+      [activityRequest.category_id, finalName]
     );
 
     const activity = activityResult.rows[0];
 
-    // Automatically link every associated Venue draft
-    // to the newly created official Activity.
     const updatedVenues = await client.query(
       `
         UPDATE venues
@@ -143,13 +195,9 @@ const approveActivityRequest = async ({
           AND status = 'DRAFT'
         RETURNING id
       `,
-      [
-        activity.id,
-        requestId
-      ]
+      [activity.id, requestId]
     );
 
-    // Mark the Activity Request as approved.
     const updatedRequest = await client.query(
       `
         UPDATE activity_requests
@@ -160,10 +208,7 @@ const approveActivityRequest = async ({
         WHERE id = $2
         RETURNING *
       `,
-      [
-        finalName,
-        requestId
-      ]
+      [finalName, requestId]
     );
 
     await client.query("COMMIT");
@@ -173,11 +218,17 @@ const approveActivityRequest = async ({
       activityRequest: updatedRequest.rows[0],
       updatedVenueCount: updatedVenues.rowCount
     };
-
   } catch (error) {
     await client.query("ROLLBACK");
-    throw error;
 
+    if (error.code === "23505") {
+      throw createError(
+        "Activity already exists under this category",
+        409
+      );
+    }
+
+    throw error;
   } finally {
     client.release();
   }
@@ -214,8 +265,6 @@ const rejectActivityRequest = async ({
       );
     }
 
-    // Reject the request.
-    // Any Venue drafts linked to it remain unchanged.
     const result = await client.query(
       `
         UPDATE activity_requests
@@ -226,20 +275,14 @@ const rejectActivityRequest = async ({
         WHERE id = $2
         RETURNING *
       `,
-      [
-        rejectionReason.trim(),
-        requestId
-      ]
+      [rejectionReason.trim(), requestId]
     );
 
     await client.query("COMMIT");
-
     return result.rows[0];
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-
   } finally {
     client.release();
   }

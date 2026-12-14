@@ -1,8 +1,25 @@
-import { suspendUser,
-         reactivateUser,
-         getAllUsers
- } from "../services/superAdminService.js";
-import { validateUserId } from "../validators/superAdminValidator.js";
+import {
+  getDashboardStatistics,
+  suspendUser,
+  reactivateUser,
+  getAllUsers,
+  getUserDetails
+} from "../services/superAdminService.js";
+import { validateUserId, validateGetAllUsersQuery } from "../validators/superAdminValidator.js";
+
+const getDashboardStatisticsController = async (req, res, next) => {
+  try {
+    const statistics = await getDashboardStatistics();
+
+    return res.status(200).json({
+      success: true,
+      message: "Dashboard statistics retrieved successfully",
+      data: statistics
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 const suspendUserAccount = async (req, res, next) => {
   try {
@@ -53,14 +70,46 @@ const reactivateUserAccount = async (req, res, next) => {
   }
 };
 
+const getUserDetailsController = async (req, res, next) => {
+  try {
+    const { isValid, errors } = validateUserId(req.params.userId);
+
+    if (!isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const result = await getUserDetails(req.params.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "User details retrieved successfully",
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getAllUsersAccount = async (req, res, next) => {
   try {
-    const users = await getAllUsers();
+    const { isValid, errors, value } = validateGetAllUsersQuery(req.query);
+
+    if (!isValid) {
+      const error = new Error("Invalid user list query parameters");
+      error.statusCode = 400;
+      error.errors = errors;
+      throw error;
+    }
+
+    const result = await getAllUsers(value);
 
     res.status(200).json({
       success: true,
       message: "Users retrieved successfully",
-      users
+      data: result
     });
   } catch (error) {
     next(error);
@@ -68,7 +117,9 @@ const getAllUsersAccount = async (req, res, next) => {
 };
 
 export {
+  getDashboardStatisticsController,
   suspendUserAccount,
   reactivateUserAccount,
-  getAllUsersAccount
+  getAllUsersAccount,
+  getUserDetailsController
 };

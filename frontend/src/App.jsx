@@ -1,13 +1,16 @@
 
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
+import Activities from "./pages/Activities";
 import VenueDetails from "./pages/customer/VenueDetails";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
+import PageTransition from "./components/PageTransition";
+import LogoutTransition from "./components/LogoutTransition";
 
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import OwnerVenues from "./pages/owner/pages/OwnerVenues";
@@ -30,6 +33,16 @@ import CustomerBookingDetails from "./pages/customer/CustomerBookingDetails";
 import CustomerReviews from "./pages/customer/CustomerReviews";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerChangePassword from "./pages/customer/CustomerChangePassword";
+import SuperAdminLayout from "./pages/super-admin/SuperAdminLayout";
+import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard";
+import SuperAdminUsers from "./pages/super-admin/SuperAdminUsers";
+import SuperAdminVenues from "./pages/super-admin/SuperAdminVenues";
+import SuperAdminActivities from "./pages/super-admin/SuperAdminActivities";
+import SuperAdminAreas from "./pages/super-admin/SuperAdminAreas";
+import SuperAdminAreaRequests from "./pages/super-admin/SuperAdminAreaRequests";
+import SuperAdminActivityRequests from "./pages/super-admin/SuperAdminActivityRequests";
+import SuperAdminReviews from "./pages/super-admin/SuperAdminReviews";
+import SuperAdminSettings from "./pages/super-admin/SuperAdminSettings";
 
 function NotFound() {
   return (
@@ -42,20 +55,22 @@ function NotFound() {
 }
 
 function App() {
-  const location = useLocation();
-
   return (
-    <div className="kh-page-transition">
+    <div className="min-w-0">
+      <LogoutTransition />
       <Routes>
-        {/* Public marketplace pages — guests only */}
-        <Route element={<GuestRoute />}>
+        {/* Public marketplace pages — accessible to guests and signed-in users */}
+        <Route element={<PageTransition />}>
           <Route path="/" element={<Home />} />
+          <Route path="/activities" element={<Activities />} />
           <Route path="/venues" element={<Venues />} />
           <Route path="/venues/:venueId" element={<VenueDetails />} />
 
-          {/* Guest-only authentication pages */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          {/* Authentication pages remain guest-only */}
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
         </Route>
 
         {/* Protected owner routes */}
@@ -96,6 +111,21 @@ function App() {
             />
 
             <Route path="reviews" element={<OwnerReviews />} />
+          </Route>
+        </Route>
+
+        {/* Protected Super Admin routes */}
+        <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN"]} />}>
+          <Route path="/super-admin" element={<SuperAdminLayout />}>
+            <Route path="dashboard" element={<SuperAdminDashboard />} />
+            <Route path="users" element={<SuperAdminUsers />} />
+            <Route path="venues" element={<SuperAdminVenues />} />
+            <Route path="activities" element={<SuperAdminActivities />} />
+            <Route path="areas" element={<SuperAdminAreas />} />
+            <Route path="area-requests" element={<SuperAdminAreaRequests />} />
+            <Route path="activity-requests" element={<SuperAdminActivityRequests />} />
+            <Route path="reviews" element={<SuperAdminReviews />} />
+            <Route path="settings" element={<SuperAdminSettings />} />
           </Route>
         </Route>
 

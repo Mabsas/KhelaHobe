@@ -41,27 +41,36 @@ const createActivity = async ({
   }
 
   // 3. Create the Activity
-  const result = await pool.query(
-    `
-      INSERT INTO activities (
-        category_id,
-        name
-      )
-      VALUES ($1, $2)
-      RETURNING
-        id,
-        category_id,
-        name,
-        created_at,
-        updated_at
-    `,
-    [
-      categoryId,
-      name.trim()
-    ]
-  );
+  try {
+    const result = await pool.query(
+      `
+        INSERT INTO activities (
+          category_id,
+          name
+        )
+        VALUES ($1, $2)
+        RETURNING
+          id,
+          category_id,
+          name,
+          created_at,
+          updated_at
+      `,
+      [categoryId, name.trim()]
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflictError = new Error(
+        "Activity already exists under this category"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  }
 };
 
 const getAllActivities = async () => {
@@ -73,17 +82,164 @@ const getAllActivities = async () => {
         c.name AS category_name,
         a.name,
         a.created_at,
-        a.updated_at
+        a.updated_at,
+        COUNT(b.id)::int AS booking_count
       FROM activities a
       INNER JOIN categories c
         ON a.category_id = c.id
-      ORDER BY a.id ASC
+      LEFT JOIN venues v
+        ON v.activity_id = a.id
+      LEFT JOIN resources r
+        ON r.venue_id = v.id
+      LEFT JOIN bookings b
+        ON b.resource_id = r.id
+       AND b.status IN ('CONFIRMED', 'COMPLETED')
+      GROUP BY a.id, c.name
+      ORDER BY booking_count DESC, a.id ASC
     `
   );
 
   return result.rows;
 };
 
+
+const getSuperAdminActivities = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  categoryId,
+  sortBy = "name",
+  sortOrder = "ASC"
+}) => {
+  const conditions = [];
+  const values = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`(
+      a.name ILIKE $${values.length}
+      OR c.name ILIKE $${values.length}
+    )`);
+  }
+
+  if (categoryId) {
+    values.push(categoryId);
+    conditions.push(`a.category_id = $${values.length}`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const joins = `
+    FROM activities a
+    INNER JOIN categories c ON c.id = a.category_id
+  `;
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total_activities
+      ${joins}
+      ${whereClause}
+    `,
+    values
+  );
+
+  const sortColumns = {
+    name: "a.name",
+    created_at: "a.created_at",
+    updated_at: "a.updated_at"
+  };
+
+  const offset = (page - 1) * limit;
+  const listValues = [...values, limit, offset];
+
+  const result = await pool.query(
+    `
+      SELECT
+        a.id,
+        a.category_id,
+        c.name AS category_name,
+        a.name,
+        a.created_at,
+        a.updated_at
+      ${joins}
+      ${whereClause}
+      ORDER BY ${sortColumns[sortBy]} ${sortOrder}, a.id ASC
+      LIMIT $${values.length + 1}
+      OFFSET $${values.length + 2}
+    `,
+    listValues
+  );
+
+  const totalActivities = countResult.rows[0].total_activities;
+
+  return {
+    activities: result.rows,
+    pagination: {
+      page,
+      limit,
+      totalActivities,
+      totalPages: Math.ceil(totalActivities / limit)
+    }
+  };
+};
+
+const deleteActivity = async (activityId) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lock the activity row while checking references and deleting.
+    const activityResult = await client.query(
+      `SELECT id FROM activities WHERE id = $1 FOR UPDATE`,
+      [activityId]
+    );
+
+    if (activityResult.rows.length === 0) {
+      const error = new Error("Activity not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const venueResult = await client.query(
+      `SELECT id FROM venues WHERE activity_id = $1 LIMIT 1`,
+      [activityId]
+    );
+
+    if (venueResult.rows.length > 0) {
+      const error = new Error(
+        "Activity cannot be deleted because it is assigned to one or more venues"
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const deleteResult = await client.query(
+      `DELETE FROM activities WHERE id = $1 RETURNING id, name`,
+      [activityId]
+    );
+
+    await client.query("COMMIT");
+    return deleteResult.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    // Retain the database foreign-key constraint as a final safeguard.
+    if (error.code === "23503") {
+      const conflictError = new Error(
+        "Activity cannot be deleted because it is referenced by another record"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+};
 
 const updateActivity = async ({
   activityId,
@@ -129,30 +285,41 @@ const updateActivity = async ({
   }
 
   // 3. Update the Activity
-  const result = await pool.query(
-    `
-      UPDATE activities
-      SET name = $1,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = $2
-      RETURNING
-        id,
-        category_id,
-        name,
-        created_at,
-        updated_at
-    `,
-    [
-      name.trim(),
-      activityId
-    ]
-  );
+  try {
+    const result = await pool.query(
+      `
+        UPDATE activities
+        SET name = $1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+        RETURNING
+          id,
+          category_id,
+          name,
+          created_at,
+          updated_at
+      `,
+      [name.trim(), activityId]
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflictError = new Error(
+        "Activity already exists under this category"
+      );
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
+    throw error;
+  }
 };
 
 export {
   createActivity,
   getAllActivities,
-  updateActivity
+  getSuperAdminActivities,
+  updateActivity,
+  deleteActivity
 };

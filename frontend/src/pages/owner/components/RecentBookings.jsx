@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 
 const statusStyles = {
   PENDING: "bg-amber-50 text-amber-700 ring-amber-200",
@@ -131,14 +132,11 @@ const RecentBookings = () => {
 
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr>
-                <td
-                  colSpan="5"
-                  className="px-6 py-10 text-center text-sm text-slate-400"
-                >
-                  Loading recent bookings...
-                </td>
-              </tr>
+              Array.from({ length: 4 }, (_, index) => (
+                <tr key={index}>
+                  <td colSpan="5" className="px-6 py-4"><Skeleton className="h-4 w-full" /><Skeleton className="mt-2 h-3 w-2/3" /></td>
+                </tr>
+              ))
             ) : error ? (
               <tr>
                 <td

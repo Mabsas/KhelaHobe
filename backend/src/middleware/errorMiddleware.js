@@ -1,11 +1,28 @@
 const errorMiddleware = (error, req, res, next) => {
-  console.error("Error:", error.message);
+  const requestedStatusCode = Number(error.statusCode);
+  const statusCode =
+    Number.isInteger(requestedStatusCode) &&
+    requestedStatusCode >= 400 &&
+    requestedStatusCode < 500
+      ? requestedStatusCode
+      : 500;
 
-  const statusCode = error.statusCode || 500;
+  if (statusCode === 500) {
+    // Keep detailed diagnostics in server logs, not in the API response.
+    console.error("Internal server error:", error);
 
-  res.status(statusCode).json({
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      errors: null
+    });
+  }
+
+  console.error("Request error:", error.message);
+
+  return res.status(statusCode).json({
     success: false,
-    message: error.message || "Internal server error",
+    message: error.message || "Request failed",
     errors: error.errors || null
   });
 };

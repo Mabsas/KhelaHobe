@@ -8,6 +8,7 @@ import {
     Loader2,
 } from "lucide-react";
 import api from "../../services/api";
+import { Skeleton } from "../../components/LoadingState";
 import { useAuth } from "../../context/AuthContext";
 
 const CustomerSettings = () => {
@@ -108,11 +109,15 @@ const CustomerSettings = () => {
 
     if (loading) {
         return (
-            <div className="flex min-h-[400px] items-center justify-center">
-                <Loader2
-                    className="animate-spin text-indigo-600"
-                    size={28}
-                />
+            <div className="mx-auto max-w-5xl space-y-7 px-6 py-8 lg:px-8" role="status" aria-label="Loading account settings">
+                <div><Skeleton className="h-7 w-48" /><Skeleton className="mt-2 h-4 w-72 max-w-full" /></div>
+                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="border-b border-slate-100 px-6 py-5"><Skeleton className="h-6 w-52" /><Skeleton className="mt-2 h-3 w-64 max-w-full" /></div>
+                    <div className="space-y-6 p-6">
+                        {[1, 2, 3].map((item) => <div key={item}><Skeleton className="mb-2 h-4 w-28" /><Skeleton className="h-12 w-full rounded-xl" /></div>)}
+                        <div className="flex justify-end border-t border-slate-100 pt-5"><Skeleton className="h-11 w-36 rounded-xl" /></div>
+                    </div>
+                </section>
             </div>
         );
     }

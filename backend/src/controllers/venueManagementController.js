@@ -27,12 +27,12 @@ const getVenuesController = async (req, res) => {
     });
   }
 
-  const venues = await getVenues(validation.status);
+  const result = await getVenues(validation.value);
 
   return res.status(200).json({
     success: true,
-    count: venues.length,
-    data: venues
+    message: "Venues retrieved successfully",
+    data: result
   });
 };
 

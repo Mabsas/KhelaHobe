@@ -52,6 +52,23 @@ app.use(
   })
 );
 
+// Lightweight API timing diagnostics. Slow requests are logged so production
+// latency can be traced to specific endpoints without logging request data.
+app.use((req, res, next) => {
+  const startedAt = process.hrtime.bigint();
+
+  res.on("finish", () => {
+    const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+    const log = durationMs >= 500 ? console.warn : console.info;
+
+    log(
+      `[API] ${req.method} ${req.path} ${res.statusCode} ${durationMs.toFixed(1)}ms`
+    );
+  });
+
+  next();
+});
+
 // Parse incoming JSON request bodies
 app.use(express.json());
 

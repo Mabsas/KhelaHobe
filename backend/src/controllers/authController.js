@@ -3,6 +3,7 @@ import {
   loginUser as loginUserService,
   getCurrentUser as getCurrentUserService,
   updateCurrentUserName as updateCurrentUserNameService,
+  updateCurrentUserEmail as updateCurrentUserEmailService,
   changeCurrentUserPassword as changeCurrentUserPasswordService,
   deactivateCurrentUser as deactivateCurrentUserService,
   reactivateUser
@@ -12,6 +13,7 @@ import {
   validateLoginInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
+  validateUpdateEmailInput,
   validateDeactivateAccountInput,
   validateReactivateAccountInput
 } from "../validators/authValidator.js";
@@ -154,6 +156,35 @@ const updateCurrentUserProfile = async (req, res, next) => {
   }
 };
 
+// Update the authenticated user's email address.
+const updateCurrentUserEmail = async (req, res, next) => {
+  try {
+    const validation = validateUpdateEmailInput(req.body);
+
+    if (!validation.isValid) {
+      const error = new Error("Validation failed");
+      error.statusCode = 400;
+      error.errors = validation.errors;
+      return next(error);
+    }
+
+    const { newEmail, currentPassword } = req.body;
+    const user = await updateCurrentUserEmailService(
+      req.user.userId,
+      newEmail,
+      currentPassword
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Email address updated successfully",
+      data: user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 //* Change current user's password
 
 const changeCurrentUserPassword = async (req, res, next) => {
@@ -277,6 +308,7 @@ export {
   loginUser,
   getCurrentUser,
   updateCurrentUserProfile,
+  updateCurrentUserEmail,
   changeCurrentUserPassword,
   deactivateCurrentUser,
   reactivateUserAccount

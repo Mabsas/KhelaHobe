@@ -1,72 +1,136 @@
 import pool from "../db/pool.js";
 
-// 1. Retrieve Venues by status.
-const getVenues = async (status) => {
-  let query = `
-    SELECT
-      v.id,
-      v.owner_id,
-      u.name AS owner_name,
-      u.email AS owner_email,
-
-      v.activity_id,
-      a.name AS activity_name,
-
-      v.area_id,
-      ar.name AS area_name,
-
-      d.id AS district_id,
-      d.name AS district_name,
-
-      dv.id AS division_id,
-      dv.name AS division_name,
-
-      v.name,
-      v.description,
-      v.full_address,
-      v.phone,
-      v.slot_duration_minutes,
-      v.status,
-      v.rejection_reason,
-      v.created_at,
-      v.updated_at
-
-    FROM venues v
-
-    INNER JOIN users u
-      ON u.id = v.owner_id
-
-    LEFT JOIN activities a
-      ON a.id = v.activity_id
-
-    LEFT JOIN areas ar
-      ON ar.id = v.area_id
-
-    LEFT JOIN districts d
-      ON d.id = ar.district_id
-
-    LEFT JOIN divisions dv
-      ON dv.id = d.division_id
-
-    WHERE v.status <> 'DRAFT'
-  `;
-
+// 1. Retrieve submitted/reviewed venues with pagination and filters.
+// Draft venues are intentionally excluded from every result and count.
+const getVenues = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  status = "PENDING_APPROVAL",
+  divisionId,
+  districtId,
+  areaId,
+  sortBy = "created_at",
+  sortOrder = "DESC"
+}) => {
+  const conditions = ["v.status <> 'DRAFT'"];
   const values = [];
 
   if (status !== "ALL") {
-    query += ` AND v.status = $1`;
     values.push(status);
+    conditions.push(`v.status = $${values.length}`);
   }
 
-  query += ` ORDER BY v.created_at DESC`;
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(`(
+      v.name ILIKE $${values.length}
+      OR u.name ILIKE $${values.length}
+      OR u.email ILIKE $${values.length}
+    )`);
+  }
 
-  const result = await pool.query(query, values);
+  if (divisionId) {
+    values.push(divisionId);
+    conditions.push(`dv.id = $${values.length}`);
+  }
 
-  return result.rows;
+  if (districtId) {
+    values.push(districtId);
+    conditions.push(`d.id = $${values.length}`);
+  }
+
+  if (areaId) {
+    values.push(areaId);
+    conditions.push(`ar.id = $${values.length}`);
+  }
+
+  const whereClause = `WHERE ${conditions.join(" AND ")}`;
+
+  const joins = `
+    FROM venues v
+    INNER JOIN users u ON u.id = v.owner_id
+    LEFT JOIN activities a ON a.id = v.activity_id
+    LEFT JOIN areas ar ON ar.id = v.area_id
+    LEFT JOIN districts d ON d.id = ar.district_id
+    LEFT JOIN divisions dv ON dv.id = d.division_id
+  `;
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*)::int AS total
+      ${joins}
+      ${whereClause}
+    `,
+    values
+  );
+
+  const totalVenues = countResult.rows[0].total;
+  const offset = (page - 1) * limit;
+
+  const sortColumns = {
+    name: "v.name",
+    created_at: "v.created_at",
+    updated_at: "v.updated_at"
+  };
+  const safeSortColumn = sortColumns[sortBy];
+
+  const listValues = [...values, limit, offset];
+
+  const venuesResult = await pool.query(
+    `
+      SELECT
+        v.id,
+        v.owner_id,
+        u.name AS owner_name,
+        u.email AS owner_email,
+
+        v.activity_id,
+        a.name AS activity_name,
+
+        v.area_id,
+        ar.name AS area_name,
+
+        d.id AS district_id,
+        d.name AS district_name,
+
+        dv.id AS division_id,
+        dv.name AS division_name,
+
+        v.name,
+        v.description,
+        v.full_address,
+        v.phone,
+        v.slot_duration_minutes,
+        v.status,
+        v.rejection_reason,
+        v.created_at,
+        v.updated_at
+
+      ${joins}
+      ${whereClause}
+
+      ORDER BY ${safeSortColumn} ${sortOrder}, v.id DESC
+      LIMIT $${values.length + 1}
+      OFFSET $${values.length + 2}
+    `,
+    listValues
+  );
+
+  return {
+    venues: venuesResult.rows,
+    pagination: {
+      page,
+      limit,
+      totalVenues,
+      totalPages: Math.ceil(totalVenues / limit)
+    }
+  };
 };
 
 
-// 2. Retrieve complete details of one Venue.
+// 2. Retrieve complete details of one Venue, including its owner,
+// uploaded image, selected facilities, and operating hours.
 const getVenueById = async (venueId) => {
   const result = await pool.query(
     `
@@ -75,6 +139,9 @@ const getVenueById = async (venueId) => {
         v.owner_id,
         u.name AS owner_name,
         u.email AS owner_email,
+        u.phone AS owner_phone,
+        u.role AS owner_role,
+        u.status AS owner_status,
 
         v.activity_id,
         a.name AS activity_name,
@@ -127,9 +194,63 @@ const getVenueById = async (venueId) => {
     throw error;
   }
 
-  return result.rows[0];
-};
+  const row = result.rows[0];
 
+  const [imagesResult, facilitiesResult, operatingHoursResult] =
+    await Promise.all([
+      pool.query(
+        `
+          SELECT id, image_url, storage_key, is_primary, created_at
+          FROM venue_images
+          WHERE venue_id = $1
+          ORDER BY is_primary DESC, id ASC
+        `,
+        [venueId]
+      ),
+      pool.query(
+        `
+          SELECT f.id, f.name, f.description
+          FROM facilities f
+          INNER JOIN venue_facilities vf
+            ON vf.facility_id = f.id
+          WHERE vf.venue_id = $1
+          ORDER BY f.name ASC
+        `,
+        [venueId]
+      ),
+      pool.query(
+        `
+          SELECT day_of_week, opening_time, closing_time
+          FROM operating_hours
+          WHERE venue_id = $1
+          ORDER BY day_of_week ASC
+        `,
+        [venueId]
+      )
+    ]);
+
+  const {
+    owner_phone,
+    owner_role,
+    owner_status,
+    ...venue
+  } = row;
+
+  return {
+    ...venue,
+    owner: {
+      id: venue.owner_id,
+      name: venue.owner_name,
+      email: venue.owner_email,
+      phone: owner_phone,
+      role: owner_role,
+      status: owner_status
+    },
+    images: imagesResult.rows,
+    facilities: facilitiesResult.rows,
+    operatingHours: operatingHoursResult.rows
+  };
+};
 
 const approveVenue = async (venueId) => {
   const client = await pool.connect();
@@ -137,7 +258,6 @@ const approveVenue = async (venueId) => {
   try {
     await client.query("BEGIN");
 
-    // Find and lock the Venue.
     const venueResult = await client.query(
       `
         SELECT id, status
@@ -157,16 +277,12 @@ const approveVenue = async (venueId) => {
 
     const venue = venueResult.rows[0];
 
-    // Only pending venues can be approved.
     if (venue.status !== "PENDING_APPROVAL") {
-      const error = new Error(
-        "Only pending venues can be approved"
-      );
+      const error = new Error("Only pending venues can be approved");
       error.statusCode = 409;
       throw error;
     }
 
-    // Update Venue status.
     const updatedResult = await client.query(
       `
         UPDATE venues
@@ -181,27 +297,22 @@ const approveVenue = async (venueId) => {
     );
 
     await client.query("COMMIT");
-
     return updatedResult.rows[0];
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-
   } finally {
     client.release();
   }
 };
 
 
-// Reject a Venue.
 const rejectVenue = async (venueId, rejectionReason) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // Find and lock the Venue.
     const venueResult = await client.query(
       `
         SELECT id, status
@@ -221,16 +332,12 @@ const rejectVenue = async (venueId, rejectionReason) => {
 
     const venue = venueResult.rows[0];
 
-    // Only pending venues can be rejected.
     if (venue.status !== "PENDING_APPROVAL") {
-      const error = new Error(
-        "Only pending venues can be rejected"
-      );
+      const error = new Error("Only pending venues can be rejected");
       error.statusCode = 409;
       throw error;
     }
 
-    // Update Venue status and rejection reason.
     const updatedResult = await client.query(
       `
         UPDATE venues
@@ -245,13 +352,10 @@ const rejectVenue = async (venueId, rejectionReason) => {
     );
 
     await client.query("COMMIT");
-
     return updatedResult.rows[0];
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-
   } finally {
     client.release();
   }
@@ -284,9 +388,7 @@ const suspendVenue = async (venueId) => {
     const venue = venueResult.rows[0];
 
     if (venue.status !== "APPROVED") {
-      const error = new Error(
-        "Only approved venues can be suspended"
-      );
+      const error = new Error("Only approved venues can be suspended");
       error.statusCode = 409;
       throw error;
     }
@@ -304,13 +406,10 @@ const suspendVenue = async (venueId) => {
     );
 
     await client.query("COMMIT");
-
     return updatedResult.rows[0];
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-
   } finally {
     client.release();
   }
@@ -343,9 +442,7 @@ const reactivateVenue = async (venueId) => {
     const venue = venueResult.rows[0];
 
     if (venue.status !== "SUSPENDED") {
-      const error = new Error(
-        "Only suspended venues can be reactivated"
-      );
+      const error = new Error("Only suspended venues can be reactivated");
       error.statusCode = 409;
       throw error;
     }
@@ -363,13 +460,10 @@ const reactivateVenue = async (venueId) => {
     );
 
     await client.query("COMMIT");
-
     return updatedResult.rows[0];
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-
   } finally {
     client.release();
   }
