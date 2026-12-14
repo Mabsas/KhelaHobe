@@ -206,3 +206,14 @@
 @media (prefers-reduced-motion: reduce) {
   .kh-sports-image { animation: none !important; }
 }
+
+
+@keyframes kh-loading-progress {
+  0% { transform: translateX(-110%); }
+  50% { transform: translateX(115%); }
+  100% { transform: translateX(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-loading-progress { animation: none !important; }
+}
