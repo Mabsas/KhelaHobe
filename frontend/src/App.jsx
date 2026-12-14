@@ -10,6 +10,7 @@ import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
 import PageTransition from "./components/PageTransition";
+import LogoutTransition from "./components/LogoutTransition";
 
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import OwnerVenues from "./pages/owner/pages/OwnerVenues";
@@ -55,6 +56,7 @@ function NotFound() {
 function App() {
   return (
     <div className="min-w-0">
+      <LogoutTransition />
       <Routes>
         {/* Public marketplace pages — accessible to guests and signed-in users */}
         <Route element={<PageTransition />}>
