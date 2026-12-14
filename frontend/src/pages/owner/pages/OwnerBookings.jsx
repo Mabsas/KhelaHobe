@@ -17,6 +17,7 @@ import {
 
 import { createPortal } from "react-dom";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 import { useNotification } from "../../../context/NotificationContext";
 
 const statusStyles = {
@@ -392,15 +393,9 @@ const OwnerBookings = () => {
               </button>
             </div>
           ) : loading ? (
-            <div className="px-6 py-24 text-center">
-              <RefreshCw
-                size={25}
-                className="mx-auto animate-spin text-indigo-500"
-              />
-
-              <p className="mt-4 text-sm font-medium text-slate-500">
-                Loading your bookings...
-              </p>
+            <div className="space-y-3 p-5" role="status" aria-label="Loading bookings">
+              <div className="grid grid-cols-5 gap-4 px-3 pb-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-3 w-full" />)}</div>
+              {[1, 2, 3, 4, 5].map((item) => <div key={item} className="grid grid-cols-5 items-center gap-4 rounded-xl border border-slate-100 p-4"><div className="col-span-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="mt-2 h-3 w-1/2" /></div><Skeleton className="h-4 w-2/3" /><Skeleton className="h-6 w-20 rounded-full" /><Skeleton className="h-8 w-16 rounded-lg" /></div>)}
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="px-6 py-24 text-center">
