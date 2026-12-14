@@ -75,9 +75,9 @@ const CustomerLayout = () => {
     .map((word) => word[0].toUpperCase())
     .join("");
 
-  const handleLogout = () => {
-    logout();
-    navigate("/", { replace: true, viewTransition: true });
+  const handleLogout = async () => {
+    await logout();
+    navigate("/", { replace: true });
   };
 
   const toggleSidebar = () => {
