@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Restore the user's session when the application loads.
   useEffect(() => {
@@ -55,8 +56,13 @@ export function AuthProvider({ children }) {
 
     const { user: loggedInUser, token } = response.data.data;
 
+    // Show the welcome transition before mounting the authenticated dashboard.
+    setIsLoggingIn(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 380));
+
     localStorage.setItem(TOKEN_KEY, token);
     setUser(loggedInUser);
+    setIsLoggingIn(false);
 
     return loggedInUser;
   };
@@ -114,6 +120,7 @@ export function AuthProvider({ children }) {
     register,
     logout,
     isLoggingOut,
+    isLoggingIn,
     updateUser,
   };
   return (
