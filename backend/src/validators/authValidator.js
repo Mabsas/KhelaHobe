@@ -168,6 +168,19 @@ const validateChangePasswordInput = (data) => {
   };
 };
 
+const validateUpdateEmailInput = ({ newEmail, currentPassword }) => {
+  const errors = {};
+  if (!newEmail || typeof newEmail !== "string") {
+    errors.newEmail = "New email address is required";
+  } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail.trim())) {
+    errors.newEmail = "Please provide a valid email address";
+  }
+  if (!currentPassword || typeof currentPassword !== "string") {
+    errors.currentPassword = "Current password is required";
+  }
+  return { isValid: Object.keys(errors).length === 0, errors };
+};
+
 // * Validate account deactivation input *
 
 const validateDeactivateAccountInput = (data) => {
@@ -220,6 +233,7 @@ export {
   validateLoginInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
+  validateUpdateEmailInput,
   validateDeactivateAccountInput,
   validateReactivateAccountInput
 };
