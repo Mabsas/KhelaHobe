@@ -6,13 +6,13 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
-  Trophy,
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
 
 import Navbar from "../../components/Navbar";
 import { useAuth } from "../../context/AuthContext";
+import khelahobeLogo from "../../assets/khelahobe-logo.png";
 
 function Login() {
   const navigate = useNavigate();
@@ -105,7 +105,7 @@ function Login() {
           {/* Heading */}
           <div className="mb-8 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-blue-600 shadow-xl shadow-blue-900/10 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:rotate-3 hover:shadow-2xl">
-              <Trophy size={30} strokeWidth={1.8} />
+              <img src={khelahobeLogo} alt="KhelaHobe" className="h-16 w-16 max-w-none object-cover object-left" />
             </div>
 
             <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
