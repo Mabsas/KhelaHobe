@@ -14,6 +14,7 @@ const TOKEN_KEY = "khelahobe_token";
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Restore the user's session when the application loads.
   useEffect(() => {
@@ -86,9 +87,16 @@ export function AuthProvider({ children }) {
 
 
   // Log out the current user.
-  const logout = () => {
+  const logout = async () => {
+    if (isLoggingOut) return;
+
+    // Keep the authenticated layout mounted while the sign-out transition plays.
+    setIsLoggingOut(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 380));
+
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
+    setIsLoggingOut(false);
   };
 
   // Update the current user's information globally.
@@ -105,6 +113,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    isLoggingOut,
     updateUser,
   };
   return (
