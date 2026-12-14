@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { MapPin, Clock3, ArrowRight, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 
 const VenueOverview = () => {
     const [venues, setVenues] = useState([]);
@@ -69,9 +70,9 @@ const VenueOverview = () => {
             {/* Venue List */}
             <div className="space-y-4 p-6">
                 {loading ? (
-                    <p className="py-8 text-center text-sm text-slate-500">
-                        Loading venues...
-                    </p>
+                    <div className="space-y-4" aria-label="Loading venues">
+                        {[1, 2, 3].map((item) => <div key={item} className="rounded-xl border border-slate-100 p-5"><Skeleton className="h-5 w-1/3" /><Skeleton className="mt-3 h-3 w-2/3" /><Skeleton className="mt-3 h-3 w-1/2" /></div>)}
+                    </div>
                 ) : error ? (
                     <p className="py-8 text-center text-sm text-red-500">
                         {error}
