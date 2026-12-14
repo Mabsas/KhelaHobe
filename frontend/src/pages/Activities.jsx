@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
-import api from "../services/api";
+import { getPublicActivities } from "../services/publicDataService";
 
 const getActivityEmoji = (name = "") => {
   const value = name.toLowerCase();
@@ -42,8 +42,8 @@ function Activities() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/activities");
-      setActivities(response.data.activities || []);
+      const data = await getPublicActivities();
+      setActivities(data);
     } catch (err) {
       console.error("Failed to load activities:", err);
       setError(
