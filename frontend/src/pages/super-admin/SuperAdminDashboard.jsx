@@ -18,6 +18,7 @@ import {
 
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import { Skeleton } from "../../components/LoadingState";
 
 const statCards = [
   {
@@ -242,7 +243,7 @@ const SuperAdminDashboard = () => {
                   <p className="text-sm font-medium text-slate-500">{card.label}</p>
                   <h3 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
                     {loading ? (
-                      <Loader2 size={23} className="animate-spin text-slate-400" />
+                      <Skeleton className="h-8 w-20" />
                     ) : (
                       numberFormat.format(Number(value) || 0)
                     )}
@@ -261,7 +262,7 @@ const SuperAdminDashboard = () => {
           description="Account roles and current account status."
         >
           {loading ? (
-            <p className="py-5 text-sm text-slate-400">Loading user statistics...</p>
+            <div className="space-y-4 py-3">{[1, 2, 3, 4, 5, 6].map((item) => <Skeleton key={item} className="h-4 w-full" />)}</div>
           ) : dashboard ? (
             <>
               <SummaryRow label="Customers" value={dashboard.users?.customers} tone="bg-blue-500" />
@@ -282,7 +283,7 @@ const SuperAdminDashboard = () => {
           description="Current status of venues registered on the platform."
         >
           {loading ? (
-            <p className="py-5 text-sm text-slate-400">Loading venue statistics...</p>
+            <div className="space-y-4 py-3">{[1, 2, 3, 4, 5].map((item) => <Skeleton key={item} className="h-4 w-full" />)}</div>
           ) : dashboard ? (
             <>
               <SummaryRow label="Draft" value={dashboard.venues?.draft} tone="bg-slate-400" />
@@ -303,7 +304,7 @@ const SuperAdminDashboard = () => {
           description="The five most recently registered accounts."
         >
           {loading ? (
-            <p className="py-5 text-sm text-slate-400">Loading recent registrations...</p>
+            <div className="space-y-4 py-3">{[1, 2, 3, 4, 5].map((item) => <div key={item} className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-xl" /><div className="flex-1"><Skeleton className="h-3 w-1/2" /><Skeleton className="mt-2 h-3 w-2/3" /></div></div>)}</div>
           ) : dashboard?.recentRegistrations?.length ? (
             <div className="divide-y divide-slate-100">
               {dashboard.recentRegistrations.map((person) => (
