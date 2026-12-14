@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import khelahobeLogo from "../../../assets/khelahobe-logo.png";
 
 import {
     LayoutDashboard,
@@ -12,7 +13,6 @@ import {
     MapPin,
     Settings,
     LogOut,
-    Trophy,
     ChevronLeft,
     ChevronRight,
     Gamepad2,
