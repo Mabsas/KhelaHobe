@@ -6,7 +6,6 @@ import {
   CalendarDays,
   Clock3,
   ArrowUpRight,
-  Loader2,
 } from "lucide-react";
 
 import ownerService from "../../../services/ownerService";
