@@ -72,6 +72,22 @@ function Navbar() {
           </NavLink>
         </div>
 
+        {/* Public account links remain available regardless of the current session. */}
+        <div className="hidden items-center gap-3 md:flex">
+          <Link
+            to="/login"
+            className="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
+          >
+            Log in
+          </Link>
+          <Link
+            to="/register"
+            className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700"
+          >
+            Get Started
+          </Link>
+        </div>
+
         {/* Wait for session restoration before choosing guest or authenticated actions. */}
         <AnimatePresence mode="wait" initial={false}>
           {!authLoading && (
@@ -168,6 +184,23 @@ function Navbar() {
             >
               Activities
             </NavLink>
+
+            <div className="flex gap-3 border-t border-slate-200/70 pt-4">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-700"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 rounded-xl bg-blue-600 py-3 text-center text-sm font-bold text-white"
+              >
+                Get Started
+              </Link>
+            </div>
 
             {!authLoading && (
               <div className="border-t border-slate-200/70 pt-4">
