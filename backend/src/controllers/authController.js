@@ -3,6 +3,7 @@ import {
   loginUser as loginUserService,
   getCurrentUser as getCurrentUserService,
   updateCurrentUserName as updateCurrentUserNameService,
+  updateCurrentUserEmail as updateCurrentUserEmailService,
   changeCurrentUserPassword as changeCurrentUserPasswordService,
   deactivateCurrentUser as deactivateCurrentUserService,
   reactivateUser
@@ -12,6 +13,7 @@ import {
   validateLoginInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
+  validateUpdateEmailInput,
   validateDeactivateAccountInput,
   validateReactivateAccountInput
 } from "../validators/authValidator.js";
@@ -277,6 +279,7 @@ export {
   loginUser,
   getCurrentUser,
   updateCurrentUserProfile,
+  updateCurrentUserEmail,
   changeCurrentUserPassword,
   deactivateCurrentUser,
   reactivateUserAccount
