@@ -147,7 +147,7 @@ function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-hidden bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-white text-slate-900">
       <Navbar />
 
       {/* HERO */}
