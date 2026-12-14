@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import ownerService from "../../../services/ownerService";
+import { Skeleton } from "../../../components/LoadingState";
 
 const formatDate = (value) => {
     if (!value) return "—";
@@ -111,8 +112,12 @@ const OwnerReviews = () => {
 
     if (loadingVenues) {
         return (
-            <div className="flex min-h-[400px] items-center justify-center">
-                <RefreshCw className="animate-spin text-indigo-600" size={28} />
+            <div className="space-y-7 p-6 lg:p-8" role="status" aria-label="Loading venue reviews">
+                <div><Skeleton className="h-8 w-52" /><Skeleton className="mt-2 h-4 w-80 max-w-full" /></div>
+                <Skeleton className="h-12 w-full max-w-md rounded-xl" />
+                <div className="grid gap-5 lg:grid-cols-2">
+                    {[1, 2, 3, 4].map((item) => <div key={item} className="rounded-2xl border border-slate-200 bg-white p-6"><Skeleton className="h-5 w-36" /><Skeleton className="mt-5 h-4 w-full" /><Skeleton className="mt-2 h-4 w-5/6" /><Skeleton className="mt-6 h-20 w-full rounded-xl" /></div>)}
+                </div>
             </div>
         );
     }
