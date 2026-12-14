@@ -15,6 +15,7 @@ import {
   CreditCard,
 } from "lucide-react";
 
+import { createPortal } from "react-dom";
 import ownerService from "../../../services/ownerService";
 import { useNotification } from "../../../context/NotificationContext";
 
@@ -607,7 +608,7 @@ const OwnerBookings = () => {
         </section>
       </div>
 
-      {pendingPaymentAction && (
+      {pendingPaymentAction && createPortal(
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="p-6">
@@ -672,7 +673,8 @@ const OwnerBookings = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
