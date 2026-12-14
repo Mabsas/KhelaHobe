@@ -1,8 +1,6 @@
-
 import pool from "../db/pool.js";
 
 const getPublicVenueDetails = async (venueId) => {
-  // 1. Retrieve the approved Venue and its location details.
   const venueResult = await pool.query(
     `
       SELECT
@@ -39,77 +37,108 @@ const getPublicVenueDetails = async (venueId) => {
 
   const venue = venueResult.rows[0];
 
-  // 2. Retrieve the Venue's images.
-const imagesResult = await pool.query(
-  `
-    SELECT id, image_url, is_primary
-    FROM venue_images
-    WHERE venue_id = $1
-    ORDER BY is_primary DESC, id ASC
-  `,
-  [venueId]
-);
-
-  // 3. Retrieve active Resources belonging to this Venue.
-  const resourcesResult = await pool.query(
-    `
-      SELECT
-        r.id,
-        r.name,
-        r.description,
-        r.capacity,
-        r.base_price,
-        r.pricing_type,
-        r.advance_booking_days
-      FROM resources r
-      WHERE r.venue_id = $1
-        AND r.status = 'ACTIVE'
-      ORDER BY r.id ASC
-    `,
-    [venueId]
-  );
+  // Fetch venue images and active resources together.
+  const [venueImagesResult, resourcesResult] = await Promise.all([
+    pool.query(
+      `
+        SELECT id, image_url, is_primary
+        FROM venue_images
+        WHERE venue_id = $1
+        ORDER BY is_primary DESC, id ASC
+      `,
+      [venueId]
+    ),
+    pool.query(
+      `
+        SELECT
+          r.id,
+          r.name,
+          r.description,
+          r.capacity,
+          r.base_price,
+          r.pricing_type,
+          r.advance_booking_days
+        FROM resources r
+        WHERE r.venue_id = $1
+          AND r.status = 'ACTIVE'
+        ORDER BY r.id ASC
+      `,
+      [venueId]
+    )
+  ]);
 
   const resources = resourcesResult.rows;
 
-  // 4. Retrieve images and assigned Games for each Resource.
-  for (const resource of resources) {
-    const [imagesResult, gamesResult] = await Promise.all([
+  // Batch-load all resource images and games instead of issuing two
+  // additional queries for every resource (the previous N+1 pattern).
+  if (resources.length > 0) {
+    const resourceIds = resources.map((resource) => resource.id);
+
+    const [resourceImagesResult, resourceGamesResult] = await Promise.all([
       pool.query(
         `
           SELECT
             id,
+            resource_id,
             image_url,
             is_primary,
             display_order
           FROM resource_images
-          WHERE resource_id = $1
-          ORDER BY is_primary DESC, display_order ASC, id ASC
+          WHERE resource_id = ANY($1::bigint[])
+          ORDER BY resource_id ASC, is_primary DESC, display_order ASC, id ASC
         `,
-        [resource.id]
+        [resourceIds]
       ),
-
       pool.query(
         `
           SELECT
+            rg.resource_id,
             g.id,
             g.name,
             g.description
           FROM resource_games rg
           JOIN games g ON g.id = rg.game_id
-          WHERE rg.resource_id = $1
-          ORDER BY g.name ASC
+          WHERE rg.resource_id = ANY($1::bigint[])
+          ORDER BY rg.resource_id ASC, g.name ASC
         `,
-        [resource.id]
+        [resourceIds]
       )
     ]);
 
-    resource.images = imagesResult.rows;
-    resource.games = gamesResult.rows;
+    const imagesByResource = new Map();
+    for (const image of resourceImagesResult.rows) {
+      if (!imagesByResource.has(image.resource_id)) {
+        imagesByResource.set(image.resource_id, []);
+      }
+      imagesByResource.get(image.resource_id).push({
+        id: image.id,
+        image_url: image.image_url,
+        is_primary: image.is_primary,
+        display_order: image.display_order
+      });
+    }
+
+    const gamesByResource = new Map();
+    for (const game of resourceGamesResult.rows) {
+      if (!gamesByResource.has(game.resource_id)) {
+        gamesByResource.set(game.resource_id, []);
+      }
+      gamesByResource.get(game.resource_id).push({
+        id: game.id,
+        name: game.name,
+        description: game.description
+      });
+    }
+
+    for (const resource of resources) {
+      resource.images = imagesByResource.get(resource.id) || [];
+      resource.games = gamesByResource.get(resource.id) || [];
+    }
   }
 
   return {
     ...venue,
-    images: imagesResult.rows,
+    images: venueImagesResult.rows,
     resources
   };
 };
