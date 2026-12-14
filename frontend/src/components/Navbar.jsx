@@ -55,18 +55,7 @@ function Navbar() {
           className="group flex items-center gap-2.5"
           onClick={() => setMobileMenuOpen(false)}
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            <Trophy size={22} strokeWidth={2.2} />
-          </div>
-
-          <div className="flex flex-col">
-            <span className="text-[21px] font-extrabold tracking-tight text-slate-950">
-              Khela<span className="text-blue-600">Hobe</span>
-            </span>
-            <span className="-mt-1 text-[9px] font-bold uppercase tracking-[2px] text-slate-400">
-              Play beyond limits
-            </span>
-          </div>
+          <img src={khelahobeLogo} alt="KhelaHobe" className="h-12 w-[190px] object-contain object-left transition-transform duration-300 group-hover:scale-[1.02]" />
         </Link>
 
         {/* Desktop Navigation */}
