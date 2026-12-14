@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import Navbar from "../components/Navbar";
-import api from "../services/api";
+import { getPublicActivities } from "../services/publicDataService";
 import {
   ArrowDown,
   ArrowRight,
@@ -125,8 +125,8 @@ function Home() {
       try {
         setActivitiesLoading(true);
         setActivitiesError("");
-        const response = await api.get("/activities");
-        if (active) setActivities(response.data.activities || []);
+        const data = await getPublicActivities();
+        if (active) setActivities(data);
       } catch (err) {
         console.error("Failed to fetch activities:", err);
         if (active) {
