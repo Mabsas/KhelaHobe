@@ -375,7 +375,7 @@ function Home() {
                 const visual = getActivityVisual(activity.name);
                 return (
                   <Reveal key={activity.id} reduceMotion={reduceMotion} delay={index * 0.055}>
-                    <Link to={`/venues?activityId=${activity.id}`} className={`kh-activity-card group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-3xl border border-white bg-gradient-to-br ${visual.tone} p-6 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10`}>
+                    <Link to="/activities" className={`kh-activity-card group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-3xl border border-white bg-gradient-to-br ${visual.tone} p-6 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10`}>
                       <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border-[22px] border-white/60 transition duration-500 group-hover:scale-125" />
                       <div className="relative flex items-start justify-between">
                         <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/80 text-3xl shadow-sm backdrop-blur-xl transition duration-300 group-hover:rotate-[-6deg] group-hover:scale-110">{visual.emoji}</div>
