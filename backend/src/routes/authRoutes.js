@@ -4,6 +4,7 @@ import {
   loginUser,
   getCurrentUser,
   updateCurrentUserProfile,
+  updateCurrentUserEmail,
   changeCurrentUserPassword,
   deactivateCurrentUser,
   reactivateUserAccount
@@ -21,6 +22,7 @@ router.post("/login", loginUser);
 // Protected route: requires a valid JWT token
 router.get("/me", authenticateUser, getCurrentUser);
 router.patch("/me", authenticateUser, updateCurrentUserProfile);
+router.patch("/change-email", authenticateUser, updateCurrentUserEmail);
 
 router.patch(
   "/change-password",
