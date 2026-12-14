@@ -108,21 +108,9 @@ const CustomerLayout = () => {
             className={`flex min-w-0 items-center ${sidebarCollapsed ? "justify-center" : "gap-3"
               }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white shadow-lg shadow-indigo-950/30 backdrop-blur-xl">
-              <Trophy size={21} strokeWidth={2.2} />
+            <div className={`flex shrink-0 items-center justify-center overflow-hidden ${sidebarCollapsed ? "h-10 w-10" : "h-11 w-[190px]"}`}>
+              <img src={khelahobeLogo} alt="KhelaHobe Customer Portal" className={sidebarCollapsed ? "h-10 w-10 max-w-none object-cover object-left" : "h-11 w-full object-contain object-left"} />
             </div>
-
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
-                <h1 className="whitespace-nowrap text-lg font-extrabold tracking-tight text-white">
-                  Khela<span className="text-blue-300">Hobe</span>
-                </h1>
-
-                <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  Customer Portal
-                </p>
-              </div>
-            )}
           </NavLink>
         </div>
 
