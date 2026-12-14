@@ -31,7 +31,7 @@ function Navbar() {
 
   const userDashboard = dashboardPath[user?.role] || "/";
   const isOwner = user?.role === "OWNER";
-  const showMarketplaceNav = !isAuthenticated || user?.role === "CUSTOMER";
+  const showMarketplaceNav = !isAuthenticated;
 
   const linkClass = ({ isActive }) =>
     `text-sm font-semibold transition-colors duration-200 ${isActive
