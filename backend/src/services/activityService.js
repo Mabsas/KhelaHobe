@@ -82,11 +82,20 @@ const getAllActivities = async () => {
         c.name AS category_name,
         a.name,
         a.created_at,
-        a.updated_at
+        a.updated_at,
+        COUNT(b.id)::int AS booking_count
       FROM activities a
       INNER JOIN categories c
         ON a.category_id = c.id
-      ORDER BY a.id ASC
+      LEFT JOIN venues v
+        ON v.activity_id = a.id
+      LEFT JOIN resources r
+        ON r.venue_id = v.id
+      LEFT JOIN bookings b
+        ON b.resource_id = r.id
+       AND b.status IN ('CONFIRMED', 'COMPLETED')
+      GROUP BY a.id, c.name
+      ORDER BY booking_count DESC, a.id ASC
     `
   );
 
