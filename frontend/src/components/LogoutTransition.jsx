@@ -2,12 +2,18 @@ import { AnimatePresence, motion } from "motion/react";
 import { Trophy } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-const LogoutTransition = () => {
-  const { isLoggingOut } = useAuth();
+const AuthTransition = () => {
+  const { isLoggingOut, isLoggingIn } = useAuth();
+  const isVisible = isLoggingOut || isLoggingIn;
+
+  const title = isLoggingIn ? "Welcome to KhelaHobe!" : "See you soon!";
+  const message = isLoggingIn
+    ? "Getting your experience ready..."
+    : "Signing you out securely...";
 
   return (
     <AnimatePresence>
-      {isLoggingOut && (
+      {isVisible && (
         <motion.div
           className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-xl"
           initial={{ opacity: 0 }}
@@ -15,7 +21,7 @@ const LogoutTransition = () => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.24, ease: "easeOut" }}
           aria-live="polite"
-          aria-label="Signing out"
+          aria-label={isLoggingIn ? "Logging in" : "Signing out"}
         >
           <motion.div
             className="flex min-w-[220px] flex-col items-center rounded-3xl border border-white/70 bg-white/90 px-9 py-8 text-center shadow-2xl shadow-slate-950/20"
@@ -32,13 +38,12 @@ const LogoutTransition = () => {
               <Trophy size={27} strokeWidth={2} />
             </motion.div>
             <p className="mt-5 text-base font-extrabold tracking-tight text-slate-900">
-              See you soon!
+              {title}
             </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Signing you out securely...
-            </p>
+            <p className="mt-1 text-sm text-slate-500">{message}</p>
             <div className="mt-5 h-1 w-32 overflow-hidden rounded-full bg-blue-100">
               <motion.div
+                key={isLoggingIn ? "login-progress" : "logout-progress"}
                 className="h-full rounded-full bg-blue-600"
                 initial={{ width: "8%" }}
                 animate={{ width: "100%" }}
@@ -52,4 +57,4 @@ const LogoutTransition = () => {
   );
 };
 
-export default LogoutTransition;
+export default AuthTransition;
