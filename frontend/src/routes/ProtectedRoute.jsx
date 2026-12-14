@@ -1,6 +1,7 @@
 
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { SessionLoadingScreen } from "../components/LoadingState";
 
 function ProtectedRoute({ allowedRoles }) {
   const { user, authLoading } = useAuth();
