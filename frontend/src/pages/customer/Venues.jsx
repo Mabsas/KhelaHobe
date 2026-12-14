@@ -20,6 +20,7 @@ import {
 import Navbar from "../../components/Navbar";
 import LocationSelector from "../../components/LocationSelector";
 import api from "../../services/api";
+import { getPublicActivities } from "../../services/publicDataService";
 
 const getActivityEmoji = (name = "") => {
   const value = name.toLowerCase();
@@ -80,12 +81,12 @@ function Venues({ portalMode = false }) {
           initialVenueParams.activityId = activityIdFromUrl;
         }
 
-        const [activityResponse, venueResponse] = await Promise.all([
-          api.get("/activities"),
+        const [activityData, venueResponse] = await Promise.all([
+          getPublicActivities(),
           api.get("/public/venues", { params: initialVenueParams }),
         ]);
 
-        setActivities(activityResponse.data.activities || []);
+        setActivities(activityData);
         setVenues(venueResponse.data.data || []);
       } catch (err) {
         console.error("Failed to load venue discovery:", err);
