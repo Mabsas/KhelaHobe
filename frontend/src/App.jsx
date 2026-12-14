@@ -59,15 +59,13 @@ function App() {
     <div className="min-w-0">
       <LogoutTransition />
       <Routes>
-        {/* Public marketplace pages — accessible to guests and signed-in users */}
+        {/* Guest-only public marketplace and authentication routes */}
         <Route element={<PageTransition />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/activities" element={<Activities />} />
-          <Route path="/venues" element={<Venues />} />
-          <Route path="/venues/:venueId" element={<VenueDetails />} />
-
-          {/* Authentication pages remain guest-only */}
           <Route element={<GuestRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/activities" element={<Activities />} />
+            <Route path="/venues" element={<Venues />} />
+            <Route path="/venues/:venueId" element={<VenueDetails />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
