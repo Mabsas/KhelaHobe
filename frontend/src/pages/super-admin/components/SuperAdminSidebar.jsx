@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import khelahobeLogo from "../../../assets/khelahobe-logo.png";
 import {
   LayoutDashboard,
   Users,
@@ -12,7 +13,6 @@ import {
   Star,
   Settings,
   LogOut,
-  Trophy,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
