@@ -22,7 +22,7 @@ export function SessionLoadingScreen({ message = "Preparing your experience..." 
           <Trophy size={29} strokeWidth={1.8} />
         </div>
         <div className="relative mx-auto mt-6 h-1.5 w-40 overflow-hidden rounded-full bg-blue-100">
-          <div className="h-full w-2/5 animate-[kh-loading-progress_1.35s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />
+          <div className="h-full w-2/5 animate-[kh-loading-progress_1.35s_ease-in-out_infinite] motion-reduce:animate-none rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />
         </div>
         <p className="relative mt-5 text-sm font-semibold text-slate-700">{message}</p>
         <p className="relative mt-1 text-xs text-slate-400">KhelaHobe</p>
