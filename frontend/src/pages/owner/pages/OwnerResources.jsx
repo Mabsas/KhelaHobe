@@ -784,7 +784,7 @@ function AddResourceModal({
                                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                             >
                                 <option value="">Choose the activity</option>
-                                {(resource.venueActivities || []).map((activity) => (
+                                {(venueActivities || []).map((activity) => (
                                     <option key={activity.id} value={activity.id}>
                                         {activity.category_name ? `${activity.category_name} · ` : ""}{activity.name}
                                     </option>
