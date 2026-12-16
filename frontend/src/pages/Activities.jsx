@@ -281,11 +281,11 @@ function Activities() {
                   {activity.name}.
                 </p>
 
-                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-                  <span className="text-xs font-semibold text-emerald-700">
+                <div className="mt-5 mb-7 flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-slate-500">
                     Available resources
                   </span>
-                  <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+                  <span className="text-sm font-bold text-emerald-600">
                     {activity.resource_count ?? activity.resources?.length ?? 0}{" "}
                     {(activity.resource_count ?? activity.resources?.length ?? 0) === 1
                       ? "resource"
