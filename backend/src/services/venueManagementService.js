@@ -50,7 +50,6 @@ const getVenues = async ({
   const joins = `
     FROM venues v
     INNER JOIN users u ON u.id = v.owner_id
-    LEFT JOIN activities a ON a.id = v.activity_id
     LEFT JOIN areas ar ON ar.id = v.area_id
     LEFT JOIN districts d ON d.id = ar.district_id
     LEFT JOIN divisions dv ON dv.id = d.division_id
@@ -86,7 +85,9 @@ const getVenues = async ({
         u.email AS owner_email,
 
         v.activity_id,
-        a.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
+        activity_data.activity_names,
 
         v.area_id,
         ar.name AS area_name,
@@ -108,6 +109,15 @@ const getVenues = async ({
         v.updated_at
 
       ${joins}
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.name) AS activities,
+          array_agg(a.id ORDER BY a.name) AS activity_ids,
+          string_agg(a.name, ', ' ORDER BY a.name) AS activity_names
+        FROM venue_activities va
+        JOIN activities a ON a.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
       ${whereClause}
 
       ORDER BY ${safeSortColumn} ${sortOrder}, v.id DESC
@@ -144,7 +154,9 @@ const getVenueById = async (venueId) => {
         u.status AS owner_status,
 
         v.activity_id,
-        a.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
+        activity_data.activity_names,
 
         v.area_id,
         ar.name AS area_name,
@@ -170,8 +182,15 @@ const getVenueById = async (venueId) => {
       INNER JOIN users u
         ON u.id = v.owner_id
 
-      LEFT JOIN activities a
-        ON a.id = v.activity_id
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.name) AS activities,
+          array_agg(a.id ORDER BY a.name) AS activity_ids,
+          string_agg(a.name, ', ' ORDER BY a.name) AS activity_names
+        FROM venue_activities va
+        JOIN activities a ON a.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
 
       LEFT JOIN areas ar
         ON ar.id = v.area_id
