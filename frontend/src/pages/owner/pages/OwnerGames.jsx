@@ -191,6 +191,10 @@ const OwnerGames = () => {
   const paginatedGames = filteredGames.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
+  useEffect(() => {
     setCurrentPage(1);
   }, [search, pageSize]);
 
