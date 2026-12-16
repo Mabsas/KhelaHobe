@@ -326,8 +326,8 @@ const SuperAdminAreas = () => {
                   <tr><td colSpan="5" className="px-6 py-16 text-center text-sm text-slate-400"><RefreshCw size={20} className="mx-auto mb-3 animate-spin" />Loading areas...</td></tr>
                 ) : areas.length === 0 ? (
                   <tr><td colSpan="5" className="px-6 py-16 text-center"><MapPin size={25} className="mx-auto mb-3 text-slate-300" /><p className="text-sm font-semibold text-slate-600">No areas found</p><p className="mt-1 text-xs text-slate-400">Try changing your search or filters.</p></td></tr>
-                ) : areas.map((area) => (
-                  <tr key={area.id} className="transition hover:bg-indigo-50/30">
+                ) : areas.map((area, index) => (
+                  <tr key={area.id} className="kh-data-enter transition hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                     <td className="px-6 py-4 sm:px-8"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><MapPin size={18} /></div><div><p className="text-sm font-bold text-slate-800">{area.name}</p><p className="mt-0.5 text-xs text-slate-400">Area ID: #{area.id}</p></div></div></td>
                     <td className="px-6 py-4 text-sm font-medium text-slate-600">{area.district_name}</td>
                     <td className="px-6 py-4 text-sm text-slate-600">{area.division_name}</td>
