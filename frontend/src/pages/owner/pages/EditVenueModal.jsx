@@ -4,6 +4,7 @@ import { Save, X } from "lucide-react";
 import api from "../../../services/api";
 import venueService from "../../../services/venueService";
 import LocationSelector from "../../../components/LocationSelector";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 export default function EditVenueModal({ venue, onClose, onUpdated }) {
   const [activities, setActivities] = useState([]);
@@ -187,25 +188,15 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
           <div>
             <label className={labelClass}>Activity</label>
 
-            <select
-              name="activityIds"
-              multiple
+            <MultiSelectDropdown
+              options={activities}
               value={form.activityIds}
-              onChange={(event) => setForm((previous) => ({
-                ...previous,
-                activityIds: Array.from(event.target.selectedOptions, (option) => option.value)
-              }))}
+              onChange={(activityIds) => setForm((previous) => ({ ...previous, activityIds }))}
+              placeholder={loadingActivities ? "Loading activities..." : "Select activities"}
               disabled={loadingActivities || submitting}
-              className={fieldClass + " min-h-32"}
-            >
-              {activities.map((activity) => (
-                <option key={activity.id} value={String(activity.id)}>
-                  {activity.name}
-                </option>
-              ))}
-            </select>
+            />
             <p className="mt-1 text-xs text-slate-500">
-              Select one or more activities. Use Ctrl/Cmd to select multiple.
+              Select one or more activities.
               {venue.activity_request_id ? " A pending activity request remains separate." : ""}
             </p>
           </div>
