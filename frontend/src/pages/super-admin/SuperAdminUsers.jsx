@@ -74,9 +74,13 @@ const SuperAdminUsers = () => {
 
   useEffect(() => {
     if (!loading && paginationScrollY.current !== null) {
-      const scrollY = paginationScrollY.current;
+      const savedPosition = paginationScrollY.current;
       paginationScrollY.current = null;
-      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+      requestAnimationFrame(() => {
+        if (savedPosition.container?.isConnected) {
+          savedPosition.container.scrollTop = savedPosition.top;
+        }
+      });
     }
   }, [loading]);
   const [error, setError] = useState("");
@@ -184,7 +188,10 @@ const SuperAdminUsers = () => {
 
   const changePage = (nextPage) => {
     if (nextPage < 1 || nextPage > pagination.totalPages) return;
-    paginationScrollY.current = window.scrollY;
+    paginationScrollY.current = (() => {
+      const container = document.querySelector("[data-super-admin-scroll-container]");
+      return { container, top: container?.scrollTop ?? 0 };
+    })();
     fetchUsers(nextPage, filters, pagination.limit);
   };
 
