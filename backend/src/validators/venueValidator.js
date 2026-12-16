@@ -58,7 +58,7 @@ const validateCreateVenue = ({
     errors.fullAddress = "Full address is required";
   }
   if (phone !== undefined && phone !== null &&
-      (typeof phone !== "string" || !/^\\d{11}$/.test(phone.trim()))) {
+      (typeof phone !== "string" || !/^\d{11}$/.test(phone.trim()))) {
     errors.phone = "Phone number must contain exactly 11 digits";
   }
   if (slotDurationMinutes === undefined || slotDurationMinutes === null ||
@@ -107,7 +107,7 @@ const validateUpdateVenue = (data = {}) => {
     errors.fullAddress = "Full address cannot be empty";
   }
   if (hasField("phone") && data.phone !== null &&
-      (typeof data.phone !== "string" || !/^\\d{11}$/.test(data.phone.trim()))) {
+      (typeof data.phone !== "string" || !/^\d{11}$/.test(data.phone.trim()))) {
     errors.phone = "Phone number must contain exactly 11 digits";
   }
   if (hasField("slotDurationMinutes") &&
