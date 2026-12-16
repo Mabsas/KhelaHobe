@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
-import khelahobeLogo from "../assets/khelahobe-logo.png";
+import khelahobeEmblem from "../assets/khelahobe-emblem.png";
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -55,7 +55,11 @@ function Navbar() {
           className="group flex items-center gap-2.5"
           onClick={() => setMobileMenuOpen(false)}
         >
-          <img src={khelahobeLogo} alt="KhelaHobe" className="h-12 w-[190px] object-contain object-left transition-transform duration-300 group-hover:scale-[1.02]" />
+          <img src={khelahobeEmblem} alt="" className="h-14 w-14 shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span className="flex flex-col leading-none">
+            <span className="text-[21px] font-extrabold tracking-tight text-slate-900">Khela Hobe</span>
+            <span className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-blue-600">Play Beyond Limits</span>
+          </span>
         </Link>
 
         {/* Desktop Navigation */}

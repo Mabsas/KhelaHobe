@@ -17,7 +17,7 @@ import {
 
 import Navbar from "../../components/Navbar";
 import { useAuth } from "../../context/AuthContext";
-import khelahobeLogo from "../../assets/khelahobe-logo.png";
+import khelahobeEmblem from "../../assets/khelahobe-emblem.png";
 
 function Register() {
   const navigate = useNavigate();
@@ -155,8 +155,12 @@ function Register() {
 
           {/* Heading */}
           <div className="mb-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-blue-600 shadow-xl shadow-blue-900/10 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:rotate-3 hover:shadow-2xl">
-              <img src={khelahobeLogo} alt="KhelaHobe" className="h-16 w-16 max-w-none object-cover object-left" />
+            <div className="mx-auto flex items-center justify-center gap-4">
+              <img src={khelahobeEmblem} alt="Khela Hobe emblem" className="h-24 w-24 shrink-0 object-contain drop-shadow-xl" />
+              <div className="text-left">
+                <p className="text-2xl font-extrabold tracking-tight text-slate-900">Khela Hobe</p>
+                <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">Play Beyond Limits</p>
+              </div>
             </div>
 
             <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import khelahobeLogo from "../assets/khelahobe-logo.png";
+import khelahobeEmblem from "../assets/khelahobe-emblem.png";
 import { motion, useReducedMotion } from "motion/react";
 import Navbar from "../components/Navbar";
 import { getPublicActivities } from "../services/publicDataService";
@@ -556,8 +556,11 @@ function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_.8fr_.8fr] lg:px-10">
           <div className="max-w-sm">
             <Link to="/" className="inline-flex items-center gap-3">
-              <img src={khelahobeLogo} alt="KhelaHobe" className="h-12 w-[190px] object-contain object-left" />
-              <span className="text-2xl font-black tracking-tight">Khela<span className="text-blue-400">Hobe</span></span>
+              <img src={khelahobeEmblem} alt="" className="h-16 w-16 shrink-0 object-contain" />
+              <span className="flex flex-col leading-none">
+                <span className="text-2xl font-extrabold tracking-tight text-white">Khela Hobe</span>
+                <span className="mt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-300">Play Beyond Limits</span>
+              </span>
             </Link>
             <p className="mt-5 text-sm leading-7 text-slate-400">A connected platform for discovering sports venues, managing playing spaces, and making booking requests easier.</p>
             <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Play beyond limits.</p>

@@ -1,7 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
 import PageTransition from "../../components/PageTransition";
-import khelahobeLogo from "../../assets/khelahobe-logo.png";
+import khelahobeEmblem from "../../assets/khelahobe-emblem.png";
 import {
   NavLink,
   Outlet,
@@ -108,9 +108,15 @@ const CustomerLayout = () => {
             className={`flex min-w-0 items-center ${sidebarCollapsed ? "justify-center" : "gap-3"
               }`}
           >
-            <div className={`flex shrink-0 items-center justify-center overflow-hidden ${sidebarCollapsed ? "h-10 w-10" : "h-11 w-[190px]"}`}>
-              <img src={khelahobeLogo} alt="KhelaHobe Customer Portal" className={sidebarCollapsed ? "h-10 w-10 max-w-none object-cover object-left" : "h-11 w-full object-contain object-left"} />
+            <div className={`flex shrink-0 items-center justify-center ${sidebarCollapsed ? "h-12 w-12" : "h-14 w-14"}`}>
+              <img src={khelahobeEmblem} alt="" className="h-full w-full object-contain" />
             </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <p className="whitespace-nowrap text-[19px] font-extrabold tracking-tight text-white">Khela Hobe</p>
+                <p className="mt-1 whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.16em] text-cyan-300">Play Beyond Limits</p>
+              </div>
+            )}
           </NavLink>
         </div>
 
