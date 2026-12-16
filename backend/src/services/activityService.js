@@ -92,8 +92,23 @@ const getAllActivities = async () => {
               'name', r.name,
               'description', r.description,
               'base_price', r.base_price,
+              'images', COALESCE(
+                (
+                  SELECT jsonb_agg(
+                    jsonb_build_object(
+                      'image_url', ri.image_url,
+                      'is_primary', ri.is_primary
+                    )
+                    ORDER BY ri.is_primary DESC, ri.display_order ASC, ri.id ASC
+                  )
+                  FROM resource_images ri
+                  WHERE ri.resource_id = r.id
+                ),
+                '[]'::jsonb
+              ),
               'venue_id', v.id,
               'venue_name', v.name,
+              'venue_address', v.full_address,
               'area_name', ar.name
             )
           ) FILTER (WHERE r.id IS NOT NULL),
