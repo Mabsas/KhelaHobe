@@ -17,7 +17,7 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
     fullAddress: venue.full_address || "",
     phone: venue.phone || "",
     slotDurationMinutes: String(venue.slot_duration_minutes || 60),
-    activityId: venue.activity_id ? String(venue.activity_id) : "",
+    activityIds: (venue.activity_ids || venue.activities?.map((item) => item.id) || []).map(String),
   });
 
   const [location, setLocation] = useState({
@@ -100,11 +100,10 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
       updates.slotDurationMinutes = Number(form.slotDurationMinutes);
     }
 
-    if (
-      venue.activity_id &&
-      form.activityId !== String(venue.activity_id)
-    ) {
-      updates.activityId = Number(form.activityId);
+    const currentActivityIds = (venue.activity_ids || venue.activities?.map((item) => item.id) || []).map(String).sort();
+    const nextActivityIds = [...form.activityIds].sort();
+    if (JSON.stringify(currentActivityIds) !== JSON.stringify(nextActivityIds) && nextActivityIds.length > 0) {
+      updates.activityIds = nextActivityIds.map(Number);
     }
 
     if (locationChanged && location.areaId) {
@@ -188,30 +187,27 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
           <div>
             <label className={labelClass}>Activity</label>
 
-            {venue.activity_id ? (
-              <select
-                name="activityId"
-                value={form.activityId}
-                onChange={handleChange}
-                disabled={loadingActivities || submitting}
-                className={fieldClass}
-              >
-                <option value="">
-                  {loadingActivities ? "Loading activities..." : "Select activity"}
+            <select
+              name="activityIds"
+              multiple
+              value={form.activityIds}
+              onChange={(event) => setForm((previous) => ({
+                ...previous,
+                activityIds: Array.from(event.target.selectedOptions, (option) => option.value)
+              }))}
+              disabled={loadingActivities || submitting}
+              className={fieldClass + " min-h-32"}
+            >
+              {activities.map((activity) => (
+                <option key={activity.id} value={String(activity.id)}>
+                  {activity.name}
                 </option>
-
-                {activities.map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activity.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
-                This venue is linked to an Activity Request. Its current
-                request will remain unchanged while you edit the other details.
-              </div>
-            )}
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-slate-500">
+              Select one or more activities. Use Ctrl/Cmd to select multiple.
+              {venue.activity_request_id ? " A pending activity request remains separate." : ""}
+            </p>
           </div>
 
           <div>
