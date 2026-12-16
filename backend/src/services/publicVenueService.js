@@ -17,7 +17,8 @@ const getPublicVenues = async ({
   };
 
   if (activityId) {
-    addFilter("v.activity_id = ?", activityId);
+    values.push(activityId);
+    conditions.push(`EXISTS (SELECT 1 FROM venue_activities vaf WHERE vaf.venue_id = v.id AND vaf.activity_id = ${values.length})`);
   }
 
   if (divisionId) {
@@ -51,7 +52,9 @@ const getPublicVenues = async ({
         v.description,
         v.full_address,
         v.activity_id,
-        act.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
+        activity_data.activity_names,
         v.area_id,
         a.name AS area_name,
         d.id AS district_id,
@@ -68,8 +71,15 @@ const getPublicVenues = async ({
 
       FROM venues v
 
-      INNER JOIN activities act
-        ON act.id = v.activity_id
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', act.id, 'name', act.name) ORDER BY act.name) AS activities,
+          array_agg(act.id ORDER BY act.name) AS activity_ids,
+          string_agg(act.name, ', ' ORDER BY act.name) AS activity_names
+        FROM venue_activities va
+        JOIN activities act ON act.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
 
       INNER JOIN areas a
         ON a.id = v.area_id
