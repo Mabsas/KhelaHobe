@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/api";
+import Pagination from "../../components/Pagination";
 
 const statusStyles = {
     PENDING: "bg-amber-50 text-amber-700",
@@ -46,6 +47,8 @@ const formatTime = (date) =>
 const CustomerBookings = () => {
     const [bookings, setBookings] = useState([]);
     const [activeFilter, setActiveFilter] = useState("ALL");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [searchParams] = useSearchParams();
@@ -106,6 +109,28 @@ const CustomerBookings = () => {
             (booking) => booking.status === activeFilter
         );
     }, [bookings, activeFilter]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredBookings.length / pageSize));
+    const paginatedBookings = useMemo(() => {
+        const start = (currentPage - 1) * pageSize;
+        return filteredBookings.slice(start, start + pageSize);
+    }, [filteredBookings, currentPage, pageSize]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeFilter, pageSize]);
+
+    // Notification links can target any booking, including one on a later page.
+    useEffect(() => {
+        if (!highlightedBookingId || loading) return;
+        const targetIndex = filteredBookings.findIndex(
+            (booking) => String(booking.id) === String(highlightedBookingId)
+        );
+        if (targetIndex >= 0) {
+            const targetPage = Math.floor(targetIndex / pageSize) + 1;
+            if (targetPage !== currentPage) setCurrentPage(targetPage);
+        }
+    }, [highlightedBookingId, loading, filteredBookings, pageSize, currentPage]);
 
     const summaryCards = [
         {
@@ -303,7 +328,7 @@ const CustomerBookings = () => {
                 ) : (
                     /* Booking cards */
                     <div className="mt-5 space-y-4">
-                        {filteredBookings.map((booking) => (
+                        {paginatedBookings.map((booking) => (
                             <article
                                 id={`booking-${booking.id}`}
                                 key={booking.id}
@@ -382,6 +407,16 @@ const CustomerBookings = () => {
                             </article>
                         ))}
                     </div>
+                )}
+                {!loading && !error && filteredBookings.length > 0 && (
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={filteredBookings.length}
+                        pageSize={pageSize}
+                        onPageChange={setCurrentPage}
+                        onPageSizeChange={setPageSize}
+                    />
                 )}
             </section>
         </div>
