@@ -84,6 +84,23 @@ function ActivityResources() {
     });
   }, [activity, searchText]);
 
+  const paginatedResources = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return resources.slice(start, start + pageSize);
+  }, [resources, currentPage, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(resources.length / pageSize));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchText, activityId, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
