@@ -33,8 +33,8 @@ const validateCreateVenue = ({
   if (!hasActivities && !hasActivityRequest) {
     errors.activityIds = "Select at least one Activity or provide an Activity Request ID";
   }
-  if (activityIds !== undefined && !hasActivities) {
-    errors.activityIds = "Activity IDs must be a non-empty array of unique positive integers";
+  if (activityIds !== undefined && !hasActivities && !(Array.isArray(activityIds) && activityIds.length === 0 && hasActivityRequest)) {
+    errors.activityIds = "Activity IDs must be an array of unique positive integers";
   }
   if (activityRequestId !== undefined && !hasActivityRequest) {
     errors.activityRequestId = "Activity Request ID must be a positive integer";
