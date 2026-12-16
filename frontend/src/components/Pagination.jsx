@@ -14,7 +14,7 @@ const Pagination = ({
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="sticky bottom-0 z-20 mt-6 flex flex-col gap-4 border-t border-slate-200 bg-white/95 px-2 py-4 shadow-[0_-8px_20px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+    <div className="relative z-20 mt-6 flex flex-col gap-4 border-t border-slate-200 bg-white/95 px-2 py-4 shadow-[0_-8px_20px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
         <span>
           Showing <span className="font-semibold text-slate-700">{startItem}–{endItem}</span> of{" "}
