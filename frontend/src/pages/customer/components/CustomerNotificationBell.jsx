@@ -60,7 +60,7 @@ const CustomerNotificationBell = () => {
       }
     }
     setIsOpen(false);
-    navigate("/customer/bookings");
+    navigate(`/customer/bookings?bookingId=${notification.relatedEntityId}`);
   };
 
   const visibleUnread = useMemo(() =>
