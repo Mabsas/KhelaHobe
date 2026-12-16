@@ -24,6 +24,15 @@ const SuperAdminActivities = () => {
   const [sortBy, setSortBy] = useState("name");
   const [sortOrder, setSortOrder] = useState("ASC");
   const [loading, setLoading] = useState(true);
+  const paginationScrollY = useRef(null);
+
+  useEffect(() => {
+    if (!loading && paginationScrollY.current !== null) {
+      const scrollY = paginationScrollY.current;
+      paginationScrollY.current = null;
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    }
+  }, [loading]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(null);
   const [noticeVisible, setNoticeVisible] = useState(false);
@@ -154,7 +163,8 @@ const SuperAdminActivities = () => {
   };
 
   const changePage = (page) => {
-    if (page >= 1 && page <= pagination.totalPages) {
+    if (page >= 1 && page <= pagination.totalPages && !loading) {
+      paginationScrollY.current = window.scrollY;
       fetchActivities(page, search, categoryId, pagination.limit, sortBy, sortOrder);
     }
   };
