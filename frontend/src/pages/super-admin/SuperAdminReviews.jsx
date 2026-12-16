@@ -38,9 +38,13 @@ const SuperAdminReviews = () => {
 
   useEffect(() => {
     if (!loading && paginationScrollY.current !== null) {
-      const scrollY = paginationScrollY.current;
+      const savedPosition = paginationScrollY.current;
       paginationScrollY.current = null;
-      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+      requestAnimationFrame(() => {
+        if (savedPosition.container?.isConnected) {
+          savedPosition.container.scrollTop = savedPosition.top;
+        }
+      });
     }
   }, [loading]);
   const [error, setError] = useState("");
@@ -83,7 +87,10 @@ const SuperAdminReviews = () => {
 
   const changePage = (page) => {
     if (page < 1 || page > pagination.totalPages || loading) return;
-    paginationScrollY.current = window.scrollY;
+    paginationScrollY.current = (() => {
+      const container = document.querySelector("[data-super-admin-scroll-container]");
+      return { container, top: container?.scrollTop ?? 0 };
+    })();
     fetchReviews(page);
   };
 
