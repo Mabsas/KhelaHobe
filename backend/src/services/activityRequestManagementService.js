@@ -203,7 +203,7 @@ const approveActivityRequest = async ({
         `
           INSERT INTO venue_activities (venue_id, activity_id)
           SELECT venue_id, $1
-          FROM unnest($2::bigint[]) AS venue_id
+          FROM unnest($2::bigint[]) AS ids(venue_id)
           ON CONFLICT (venue_id, activity_id) DO NOTHING
         `,
         [activity.id, updatedVenues.rows.map((venue) => venue.id)]
