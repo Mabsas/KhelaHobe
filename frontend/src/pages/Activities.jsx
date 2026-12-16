@@ -312,10 +312,10 @@ function Activities() {
                 )}
 
                 <Link
-                  to={`/venues?activityId=${encodeURIComponent(activity.id)}`}
+                  to={`/activities/${activity.id}`}
                   className="mt-7 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                 >
-                  Find venues
+                  Explore resources
                   <ArrowRight
                     size={18}
                     className="transition group-hover:translate-x-1"
