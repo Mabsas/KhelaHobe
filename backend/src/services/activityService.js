@@ -83,19 +83,58 @@ const getAllActivities = async () => {
         a.name,
         a.created_at,
         a.updated_at,
-        COUNT(b.id)::int AS booking_count
+        COUNT(DISTINCT b.id)::int AS booking_count,
+        COUNT(DISTINCT r.id)::int AS resource_count,
+        COALESCE(
+          jsonb_agg(
+            DISTINCT jsonb_build_object(
+              'id', r.id,
+              'name', r.name,
+              'description', r.description,
+              'base_price', r.base_price,
+              'images', COALESCE(
+                (
+                  SELECT jsonb_agg(
+                    jsonb_build_object(
+                      'image_url', ri.image_url,
+                      'is_primary', ri.is_primary
+                    )
+                    ORDER BY ri.is_primary DESC, ri.display_order ASC, ri.id ASC
+                  )
+                  FROM resource_images ri
+                  WHERE ri.resource_id = r.id
+                ),
+                '[]'::jsonb
+              ),
+              'venue_id', v.id,
+              'venue_name', v.name,
+              'venue_address', v.full_address,
+              'area_name', ar.name
+            )
+          ) FILTER (WHERE r.id IS NOT NULL),
+          '[]'::jsonb
+        ) AS resources
       FROM activities a
       INNER JOIN categories c
-        ON a.category_id = c.id
-      LEFT JOIN venues v
-        ON v.activity_id = a.id
+        ON c.id = a.category_id
       LEFT JOIN resources r
-        ON r.venue_id = v.id
+        ON r.activity_id = a.id
+       AND r.status = 'ACTIVE'
+       AND EXISTS (
+         SELECT 1
+         FROM venues approved_venue
+         WHERE approved_venue.id = r.venue_id
+           AND approved_venue.status = 'APPROVED'
+       )
+      LEFT JOIN venues v
+        ON v.id = r.venue_id
+      LEFT JOIN areas ar
+        ON ar.id = v.area_id
       LEFT JOIN bookings b
         ON b.resource_id = r.id
        AND b.status IN ('CONFIRMED', 'COMPLETED')
       GROUP BY a.id, c.name
-      ORDER BY booking_count DESC, a.id ASC
+      ORDER BY resource_count DESC, booking_count DESC, a.id ASC
     `
   );
 
@@ -204,7 +243,7 @@ const deleteActivity = async (activityId) => {
     }
 
     const venueResult = await client.query(
-      `SELECT id FROM venues WHERE activity_id = $1 LIMIT 1`,
+      `SELECT venue_id FROM venue_activities WHERE activity_id = $1 LIMIT 1`,
       [activityId]
     );
 

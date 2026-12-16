@@ -25,7 +25,7 @@ function VenueInfo({ venue, location }) {
                 <div className="flex h-full flex-col">
                     <div className="flex items-center gap-3">
                         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/90 text-2xl shadow-sm ring-1 ring-blue-100">
-                            {getActivityEmoji(venue.activity_name)}
+                            {getActivityEmoji(venue.activities?.[0]?.name || venue.activity_name)}
                         </div>
 
                         <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
@@ -41,6 +41,14 @@ function VenueInfo({ venue, location }) {
                         {venue.description ||
                             "More information about this venue will be available soon."}
                     </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        {(venue.activities || (venue.activity_name ? [{ id: venue.activity_id, name: venue.activity_name }] : [])).map((activity) => (
+                            <span key={activity.id} className="rounded-full border border-blue-100 bg-white/80 px-3 py-1.5 text-xs font-semibold text-blue-700 shadow-sm">
+                                {getActivityEmoji(activity.name)} {activity.name}
+                            </span>
+                        ))}
+                    </div>
 
                     <div className="mt-auto pt-7">
                         <div className="h-px w-full bg-gradient-to-r from-blue-200 via-indigo-100 to-transparent" />

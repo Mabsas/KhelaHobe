@@ -281,11 +281,41 @@ function Activities() {
                   {activity.name}.
                 </p>
 
+                {activity.resources?.length > 0 && (
+                  <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Available resources
+                      </span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        {activity.resource_count} total
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {activity.resources.slice(0, 3).map((resource) => (
+                        <div key={resource.id} className="flex items-center justify-between gap-3 text-xs">
+                          <span className="min-w-0 truncate font-semibold text-slate-700">
+                            {resource.name}
+                          </span>
+                          <span className="shrink-0 text-slate-500">
+                            {resource.venue_name}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {activity.resources.length > 3 && (
+                      <p className="mt-2 text-[11px] font-medium text-blue-600">
+                        And {activity.resource_count - 3} more resources
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <Link
-                  to={`/venues?activityId=${encodeURIComponent(activity.id)}`}
+                  to={`/activities/${activity.id}`}
                   className="mt-7 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                 >
-                  Find venues
+                  Explore resources
                   <ArrowRight
                     size={18}
                     className="transition group-hover:translate-x-1"

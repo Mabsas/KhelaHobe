@@ -63,6 +63,9 @@ const verifyBookingPayment = async ({
       `
         SELECT
           b.id,
+          b.user_id,
+          r.name AS resource_name,
+          v.name AS venue_name,
           b.status,
           b.payment_status
         FROM bookings b
@@ -108,6 +111,15 @@ const verifyBookingPayment = async ({
       [bookingId]
     );
 
+    await client.query(
+      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
+       VALUES ($1, 'BOOKING_CONFIRMED', 'Booking confirmed',
+         'Your booking for ' || $2 || ' at ' || $3 || ' is confirmed. Your 50% advance payment has been verified.',
+         'BOOKING', $4)` ,
+      [booking.user_id, booking.resource_name, booking.venue_name, bookingId]
+    );
+
+
     await client.query("COMMIT");
 
     return updateResult.rows[0];
@@ -135,6 +147,9 @@ const rejectBookingPayment = async ({
       `
         SELECT
           b.id,
+          b.user_id,
+          r.name AS resource_name,
+          v.name AS venue_name,
           b.status,
           b.payment_status
         FROM bookings b
@@ -178,6 +193,14 @@ const rejectBookingPayment = async ({
           payment_status AS "paymentStatus"
       `,
       [bookingId]
+    );
+
+    await client.query(
+      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
+       VALUES ($1, 'BOOKING_REJECTED', 'Booking rejected',
+         'Your booking for ' || $2 || ' at ' || $3 || ' was rejected because the advance payment could not be verified.',
+         'BOOKING', $4)` ,
+      [booking.user_id, booking.resource_name, booking.venue_name, bookingId]
     );
 
     await client.query("COMMIT");

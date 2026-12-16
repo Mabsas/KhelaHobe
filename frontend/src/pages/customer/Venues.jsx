@@ -481,16 +481,16 @@ function Venues({ portalMode = false }) {
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center text-white">
                       <span className="text-6xl">
-                        {getActivityEmoji(venue.activity_name)}
+                        {getActivityEmoji(venue.activities?.[0]?.name || venue.activity_name)}
                       </span>
                       <span className="mt-3 text-sm font-semibold text-blue-100">
-                        {venue.activity_name}
+                        {venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name}
                       </span>
                     </div>
                   )}
 
                   <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                    {venue.activity_name}
+                    {venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name}
                   </span>
                 </div>
 

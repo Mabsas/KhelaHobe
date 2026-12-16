@@ -188,7 +188,7 @@ const approveActivityRequest = async ({
       `
         UPDATE venues
         SET
-          activity_id = $1,
+          activity_id = COALESCE(activity_id, $1),
           activity_request_id = NULL,
           updated_at = NOW()
         WHERE activity_request_id = $2
@@ -197,6 +197,18 @@ const approveActivityRequest = async ({
       `,
       [activity.id, requestId]
     );
+
+    if (updatedVenues.rows.length > 0) {
+      await client.query(
+        `
+          INSERT INTO venue_activities (venue_id, activity_id)
+          SELECT venue_id, $1
+          FROM unnest($2::bigint[]) AS ids(venue_id)
+          ON CONFLICT (venue_id, activity_id) DO NOTHING
+        `,
+        [activity.id, updatedVenues.rows.map((venue) => venue.id)]
+      );
+    }
 
     const updatedRequest = await client.query(
       `

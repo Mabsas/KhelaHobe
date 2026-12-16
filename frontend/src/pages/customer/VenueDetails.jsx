@@ -176,6 +176,29 @@ function VenueDetails({ portalMode = false }) {
 
     const resources = venue?.resources || [];
 
+    // Preselect a resource when arriving from an activity resource listing.
+    useEffect(() => {
+        const requestedResourceId = new URLSearchParams(routerLocation.search).get("resourceId");
+        if (!requestedResourceId || resources.length === 0) return;
+
+        const matchingResource = resources.find(
+            (resource) => String(resource.id) === String(requestedResourceId)
+        );
+
+        if (matchingResource) {
+            setSelectedResourceId(matchingResource.id);
+        }
+    }, [venue, routerLocation.search]);
+
+    useEffect(() => {
+        if (!venue || routerLocation.hash !== "#available-resources") return;
+
+        document.getElementById("available-resources")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    }, [venue, routerLocation.hash]);
+
     const selectedResource = resources.find(
         (resource) => String(resource.id) === String(selectedResourceId)
     );

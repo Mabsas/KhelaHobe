@@ -11,7 +11,9 @@ const getPublicVenueDetails = async (venueId) => {
         v.phone,
         v.slot_duration_minutes,
         v.activity_id,
-        a.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
+        activity_data.activity_names,
         ar.id AS area_id,
         ar.name AS area_name,
         d.id AS district_id,
@@ -19,7 +21,15 @@ const getPublicVenueDetails = async (venueId) => {
         dv.id AS division_id,
         dv.name AS division_name
       FROM venues v
-      JOIN activities a ON a.id = v.activity_id
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.name) AS activities,
+          array_agg(a.id ORDER BY a.name) AS activity_ids,
+          string_agg(a.name, ', ' ORDER BY a.name) AS activity_names
+        FROM venue_activities va
+        JOIN activities a ON a.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
       JOIN areas ar ON ar.id = v.area_id
       JOIN districts d ON d.id = ar.district_id
       JOIN divisions dv ON dv.id = d.division_id

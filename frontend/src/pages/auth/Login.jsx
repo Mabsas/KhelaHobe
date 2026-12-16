@@ -59,7 +59,10 @@ function Login() {
         formData.password
       );
 
-      const redirectTo = location.state?.from?.pathname;
+      const redirectLocation = location.state?.from;
+      const redirectTo = redirectLocation
+        ? `${redirectLocation.pathname || "/"}${redirectLocation.search || ""}${redirectLocation.hash || ""}`
+        : "";
 
       if (redirectTo) {
         navigate(redirectTo, { replace: true, viewTransition: true });
@@ -251,6 +254,7 @@ function Login() {
                 Don't have an account?{" "}
                 <Link
                   to="/register"
+                  state={{ from: location.state?.from }}
                   className="font-bold text-blue-600 transition hover:text-violet-600"
                 >
                   Create an account

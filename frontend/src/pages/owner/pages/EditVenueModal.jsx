@@ -4,6 +4,7 @@ import { Save, X } from "lucide-react";
 import api from "../../../services/api";
 import venueService from "../../../services/venueService";
 import LocationSelector from "../../../components/LocationSelector";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 export default function EditVenueModal({ venue, onClose, onUpdated }) {
   const [activities, setActivities] = useState([]);
@@ -17,7 +18,7 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
     fullAddress: venue.full_address || "",
     phone: venue.phone || "",
     slotDurationMinutes: String(venue.slot_duration_minutes || 60),
-    activityId: venue.activity_id ? String(venue.activity_id) : "",
+    activityIds: (venue.activity_ids || venue.activities?.map((item) => item.id) || []).map(String),
   });
 
   const [location, setLocation] = useState({
@@ -100,11 +101,10 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
       updates.slotDurationMinutes = Number(form.slotDurationMinutes);
     }
 
-    if (
-      venue.activity_id &&
-      form.activityId !== String(venue.activity_id)
-    ) {
-      updates.activityId = Number(form.activityId);
+    const currentActivityIds = (venue.activity_ids || venue.activities?.map((item) => item.id) || []).map(String).sort();
+    const nextActivityIds = [...form.activityIds].sort();
+    if (JSON.stringify(currentActivityIds) !== JSON.stringify(nextActivityIds) && nextActivityIds.length > 0) {
+      updates.activityIds = nextActivityIds.map(Number);
     }
 
     if (locationChanged && location.areaId) {
@@ -188,30 +188,17 @@ export default function EditVenueModal({ venue, onClose, onUpdated }) {
           <div>
             <label className={labelClass}>Activity</label>
 
-            {venue.activity_id ? (
-              <select
-                name="activityId"
-                value={form.activityId}
-                onChange={handleChange}
-                disabled={loadingActivities || submitting}
-                className={fieldClass}
-              >
-                <option value="">
-                  {loadingActivities ? "Loading activities..." : "Select activity"}
-                </option>
-
-                {activities.map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activity.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
-                This venue is linked to an Activity Request. Its current
-                request will remain unchanged while you edit the other details.
-              </div>
-            )}
+            <MultiSelectDropdown
+              options={activities}
+              value={form.activityIds}
+              onChange={(activityIds) => setForm((previous) => ({ ...previous, activityIds }))}
+              placeholder={loadingActivities ? "Loading activities..." : "Select activities"}
+              disabled={loadingActivities || submitting}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Select one or more activities.
+              {venue.activity_request_id ? " A pending activity request remains separate." : ""}
+            </p>
           </div>
 
           <div>

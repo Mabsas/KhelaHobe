@@ -19,6 +19,7 @@ import {
 
 import venueService from "../../../services/venueService";
 import EditVenueModal from "./EditVenueModal";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 
 const statusStyles = {
@@ -188,7 +189,7 @@ function CreateVenueModal({ onClose, onCreated }) {
   });
 
   const [form, setForm] = useState({
-    activityId: "",
+    activityIds: [],
     categoryId: "",
     requestedActivityName: "",
     activityVerificationDescription: "",
@@ -252,7 +253,7 @@ function CreateVenueModal({ onClose, onCreated }) {
     setActivityRequestId("");
     setForm((previous) => ({
       ...previous,
-      activityId: "",
+      activityIds: [],
       categoryId: "",
       requestedActivityName: "",
       activityVerificationDescription: "",
@@ -276,7 +277,7 @@ function CreateVenueModal({ onClose, onCreated }) {
       return;
     }
 
-    if (activityMode === "existing" && !form.activityId) {
+    if (activityMode === "existing" && form.activityIds.length === 0) {
       setError("Please select an activity.");
       return;
     }
@@ -342,7 +343,7 @@ function CreateVenueModal({ onClose, onCreated }) {
 
       await venueService.createVenue({
         ...(activityMode === "existing"
-          ? { activityId: form.activityId }
+          ? { activityIds: form.activityIds.map(Number) }
           : { activityRequestId: resolvedActivityRequestId }),
         ...(areaMode === "existing"
           ? { areaId: location.areaId }
@@ -436,30 +437,13 @@ function CreateVenueModal({ onClose, onCreated }) {
             </div>
 
             {activityMode === "existing" ? (
-              <select
-                name="activityId"
-                value={form.activityId}
-                onChange={handleChange}
-                required
+              <MultiSelectDropdown
+                options={activities}
+                value={form.activityIds}
+                onChange={(activityIds) => setForm((previous) => ({ ...previous, activityIds }))}
+                placeholder={loadingActivities ? "Loading activities..." : "Select activities"}
                 disabled={loadingActivities || submitting}
-                className={fieldClass}
-              >
-                <option value="">{loadingActivities ? "Loading activities..." : "Select activity"}</option>
-                {Object.entries(
-                  activities.reduce((groups, activity) => {
-                    const category = activity.category_name || "Other";
-                    groups[category] ||= [];
-                    groups[category].push(activity);
-                    return groups;
-                  }, {})
-                ).map(([category, items]) => (
-                  <optgroup key={category} label={category}>
-                    {items.map((activity) => (
-                      <option key={activity.id} value={activity.id}>{activity.name}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              />
             ) : (
               <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                 <div>

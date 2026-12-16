@@ -27,6 +27,7 @@ const createVenueController = async (req, res, next) => {
 
     const venue = await createVenue({
       ownerId: req.user.userId,
+      activityIds: req.body.activityIds,
       activityId: req.body.activityId,
       activityRequestId: req.body.activityRequestId,
       areaId: req.body.areaId,
@@ -95,6 +96,7 @@ const updateOwnerVenueController = async (req, res, next) => {
     }
 
     const allowedFields = [
+      "activityIds",
       "activityId",
       "activityRequestId",
       "areaId",

@@ -4,6 +4,7 @@ import { deleteImage } from "../utils/cloudinaryImage.js";
 
 const createVenue = async ({
   ownerId,
+  activityIds,
   activityId,
   activityRequestId,
   areaId,
@@ -19,22 +20,35 @@ const createVenue = async ({
   try {
     await client.query("BEGIN");
 
-    // 1. Verify the official Activity, if provided.
-    if (activityId !== undefined && activityId !== null) {
+    // 1. Normalize and verify all selected official Activities.
+    const selectedActivityIds = [...new Set(
+      (Array.isArray(activityIds) ? activityIds : activityId != null ? [activityId] : [])
+        .map(Number)
+    )];
+
+    if (selectedActivityIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+      const error = new Error("Activity IDs must be positive integers");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (selectedActivityIds.length > 0) {
       const activityResult = await client.query(
-        `
-          SELECT id
-          FROM activities
-          WHERE id = $1
-        `,
-        [activityId]
+        `SELECT id FROM activities WHERE id = ANY($1::bigint[])`,
+        [selectedActivityIds]
       );
 
-      if (activityResult.rows.length === 0) {
-        const error = new Error("Activity not found");
+      if (activityResult.rows.length !== selectedActivityIds.length) {
+        const error = new Error("One or more Activities were not found");
         error.statusCode = 404;
         throw error;
       }
+    }
+
+    if (selectedActivityIds.length === 0 && activityRequestId == null) {
+      const error = new Error("Select at least one Activity or submit an Activity request");
+      error.statusCode = 400;
+      throw error;
     }
 
     // 2. Verify the Activity request, if provided.
@@ -156,7 +170,7 @@ const createVenue = async ({
       `,
       [
         ownerId,
-        activityId ?? null,
+        selectedActivityIds[0] ?? null,
         activityRequestId ?? null,
         areaId ?? null,
         areaRequestId ?? null,
@@ -168,9 +182,21 @@ const createVenue = async ({
       ]
     );
 
+    if (selectedActivityIds.length > 0) {
+      await client.query(
+        `INSERT INTO venue_activities (venue_id, activity_id)
+         SELECT $1, unnest($2::bigint[])
+         ON CONFLICT DO NOTHING`,
+        [result.rows[0].id, selectedActivityIds]
+      );
+    }
+
     await client.query("COMMIT");
 
-    return result.rows[0];
+    return {
+      ...result.rows[0],
+      activity_ids: selectedActivityIds
+    };
 
   } catch (error) {
     await client.query("ROLLBACK");
@@ -192,7 +218,8 @@ const getOwnerVenues = async (ownerId) => {
         v.activity_request_id,
         v.area_id,
         v.area_request_id,
-        act.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
         v.name,
         v.description,
         v.full_address,
@@ -202,8 +229,14 @@ const getOwnerVenues = async (ownerId) => {
         v.created_at,
         v.updated_at
       FROM venues v
-      LEFT JOIN activities act
-        ON act.id = v.activity_id
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.name) AS activities,
+          array_agg(a.id ORDER BY a.name) AS activity_ids
+        FROM venue_activities va
+        JOIN activities a ON a.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
       WHERE v.owner_id = $1
       ORDER BY v.created_at DESC
     `,
@@ -224,7 +257,8 @@ const getOwnerVenueById = async (ownerId, venueId) => {
         v.activity_request_id,
         v.area_id,
         v.area_request_id,
-        act.name AS activity_name,
+        COALESCE(activity_data.activities, '[]'::json) AS activities,
+        COALESCE(activity_data.activity_ids, ARRAY[]::bigint[]) AS activity_ids,
         a.district_id,
         d.division_id,
         v.name,
@@ -236,8 +270,14 @@ const getOwnerVenueById = async (ownerId, venueId) => {
         v.created_at,
         v.updated_at
       FROM venues v
-      LEFT JOIN activities act
-        ON act.id = v.activity_id
+      LEFT JOIN LATERAL (
+        SELECT
+          json_agg(json_build_object('id', act.id, 'name', act.name) ORDER BY act.name) AS activities,
+          array_agg(act.id ORDER BY act.name) AS activity_ids
+        FROM venue_activities va
+        JOIN activities act ON act.id = va.activity_id
+        WHERE va.venue_id = v.id
+      ) activity_data ON TRUE
       LEFT JOIN areas a
         ON a.id = v.area_id
       LEFT JOIN districts d
@@ -286,20 +326,51 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       throw error;
     }
 
-    // 2. Verify the new Activity reference, if provided.
-    if (updates.activityId !== undefined) {
+    // 2. Verify all replacement Activity references, if provided.
+    const hasActivityUpdate =
+      updates.activityIds !== undefined || updates.activityId !== undefined;
+    const replacementActivityIds = hasActivityUpdate
+      ? [...new Set((updates.activityIds ?? [updates.activityId]).map(Number))]
+      : null;
+
+    if (hasActivityUpdate) {
+      if (!replacementActivityIds.length ||
+          replacementActivityIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+        const error = new Error("Select one or more valid Activities");
+        error.statusCode = 400;
+        throw error;
+      }
+
       const activityResult = await client.query(
-        `
-          SELECT id
-          FROM activities
-          WHERE id = $1
-        `,
-        [updates.activityId]
+        `SELECT id FROM activities WHERE id = ANY($1::bigint[])`,
+        [replacementActivityIds]
       );
 
-      if (activityResult.rows.length === 0) {
-        const error = new Error("Activity not found");
+      if (activityResult.rows.length !== replacementActivityIds.length) {
+        const error = new Error("One or more Activities were not found");
         error.statusCode = 404;
+        throw error;
+      }
+
+      const allocatedResourceResult = await client.query(
+        `
+          SELECT r.id, r.name, a.name AS activity_name
+          FROM resources r
+          LEFT JOIN activities a ON a.id = r.activity_id
+          WHERE r.venue_id = $1
+            AND r.activity_id IS NOT NULL
+            AND NOT (r.activity_id = ANY($2::bigint[]))
+          LIMIT 1
+        `,
+        [venueId, replacementActivityIds]
+      );
+
+      if (allocatedResourceResult.rows.length > 0) {
+        const resource = allocatedResourceResult.rows[0];
+        const error = new Error(
+          `Cannot remove "${resource.activity_name}" because resource "${resource.name}" is allocated to it. Reassign that resource first.`
+        );
+        error.statusCode = 409;
         throw error;
       }
     }
@@ -434,11 +505,14 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       fields.push(`${column} = $${values.length}`);
     };
 
-    if (updates.activityId !== undefined) {
-      addField("activity_id", updates.activityId);
-      addField("activity_request_id", null);
-    } else if (updates.activityRequestId !== undefined) {
-      addField("activity_id", null);
+    if (hasActivityUpdate) {
+      addField("activity_id", replacementActivityIds[0]);
+      if (updates.activityRequestId === undefined) {
+        addField("activity_request_id", null);
+      }
+    }
+
+    if (updates.activityRequestId !== undefined) {
       addField("activity_request_id", updates.activityRequestId);
     }
 
@@ -513,6 +587,18 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       values
     );
 
+    if (hasActivityUpdate) {
+      await client.query(
+        `DELETE FROM venue_activities WHERE venue_id = $1`,
+        [venueId]
+      );
+      await client.query(
+        `INSERT INTO venue_activities (venue_id, activity_id)
+         SELECT $1, unnest($2::bigint[])`,
+        [venueId, replacementActivityIds]
+      );
+    }
+
     await client.query("COMMIT");
 
     return result.rows[0];
@@ -546,7 +632,10 @@ const submitVenueForApproval = async (ownerId, venueId) => {
           name,
           full_address,
           slot_duration_minutes,
-          status
+          status,
+          EXISTS (
+            SELECT 1 FROM venue_activities va WHERE va.venue_id = venues.id
+          ) AS has_activities
         FROM venues
         WHERE id = $1
           AND owner_id = $2
@@ -576,7 +665,7 @@ const submitVenueForApproval = async (ownerId, venueId) => {
 
     // 3. Check that official Activity and Area exist.
     if (
-      venue.activity_id === null ||
+      !venue.has_activities ||
       venue.activity_request_id !== null
     ) {
       const error = new Error(

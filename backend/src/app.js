@@ -29,6 +29,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import publicActivityRoutes from "./routes/publicActivityRoutes.js";
 import publicVenueRoutes from "./routes/publicVenueRoutes.js";
 import venueImageRoutes from "./routes/venueImageRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 const app = express();
 
@@ -92,6 +93,7 @@ app.use(express.json());
 
 // API routes
 app.use("/api/v1", healthRoutes);
+app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/test", testRoutes);
 app.use("/api/v1/super-admin", superAdminRoutes);

@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
     CalendarDays,
     Clock3,
@@ -48,6 +48,8 @@ const CustomerBookings = () => {
     const [activeFilter, setActiveFilter] = useState("ALL");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [searchParams] = useSearchParams();
+    const highlightedBookingId = searchParams.get("bookingId");
 
     const fetchBookings = useCallback(async () => {
         try {
@@ -71,6 +73,12 @@ const CustomerBookings = () => {
     useEffect(() => {
         fetchBookings();
     }, [fetchBookings]);
+
+    useEffect(() => {
+        if (loading || !highlightedBookingId) return;
+        const target = document.getElementById(`booking-${highlightedBookingId}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, [loading, bookings, highlightedBookingId]);
 
     const filterCounts = useMemo(() => {
         const counts = {
@@ -297,8 +305,9 @@ const CustomerBookings = () => {
                     <div className="mt-5 space-y-4">
                         {filteredBookings.map((booking) => (
                             <article
+                                id={`booking-${booking.id}`}
                                 key={booking.id}
-                                className="rounded-xl border border-slate-200 p-5 transition hover:border-indigo-200 hover:shadow-sm"
+                                className={`rounded-xl border p-5 transition hover:border-indigo-200 hover:shadow-sm ${String(booking.id) === highlightedBookingId ? "border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-100" : "border-slate-200"}`}
                             >
                                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
 

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -21,6 +21,7 @@ import khelahobeEmblem from "../../assets/khelahobe-emblem.png";
 
 function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { register } = useAuth();
 
   const [role, setRole] = useState("CUSTOMER");
@@ -509,6 +510,7 @@ function Register() {
                 Already have an account?{" "}
                 <Link
                   to="/login"
+                  state={{ from: location.state?.from }}
                   className="font-bold text-blue-600 transition hover:text-violet-600"
                 >
                   Log in
@@ -561,6 +563,7 @@ function Register() {
                   state: {
                     message: "Registration successful! Please log in.",
                     email: formData.email.trim(),
+                    from: location.state?.from,
                   },
                 })
               }
