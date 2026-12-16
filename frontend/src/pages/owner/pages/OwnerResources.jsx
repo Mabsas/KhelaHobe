@@ -1054,6 +1054,35 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
 
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                Allocated Activity <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                                name="activityId"
+                                value={form.activityId}
+                                onChange={handleChange}
+                                required
+                                disabled={!resource.venueActivities?.length}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+                            >
+                                <option value="">Choose the activity</option>
+                                {(resource.venueActivities || []).map((activity) => (
+                                    <option key={activity.id} value={activity.id}>
+                                        {activity.category_name ? `${activity.category_name} · ` : ""}{activity.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {!resource.venueActivities?.length && (
+                                <p className="mt-2 text-xs text-amber-600">
+                                    No activities are currently assigned to this venue.
+                                </p>
+                            )}
+                            <p className="mt-1 text-xs text-slate-400">
+                                Only activities assigned to this venue can be selected.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold text-slate-700">
                                 Description
                             </label>
                             <textarea
