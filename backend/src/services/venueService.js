@@ -610,7 +610,10 @@ const submitVenueForApproval = async (ownerId, venueId) => {
           name,
           full_address,
           slot_duration_minutes,
-          status
+          status,
+          EXISTS (
+            SELECT 1 FROM venue_activities va WHERE va.venue_id = venues.id
+          ) AS has_activities
         FROM venues
         WHERE id = $1
           AND owner_id = $2
@@ -640,7 +643,7 @@ const submitVenueForApproval = async (ownerId, venueId) => {
 
     // 3. Check that official Activity and Area exist.
     if (
-      venue.activity_id === null ||
+      !venue.has_activities ||
       venue.activity_request_id !== null
     ) {
       const error = new Error(
