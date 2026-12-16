@@ -772,25 +772,7 @@ function AddResourceModal({
                             </p>
                         </div>
 
-                        <div>
-                            <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                Activity <span className="text-rose-500">*</span>
-                            </label>
-                            <select
-                                name="activityId"
-                                value={form.activityId}
-                                onChange={handleChange}
-                                required
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                            >
-                                <option value="">Choose the activity</option>
-                                {(venueActivities || []).map((activity) => (
-                                    <option key={activity.id} value={activity.id}>
-                                        {activity.category_name ? `${activity.category_name} · ` : ""}{activity.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+
 
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-slate-700">
