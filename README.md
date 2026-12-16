@@ -68,7 +68,7 @@ The Super Admin has administrative control over the platform.
 - View user details and account information.
 - Suspend and reactivate user accounts.
 - Review, approve, and manage venue submissions.
-- Manage sports categories and activities.
+- Manage activities under their respective categories.
 - Manage geographical areas and locations.
 - Review and manage activity requests submitted by owners.
 - Review and manage area requests submitted by owners.
@@ -102,12 +102,13 @@ KhelaHobe uses a structured booking system to manage resource availability and p
 | Booking duration increments | 30 minutes |
 | Start-time interval | 15 minutes |
 | Advance payment | 50% |
-| Default advance booking window | 7 days |
+| Default advance booking window | 7 days (resource-specific overrides supported) |
 | Pricing model | Per hour |
 | Application timezone | Asia/Dhaka (UTC+06:00) |
 
 Additional booking behavior:
 
+- The default advance booking window is 7 days, with resource-specific overrides supported.
 - Pending bookings temporarily reserve their selected slots.
 - Expired pending bookings are handled by the booking lifecycle.
 - Confirmed and completed bookings are protected against overlapping reservations.
@@ -163,15 +164,22 @@ Category
    |
    └── Activity
           |
+          |  Many-to-Many
+          |
+   Venue Activities (Junction Table)
+          |
           └── Venue
+                 |
+                 ├── Operating Hours
                  |
                  └── Resource
                         |
-                        ├── Availability
-                        ├── Operating Hours
                         ├── Blocked Slots
                         ├── Resource Games
                         └── Bookings
+
+Availability is calculated using operating hours,
+blocked slots, and existing bookings.
 ```
 
 ### Location Hierarchy
@@ -460,7 +468,7 @@ For implementation details, refer to the backend route files in the repository.
 Potential areas for future development include:
 
 - Integrated online payment gateway.
-- Customer and owner notification improvements.
+- Enhanced notification preferences and delivery options.
 - Additional platform analytics and reporting.
 - Expanded automated testing and monitoring.
 - Further performance and accessibility improvements.
