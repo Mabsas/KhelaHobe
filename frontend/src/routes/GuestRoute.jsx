@@ -24,7 +24,11 @@ function GuestRoute() {
     );
   }
 
-  if (user) {
+  const currentPath = window.location?.pathname || "";
+
+  // Authenticated users may continue browsing public marketplace pages.
+  // Only authentication pages should redirect an existing session to its dashboard.
+  if (user && (currentPath === "/login" || currentPath === "/register")) {
     return (
       <Navigate
         to={dashboardPath[user.role] || "/"}
