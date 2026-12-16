@@ -19,9 +19,9 @@ const SuperAdminLayout = () => {
 
       {mobileSidebarOpen && <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" />}
 
-      <div className={`h-dvh min-w-0 overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
+      <div className={`flex h-dvh min-w-0 flex-col overflow-hidden transition-all duration-300 ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
         <SuperAdminHeader onMenuClick={() => setMobileSidebarOpen(true)} />
-        <main className="min-w-0">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
           <PageTransition />
         </main>
       </div>
