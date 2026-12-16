@@ -29,6 +29,8 @@ import venueService from "../../../services/venueService";
 
 const initialForm = {
     name: "",
+    activityId: "",
+    venueId: "",
     description: "",
     basePrice: "",
     capacity: "",
@@ -89,6 +91,11 @@ function ResourceCard({
             <h3 className="mt-4 text-base font-bold text-slate-900">
                 {resource.name}
             </h3>
+            {resource.activity_name && (
+                <span className="mt-2 inline-flex w-fit rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                    {resource.activity_name}
+                </span>
+            )}
 
             <p className="mt-1 min-h-10 text-sm leading-5 text-slate-500">
                 {resource.description || "No description provided."}
@@ -569,9 +576,13 @@ function AddResourceModal({
     const [form, setForm] = useState(initialForm);
     const [formError, setFormError] = useState("");
 
+    const targetVenueId = selectedVenueId || form.venueId;
+    const targetVenue = venues.find((item) => String(item.id) === String(targetVenueId));
+    const venueActivities = targetVenue?.activities || [];
+
     useEffect(() => {
         if (open) {
-            setForm(initialForm);
+            setForm({ ...initialForm, venueId: selectedVenueId ? String(selectedVenueId) : "" });
             setFormError("");
         }
     }, [open]);
@@ -631,7 +642,13 @@ function AddResourceModal({
             return;
         }
 
+        if (!form.activityId) {
+            setFormError("Please select the activity this resource belongs to.");
+            return;
+        }
+
         const payload = {
+            activityId: Number(form.activityId),
             name: form.name.trim(),
             description: form.description.trim(),
             basePrice: Number(form.basePrice),
@@ -689,6 +706,7 @@ function AddResourceModal({
                                         setForm((previous) => ({
                                             ...previous,
                                             venueId: event.target.value,
+                                            activityId: "",
                                         }))
                                     }
                                     className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
@@ -722,6 +740,57 @@ function AddResourceModal({
                                 </p>
                             </div>
                         )}
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                Activity <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                                name="activityId"
+                                value={form.activityId}
+                                onChange={handleChange}
+                                required
+                                disabled={!targetVenueId || venueActivities.length === 0}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+                            >
+                                <option value="">
+                                    {!targetVenueId ? "Select a venue first" : "Choose the activity"}
+                                </option>
+                                {venueActivities.map((activity) => (
+                                    <option key={activity.id} value={activity.id}>
+                                        {activity.category_name ? `${activity.category_name} · ` : ""}{activity.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {targetVenueId && venueActivities.length === 0 && (
+                                <p className="mt-2 text-xs text-amber-600">
+                                    This venue has no assigned activities. Add an activity to the venue before creating resources.
+                                </p>
+                            )}
+                            <p className="mt-1 text-xs text-slate-400">
+                                Choose which activity this resource will be listed under publicly.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                Activity <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                                name="activityId"
+                                value={form.activityId}
+                                onChange={handleChange}
+                                required
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                            >
+                                <option value="">Choose the activity</option>
+                                {(resource.venueActivities || []).map((activity) => (
+                                    <option key={activity.id} value={activity.id}>
+                                        {activity.category_name ? `${activity.category_name} · ` : ""}{activity.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -837,7 +906,7 @@ function AddResourceModal({
 
                             <button
                                 type="submit"
-                                disabled={saving || (!selectedVenueId && approvedVenues.length === 0)}
+                                disabled={saving || (!selectedVenueId && approvedVenues.length === 0) || !targetVenueId || venueActivities.length === 0}
                                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {saving ? (
@@ -864,6 +933,7 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
         if (resource) {
             setForm({
                 name: resource.name || "",
+                activityId: resource.activity_id ? String(resource.activity_id) : "",
                 description: resource.description || "",
                 basePrice: resource.base_price ?? "",
                 capacity: resource.capacity ?? "",
@@ -895,6 +965,11 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
             return;
         }
 
+        if (!form.activityId) {
+            setFormError("Please select the activity this resource belongs to.");
+            return;
+        }
+
         if (
             form.basePrice === "" ||
             !Number.isFinite(Number(form.basePrice)) ||
@@ -922,6 +997,7 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
         }
 
         const payload = {
+            activityId: Number(form.activityId),
             name: form.name.trim(),
             description: form.description.trim(),
             basePrice: Number(form.basePrice),
@@ -1501,7 +1577,8 @@ export default function OwnerResources() {
                     (resource) => ({
                         ...resource,
                         venueName: selectedVenue?.name || "Selected venue",
-                        venueActivityName: selectedVenue?.activity_name || "",
+                        venueActivityName: selectedVenue?.activity_name || selectedVenue?.activities?.find((item) => String(item.id) === String(resource.activity_id))?.name || "",
+                        venueActivities: selectedVenue?.activities || [],
                         venueStatus: selectedVenue?.status,
                         venueId,
                     })
@@ -1524,7 +1601,8 @@ export default function OwnerResources() {
                     return extractResources(response).map((resource) => ({
                         ...resource,
                         venueName: item.name,
-                        venueActivityName: item.activity_name || "",
+                        venueActivityName: item.activity_name || item.activities?.find((activity) => String(activity.id) === String(resource.activity_id))?.name || "",
+                        venueActivities: item.activities || [],
                         venueStatus: item.status,
                         venueId: item.id,
                     }));
