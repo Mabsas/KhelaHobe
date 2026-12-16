@@ -1,5 +1,19 @@
+const isValidId = (id) =>
+  id !== undefined &&
+  id !== null &&
+  String(id).trim() !== "" &&
+  Number.isInteger(Number(id)) &&
+  Number(id) > 0;
+
+const validateActivityIds = (activityIds) => {
+  if (!Array.isArray(activityIds) || activityIds.length === 0) return false;
+  const normalized = activityIds.map(Number);
+  return normalized.every((id) => Number.isInteger(id) && id > 0) &&
+    new Set(normalized).size === normalized.length;
+};
 
 const validateCreateVenue = ({
+  activityIds,
   activityId,
   activityRequestId,
   areaId,
@@ -11,227 +25,98 @@ const validateCreateVenue = ({
   slotDurationMinutes
 } = {}) => {
   const errors = {};
+  const hasActivities = activityIds !== undefined
+    ? validateActivityIds(activityIds)
+    : isValidId(activityId);
+  const hasActivityRequest = isValidId(activityRequestId);
 
-  // Helper: validate a positive integer ID.
-  const isValidId = (id) =>
-    id !== undefined &&
-    id !== null &&
-    String(id).trim() !== "" &&
-    Number.isInteger(Number(id)) &&
-    Number(id) > 0;
-
-  // Exactly one Activity reference must be provided.
-  const hasActivityId = isValidId(activityId);
-  const hasActivityRequestId = isValidId(activityRequestId);
-
-  if (hasActivityId === hasActivityRequestId) {
-    errors.activityId =
-      "Provide exactly one of Activity ID or Activity Request ID";
-  } else if (activityId !== undefined && !hasActivityId) {
-    errors.activityId = "Activity ID must be a positive integer";
-  } else if (
-    activityRequestId !== undefined &&
-    !hasActivityRequestId
-  ) {
-    errors.activityRequestId =
-      "Activity Request ID must be a positive integer";
+  if (!hasActivities && !hasActivityRequest) {
+    errors.activityIds = "Select at least one Activity or provide an Activity Request ID";
+  }
+  if (activityIds !== undefined && !hasActivities) {
+    errors.activityIds = "Activity IDs must be a non-empty array of unique positive integers";
+  }
+  if (activityRequestId !== undefined && !hasActivityRequest) {
+    errors.activityRequestId = "Activity Request ID must be a positive integer";
   }
 
-  // Exactly one Area reference must be provided.
-  const hasAreaId = isValidId(areaId);
-  const hasAreaRequestId = isValidId(areaRequestId);
-
-  if (hasAreaId === hasAreaRequestId) {
-    errors.areaId =
-      "Provide exactly one of Area ID or Area Request ID";
-  } else if (areaId !== undefined && !hasAreaId) {
-    errors.areaId = "Area ID must be a positive integer";
-  } else if (
-    areaRequestId !== undefined &&
-    !hasAreaRequestId
-  ) {
-    errors.areaRequestId =
-      "Area Request ID must be a positive integer";
+  const hasArea = isValidId(areaId);
+  const hasAreaRequest = isValidId(areaRequestId);
+  if (hasArea === hasAreaRequest) {
+    errors.areaId = "Provide exactly one of Area ID or Area Request ID";
   }
+  if (areaId !== undefined && !hasArea) errors.areaId = "Area ID must be a positive integer";
+  if (areaRequestId !== undefined && !hasAreaRequest) errors.areaRequestId = "Area Request ID must be a positive integer";
 
-  // Venue name.
-  if (typeof name !== "string" || name.trim() === "") {
-    errors.name = "Venue name is required";
-  } else if (name.trim().length > 150) {
-    errors.name = "Venue name cannot exceed 150 characters";
-  }
+  if (typeof name !== "string" || !name.trim()) errors.name = "Venue name is required";
+  else if (name.trim().length > 150) errors.name = "Venue name cannot exceed 150 characters";
 
-  // Optional description.
-  if (
-    description !== undefined &&
-    description !== null &&
-    typeof description !== "string"
-  ) {
+  if (description !== undefined && description !== null && typeof description !== "string") {
     errors.description = "Description must be a string";
   }
-
-  // Full address.
-  if (
-    typeof fullAddress !== "string" ||
-    fullAddress.trim() === ""
-  ) {
+  if (typeof fullAddress !== "string" || !fullAddress.trim()) {
     errors.fullAddress = "Full address is required";
   }
-
-    // Optional phone: exactly 11 digits.
-  if (
-  phone !== undefined &&
-  phone !== null &&
-  (
-    typeof phone !== "string" ||
-    !/^\d{11}$/.test(phone.trim())
-  )
-) {
-  errors.phone = "Phone number must contain exactly 11 digits";
-}
-  // Slot duration.
-  if (
-    slotDurationMinutes === undefined ||
-    slotDurationMinutes === null ||
-    String(slotDurationMinutes).trim() === "" ||
-    !Number.isInteger(Number(slotDurationMinutes)) ||
-    Number(slotDurationMinutes) <= 0
-  ) {
-    errors.slotDurationMinutes =
-      "Slot duration must be a positive integer";
+  if (phone !== undefined && phone !== null &&
+      (typeof phone !== "string" || !/^\\d{11}$/.test(phone.trim()))) {
+    errors.phone = "Phone number must contain exactly 11 digits";
+  }
+  if (slotDurationMinutes === undefined || slotDurationMinutes === null ||
+      String(slotDurationMinutes).trim() === "" ||
+      !Number.isInteger(Number(slotDurationMinutes)) || Number(slotDurationMinutes) <= 0) {
+    errors.slotDurationMinutes = "Slot duration must be a positive integer";
   }
 
-  return {
-    isValid: Object.keys(errors).length === 0,
-    errors
-  };
+  return { isValid: Object.keys(errors).length === 0, errors };
 };
-
 
 const validateUpdateVenue = (data = {}) => {
   const errors = {};
-
-  const hasField = (field) =>
-    Object.prototype.hasOwnProperty.call(data, field);
-
-  const isValidId = (id) =>
-    id !== undefined &&
-    id !== null &&
-    String(id).trim() !== "" &&
-    Number.isInteger(Number(id)) &&
-    Number(id) > 0;
-
-  // At least one field must be provided.
+  const hasField = (field) => Object.prototype.hasOwnProperty.call(data, field);
   const allowedFields = [
-    "activityId",
-    "activityRequestId",
-    "areaId",
-    "areaRequestId",
-    "name",
-    "description",
-    "fullAddress",
-    "phone",
-    "slotDurationMinutes"
+    "activityIds", "activityId", "activityRequestId", "areaId", "areaRequestId",
+    "name", "description", "fullAddress", "phone", "slotDurationMinutes"
   ];
 
-  const hasUpdateField = allowedFields.some(hasField);
+  if (!allowedFields.some(hasField)) errors.body = "Provide at least one field to update";
 
-  if (!hasUpdateField) {
-    errors.body = "Provide at least one field to update";
+  if (hasField("activityIds") && !validateActivityIds(data.activityIds)) {
+    errors.activityIds = "Activity IDs must be a non-empty array of unique positive integers";
+  }
+  if (hasField("activityId") && !isValidId(data.activityId)) {
+    errors.activityId = "Activity ID must be a positive integer";
+  }
+  if (hasField("activityRequestId") && !isValidId(data.activityRequestId)) {
+    errors.activityRequestId = "Activity Request ID must be a positive integer";
   }
 
-  // Activity references: validate only if either is provided.
-  const hasActivityId = hasField("activityId");
-  const hasActivityRequestId = hasField("activityRequestId");
-
-  if (hasActivityId || hasActivityRequestId) {
-    const validActivityId = isValidId(data.activityId);
-    const validActivityRequestId = isValidId(
-      data.activityRequestId
-    );
-
-    if (validActivityId === validActivityRequestId) {
-      errors.activityId =
-        "Provide exactly one valid Activity ID or Activity Request ID";
-    }
+  if (hasField("areaId") && !isValidId(data.areaId)) errors.areaId = "Area ID must be a positive integer";
+  if (hasField("areaRequestId") && !isValidId(data.areaRequestId)) errors.areaRequestId = "Area Request ID must be a positive integer";
+  if (hasField("areaId") && hasField("areaRequestId")) {
+    errors.areaId = "Provide only one Area reference";
   }
 
-  // Area references: validate only if either is provided.
-  const hasAreaId = hasField("areaId");
-  const hasAreaRequestId = hasField("areaRequestId");
-
-  if (hasAreaId || hasAreaRequestId) {
-    const validAreaId = isValidId(data.areaId);
-    const validAreaRequestId = isValidId(data.areaRequestId);
-
-    if (validAreaId === validAreaRequestId) {
-      errors.areaId =
-        "Provide exactly one valid Area ID or Area Request ID";
-    }
-  }
-
-  // Venue name
   if (hasField("name")) {
-    if (
-      typeof data.name !== "string" ||
-      data.name.trim() === ""
-    ) {
-      errors.name = "Venue name cannot be empty";
-    } else if (data.name.trim().length > 150) {
-      errors.name = "Venue name cannot exceed 150 characters";
-    }
+    if (typeof data.name !== "string" || !data.name.trim()) errors.name = "Venue name cannot be empty";
+    else if (data.name.trim().length > 150) errors.name = "Venue name cannot exceed 150 characters";
   }
-
-  // Optional description
-  if (
-    hasField("description") &&
-    data.description !== null &&
-    typeof data.description !== "string"
-  ) {
+  if (hasField("description") && data.description !== null && typeof data.description !== "string") {
     errors.description = "Description must be a string or null";
   }
-
-  // Full address
-  if (hasField("fullAddress")) {
-    if (
-      typeof data.fullAddress !== "string" ||
-      data.fullAddress.trim() === ""
-    ) {
-      errors.fullAddress = "Full address cannot be empty";
-    }
+  if (hasField("fullAddress") && (typeof data.fullAddress !== "string" || !data.fullAddress.trim())) {
+    errors.fullAddress = "Full address cannot be empty";
+  }
+  if (hasField("phone") && data.phone !== null &&
+      (typeof data.phone !== "string" || !/^\\d{11}$/.test(data.phone.trim()))) {
+    errors.phone = "Phone number must contain exactly 11 digits";
+  }
+  if (hasField("slotDurationMinutes") &&
+      (data.slotDurationMinutes === null || String(data.slotDurationMinutes).trim() === "" ||
+       !Number.isInteger(Number(data.slotDurationMinutes)) || Number(data.slotDurationMinutes) <= 0)) {
+    errors.slotDurationMinutes = "Slot duration must be a positive integer";
   }
 
-  // Optional phone: exactly 11 digits.
- if (
-  hasField("phone") &&
-  data.phone !== null &&
-  (
-    typeof data.phone !== "string" ||
-    !/^\d{11}$/.test(data.phone.trim())
-  )
-) {
-  errors.phone = "Phone number must contain exactly 11 digits";
-}
-  // Slot duration
-  if (hasField("slotDurationMinutes")) {
-    if (
-      data.slotDurationMinutes === null ||
-      String(data.slotDurationMinutes).trim() === "" ||
-      !Number.isInteger(Number(data.slotDurationMinutes)) ||
-      Number(data.slotDurationMinutes) <= 0
-    ) {
-      errors.slotDurationMinutes =
-        "Slot duration must be a positive integer";
-    }
-  }
-
-  return {
-    isValid: Object.keys(errors).length === 0,
-    errors
-  };
+  return { isValid: Object.keys(errors).length === 0, errors };
 };
 
-export {
-  validateCreateVenue,
-  validateUpdateVenue
-};
+export { validateCreateVenue, validateUpdateVenue };
