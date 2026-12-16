@@ -343,7 +343,7 @@ const rejectVenue = async (venueId, rejectionReason) => {
 
     const venueResult = await client.query(
       `
-        SELECT id, status
+        SELECT id, owner_id, name, status
         FROM venues
         WHERE id = $1
         AND status <> 'DRAFT'
