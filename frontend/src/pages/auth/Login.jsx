@@ -8,6 +8,7 @@ import {
   Mail,
   ArrowRight,
   ShieldCheck,
+  Trophy,
 } from "lucide-react";
 
 import Navbar from "../../components/Navbar";
