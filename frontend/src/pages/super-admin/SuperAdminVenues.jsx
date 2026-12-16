@@ -456,8 +456,8 @@ const SuperAdminVenues = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {venues.map((venue) => (
-                    <tr key={venue.id} className="transition duration-200 hover:bg-indigo-50/30">
+                  {venues.map((venue, index) => (
+                    <tr key={venue.id} className="kh-data-enter transition duration-200 hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                       <td className="px-7 py-5">
                         <p className="text-sm font-bold text-slate-900">{venue.name}</p>
                         <p className="mt-1 text-[11px] text-slate-400">Venue ID: #{venue.id}</p>
