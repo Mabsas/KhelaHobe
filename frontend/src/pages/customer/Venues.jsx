@@ -481,10 +481,10 @@ function Venues({ portalMode = false }) {
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center text-white">
                       <span className="text-6xl">
-                        {getActivityEmoji(venue.activity_name)}
+                        {getActivityEmoji(venue.activities?.[0]?.name || venue.activity_name)}
                       </span>
                       <span className="mt-3 text-sm font-semibold text-blue-100">
-                        {venue.activity_name}
+                        {venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name}
                       </span>
                     </div>
                   )}
