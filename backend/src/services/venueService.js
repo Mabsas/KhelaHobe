@@ -484,6 +484,9 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
 
     if (hasActivityUpdate) {
       addField("activity_id", replacementActivityIds[0]);
+      if (updates.activityRequestId === undefined) {
+        addField("activity_request_id", null);
+      }
     }
 
     if (updates.activityRequestId !== undefined) {
