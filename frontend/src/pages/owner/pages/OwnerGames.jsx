@@ -362,10 +362,10 @@ const OwnerGames = () => {
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {paginatedGames.map((game) => (
+              {paginatedGames.map((game, index) => (
                 <div
                   key={game.id}
-                  className="flex flex-col gap-4 px-5 py-5 transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
+                  className="kh-data-enter flex flex-col gap-4 px-5 py-5 transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between" style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
