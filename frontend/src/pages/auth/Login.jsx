@@ -59,7 +59,10 @@ function Login() {
         formData.password
       );
 
-      const redirectTo = location.state?.from?.pathname;
+      const redirectLocation = location.state?.from;
+      const redirectTo = redirectLocation
+        ? `${redirectLocation.pathname || "/"}${redirectLocation.search || ""}${redirectLocation.hash || ""}`
+        : "";
 
       if (redirectTo) {
         navigate(redirectTo, { replace: true, viewTransition: true });
