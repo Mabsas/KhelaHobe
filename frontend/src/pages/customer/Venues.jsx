@@ -179,6 +179,10 @@ function Venues({ portalMode = false }) {
   const totalPages = Math.max(1, Math.ceil(venues.length / pageSize));
   const paginatedVenues = venues.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
   return (
     <div className="min-h-screen bg-white text-slate-900">
       {!portalMode && <Navbar />}
