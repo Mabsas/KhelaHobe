@@ -1,0 +1,71 @@
+export const up = (pgm) => {
+  // A venue can now be associated with multiple approved Activities.
+  // Keep venues.activity_id temporarily for backwards compatibility while
+  // all application reads move to venue_activities.
+  pgm.createTable("venue_activities", {
+    venue_id: {
+      type: "bigint",
+      notNull: true,
+      references: "venues(id)",
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE"
+    },
+    activity_id: {
+      type: "bigint",
+      notNull: true,
+      references: "activities(id)",
+      onDelete: "RESTRICT",
+      onUpdate: "CASCADE"
+    },
+    created_at: {
+      type: "timestamptz",
+      notNull: true,
+      default: pgm.func("NOW()")
+    }
+  });
+
+  pgm.addConstraint("venue_activities", "venue_activities_pkey", {
+    primaryKey: ["venue_id", "activity_id"]
+  });
+
+  pgm.createIndex("venue_activities", "activity_id");
+  pgm.createIndex("venue_activities", "venue_id");
+
+  // Preserve every existing venue-to-activity association.
+  pgm.sql(`
+    INSERT INTO venue_activities (venue_id, activity_id)
+    SELECT id, activity_id
+    FROM venues
+    WHERE activity_id IS NOT NULL
+    ON CONFLICT (venue_id, activity_id) DO NOTHING
+  `);
+
+  // The old constraint required exactly one of activity_id or
+  // activity_request_id. Multiple approved Activities may now coexist
+  // with a pending request on a DRAFT venue.
+  pgm.dropConstraint("venues", "venues_activity_reference_check");
+
+  // The legacy single-activity column is no longer required for new venues.
+  pgm.alterColumn("venues", "activity_id", { notNull: false });
+};
+
+export const down = (pgm) => {
+  // Restore the legacy column from the first associated Activity.
+  pgm.sql(`
+    UPDATE venues v
+    SET activity_id = (
+      SELECT va.activity_id
+      FROM venue_activities va
+      WHERE va.venue_id = v.id
+      ORDER BY va.activity_id
+      LIMIT 1
+    )
+  `);
+
+  pgm.addConstraint("venues", "venues_activity_reference_check", {
+    check: "(activity_id IS NOT NULL) <> (activity_request_id IS NOT NULL)"
+  });
+
+  pgm.alterColumn("venues", "activity_id", { notNull: true });
+  pgm.dropTable("venue_activities");
+};
