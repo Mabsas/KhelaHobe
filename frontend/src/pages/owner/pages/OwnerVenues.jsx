@@ -188,7 +188,7 @@ function CreateVenueModal({ onClose, onCreated }) {
   });
 
   const [form, setForm] = useState({
-    activityId: "",
+    activityIds: [],
     categoryId: "",
     requestedActivityName: "",
     activityVerificationDescription: "",
@@ -252,7 +252,7 @@ function CreateVenueModal({ onClose, onCreated }) {
     setActivityRequestId("");
     setForm((previous) => ({
       ...previous,
-      activityId: "",
+      activityIds: [],
       categoryId: "",
       requestedActivityName: "",
       activityVerificationDescription: "",
@@ -276,7 +276,7 @@ function CreateVenueModal({ onClose, onCreated }) {
       return;
     }
 
-    if (activityMode === "existing" && !form.activityId) {
+    if (activityMode === "existing" && form.activityIds.length === 0) {
       setError("Please select an activity.");
       return;
     }
@@ -342,7 +342,7 @@ function CreateVenueModal({ onClose, onCreated }) {
 
       await venueService.createVenue({
         ...(activityMode === "existing"
-          ? { activityId: form.activityId }
+          ? { activityIds: form.activityIds.map(Number) }
           : { activityRequestId: resolvedActivityRequestId }),
         ...(areaMode === "existing"
           ? { areaId: location.areaId }
@@ -437,9 +437,13 @@ function CreateVenueModal({ onClose, onCreated }) {
 
             {activityMode === "existing" ? (
               <select
-                name="activityId"
-                value={form.activityId}
-                onChange={handleChange}
+                name="activityIds"
+                multiple
+                value={form.activityIds}
+                onChange={(event) => setForm((previous) => ({
+                  ...previous,
+                  activityIds: Array.from(event.target.selectedOptions, (option) => option.value)
+                }))}
                 required
                 disabled={loadingActivities || submitting}
                 className={fieldClass}
