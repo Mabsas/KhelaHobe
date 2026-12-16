@@ -262,7 +262,7 @@ function Activities() {
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredActivities.map((activity, index) => (
-              <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
+              <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl transition group-hover:bg-blue-100">
@@ -276,7 +276,7 @@ function Activities() {
                 <h3 className="mt-6 text-xl font-bold text-slate-950">
                   {activity.name}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
+                <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
                   Explore venues and available playing spaces for{" "}
                   {activity.name}.
                 </p>
@@ -295,7 +295,7 @@ function Activities() {
 
                 <Link
                   to={`/activities/${activity.id}`}
-                  className="mt-7 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                  className="mt-auto flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                 >
                   Explore resources
                   <ArrowRight
