@@ -20,9 +20,9 @@ The platform provides a centralized marketplace where customers can explore venu
 
 KhelaHobe follows a role-based architecture with three primary user roles:
 
-- **Customer** — Discovers venues and books available resources.
-- **Venue Owner** — Manages venues, resources, schedules, and customer bookings.
-- **Super Admin** — Manages users, venues, activities, locations, requests, and platform reviews.
+- **Customer** — Explores activities and approved venues, checks resource availability, books playing spaces, manages their own bookings and profile, and submits reviews after eligible bookings.
+- **Venue Owner** — Manages their venues, resources, activity allocations, operating hours, blocked slots, customer bookings, and payment verification.
+- **Super Admin** — Oversees platform administration by approving or rejecting venue submissions; adding and managing activities and areas; reviewing and approving activity and area requests; managing customer and venue owner accounts; and moderating customer reviews (hide, restore, or delete).
 
 ## Demo Access
 
