@@ -251,6 +251,7 @@ function Login() {
                 Don't have an account?{" "}
                 <Link
                   to="/register"
+                  state={{ from: location.state?.from }}
                   className="font-bold text-blue-600 transition hover:text-violet-600"
                 >
                   Create an account
