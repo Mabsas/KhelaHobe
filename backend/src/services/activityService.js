@@ -105,9 +105,14 @@ const getAllActivities = async () => {
       LEFT JOIN resources r
         ON r.activity_id = a.id
        AND r.status = 'ACTIVE'
+       AND EXISTS (
+         SELECT 1
+         FROM venues approved_venue
+         WHERE approved_venue.id = r.venue_id
+           AND approved_venue.status = 'APPROVED'
+       )
       LEFT JOIN venues v
         ON v.id = r.venue_id
-       AND v.status = 'APPROVED'
       LEFT JOIN areas ar
         ON ar.id = v.area_id
       LEFT JOIN bookings b
