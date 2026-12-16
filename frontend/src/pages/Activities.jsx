@@ -281,35 +281,17 @@ function Activities() {
                   {activity.name}.
                 </p>
 
-                {activity.resources?.length > 0 && (
-                  <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                        Available resources
-                      </span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                        {activity.resource_count} total
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      {activity.resources.slice(0, 3).map((resource) => (
-                        <div key={resource.id} className="flex items-center justify-between gap-3 text-xs">
-                          <span className="min-w-0 truncate font-semibold text-slate-700">
-                            {resource.name}
-                          </span>
-                          <span className="shrink-0 text-slate-500">
-                            {resource.venue_name}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    {activity.resources.length > 3 && (
-                      <p className="mt-2 text-[11px] font-medium text-blue-600">
-                        And {activity.resource_count - 3} more resources
-                      </p>
-                    )}
-                  </div>
-                )}
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                  <span className="text-xs font-semibold text-emerald-700">
+                    Available resources
+                  </span>
+                  <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+                    {activity.resource_count ?? activity.resources?.length ?? 0}{" "}
+                    {(activity.resource_count ?? activity.resources?.length ?? 0) === 1
+                      ? "resource"
+                      : "resources"}
+                  </span>
+                </div>
 
                 <Link
                   to={`/activities/${activity.id}`}
