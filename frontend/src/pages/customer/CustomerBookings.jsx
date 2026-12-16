@@ -332,11 +332,11 @@ const CustomerBookings = () => {
                 ) : (
                     /* Booking cards */
                     <div className="mt-5 space-y-4">
-                        {paginatedBookings.map((booking) => (
+                        {paginatedBookings.map((booking, index) => (
                             <article
                                 id={`booking-${booking.id}`}
                                 key={booking.id}
-                                className={`rounded-xl border p-5 transition hover:border-indigo-200 hover:shadow-sm ${String(booking.id) === highlightedBookingId ? "border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-100" : "border-slate-200"}`}
+                                className={`kh-data-enter rounded-xl border p-5 transition hover:border-indigo-200 hover:shadow-sm ${String(booking.id) === highlightedBookingId ? "border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-100" : "border-slate-200"}`} style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                             >
                                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
 
