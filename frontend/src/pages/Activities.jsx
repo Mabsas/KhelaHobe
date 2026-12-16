@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
+import Pagination from "../components/Pagination";
 import { getPublicActivities } from "../services/publicDataService";
 
 const getActivityEmoji = (name = "") => {
@@ -35,6 +36,8 @@ function Activities() {
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
   const reduceMotion = useReducedMotion();
 
   const fetchActivities = async () => {
@@ -83,6 +86,17 @@ function Activities() {
       return matchesCategory && matchesSearch;
     });
   }, [activities, searchText, selectedCategory]);
+
+  const paginatedActivities = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredActivities.slice(start, start + pageSize);
+  }, [filteredActivities, currentPage, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredActivities.length / pageSize));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchText, selectedCategory, pageSize]);
 
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
@@ -261,7 +275,7 @@ function Activities() {
           </div>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredActivities.map((activity, index) => (
+            {paginatedActivities.map((activity, index) => (
               <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
                 <div className="flex items-start justify-between gap-4">
@@ -306,6 +320,16 @@ function Activities() {
               </motion.article>
             ))}
           </div>
+        )}
+        {!loading && !error && filteredActivities.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredActivities.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+          />
         )}
       </main>
 
