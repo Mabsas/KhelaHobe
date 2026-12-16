@@ -23,10 +23,11 @@ const CustomerNotificationBell = () => {
       setLoading(true);
       const response = await api.get("/notifications");
       const items = response.data.data || [];
-      setNotifications(items.filter((item) =>
+      const bookingUpdates = items.filter((item) =>
         item.type === "BOOKING_CONFIRMED" || item.type === "BOOKING_REJECTED"
-      ));
-      setUnreadCount(response.data.unreadCount || 0);
+      );
+      setNotifications(bookingUpdates);
+      setUnreadCount(bookingUpdates.filter((item) => !item.isRead).length);
     } catch (error) {
       console.error("Failed to load customer notifications:", error);
     } finally {
