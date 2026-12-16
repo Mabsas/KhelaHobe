@@ -565,6 +565,21 @@ function Venues({ portalMode = false }) {
             ))}
           </div>
         )}
+
+        {!loading && !error && venues.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={venues.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+          />
+        )}
+
       </section>
 
       {/* Bottom CTA */}
@@ -588,20 +603,6 @@ function Venues({ portalMode = false }) {
             <ArrowRight size={18} />
           </Link>
         </div>
-        {!loading && !error && venues.length > 0 && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={venues.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size);
-              setCurrentPage(1);
-            }}
-          />
-        )}
-
       </section>
     </div>
   );
