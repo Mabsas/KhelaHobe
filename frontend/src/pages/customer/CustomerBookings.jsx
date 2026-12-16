@@ -81,7 +81,7 @@ const CustomerBookings = () => {
         if (loading || !highlightedBookingId) return;
         const target = document.getElementById(`booking-${highlightedBookingId}`);
         if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, [loading, bookings, highlightedBookingId]);
+    }, [loading, bookings, highlightedBookingId, currentPage]);
 
     const filterCounts = useMemo(() => {
         const counts = {
