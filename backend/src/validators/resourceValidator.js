@@ -1,6 +1,7 @@
 
 const validateCreateResource = ({
   name,
+  activityId,
   description,
   capacity,
   basePrice,
@@ -14,6 +15,10 @@ const validateCreateResource = ({
     errors.name = "Resource name is required";
   } else if (name.trim().length > 150) {
     errors.name = "Resource name cannot exceed 150 characters";
+  }
+
+  if (!Number.isInteger(Number(activityId)) || Number(activityId) < 1) {
+    errors.activityId = "A valid activity must be selected";
   }
 
   // Description: optional.
@@ -86,6 +91,7 @@ const validateUpdateResource = (data = {}) => {
 
   const allowedFields = [
     "name",
+    "activityId",
     "description",
     "capacity",
     "basePrice",
@@ -115,6 +121,12 @@ const validateUpdateResource = (data = {}) => {
     } else if (data.name.trim().length > 150) {
       errors.name = "Resource name cannot exceed 150 characters";
     }
+  }
+
+  if (data.activityId !== undefined &&
+    (!Number.isInteger(Number(data.activityId)) || Number(data.activityId) < 1)
+  ) {
+    errors.activityId = "A valid activity must be selected";
   }
 
   // Validate description if provided.
