@@ -87,8 +87,10 @@ const getAllActivities = async () => {
       FROM activities a
       INNER JOIN categories c
         ON a.category_id = c.id
+      LEFT JOIN venue_activities va
+        ON va.activity_id = a.id
       LEFT JOIN venues v
-        ON v.activity_id = a.id
+        ON v.id = va.venue_id
       LEFT JOIN resources r
         ON r.venue_id = v.id
       LEFT JOIN bookings b
@@ -204,7 +206,7 @@ const deleteActivity = async (activityId) => {
     }
 
     const venueResult = await client.query(
-      `SELECT id FROM venues WHERE activity_id = $1 LIMIT 1`,
+      `SELECT venue_id FROM venue_activities WHERE activity_id = $1 LIMIT 1`,
       [activityId]
     );
 
