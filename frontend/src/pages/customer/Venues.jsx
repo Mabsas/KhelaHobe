@@ -19,6 +19,7 @@ import {
 
 import Navbar from "../../components/Navbar";
 import LocationSelector from "../../components/LocationSelector";
+import Pagination from "../../components/Pagination";
 import api from "../../services/api";
 import { getPublicActivities } from "../../services/publicDataService";
 
@@ -63,6 +64,8 @@ function Venues({ portalMode = false }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
 
   useEffect(() => {
     setSelectedActivityId(searchParams.get("activityId") || "");
@@ -135,6 +138,7 @@ function Venues({ portalMode = false }) {
       const response = await api.get("/public/venues", { params });
 
       setVenues(response.data.data || []);
+      setCurrentPage(1);
     } catch (err) {
       console.error("Venue search failed:", err);
 
@@ -157,6 +161,7 @@ function Venues({ portalMode = false }) {
       areaId: "",
     });
     setSearchText("");
+    setCurrentPage(1);
 
     try {
       setLoading(true);
@@ -170,6 +175,13 @@ function Venues({ portalMode = false }) {
       setLoading(false);
     }
   };
+
+  const totalPages = Math.max(1, Math.ceil(venues.length / pageSize));
+  const paginatedVenues = venues.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -414,7 +426,7 @@ function Venues({ portalMode = false }) {
         </div>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="max-h-[60vh] grid grid-cols-1 gap-6 overflow-y-auto overscroll-contain pr-2 pb-2 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
@@ -468,7 +480,7 @@ function Venues({ portalMode = false }) {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {venues.map((venue, index) => (
+            {paginatedVenues.map((venue, index) => (
               <motion.article key={venue.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -7 }} className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
                 <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#071426] via-blue-800 to-blue-500">
@@ -557,6 +569,21 @@ function Venues({ portalMode = false }) {
             ))}
           </div>
         )}
+
+        {!loading && !error && venues.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={venues.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+          />
+        )}
+
       </section>
 
       {/* Bottom CTA */}

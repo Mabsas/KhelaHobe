@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { createPortal } from "react-dom";
+import Pagination from "../../../components/Pagination";
 import ownerService from "../../../services/ownerService";
 import { Skeleton } from "../../../components/LoadingState";
 import { useNotification } from "../../../context/NotificationContext";
@@ -106,6 +107,8 @@ const OwnerBookings = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [venueFilter, setVenueFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
@@ -188,6 +191,20 @@ const OwnerBookings = () => {
       return matchesSearch && matchesStatus && matchesVenue;
     });
   }, [bookings, search, statusFilter, venueFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / pageSize));
+  const paginatedBookings = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredBookings.slice(start, start + pageSize);
+  }, [filteredBookings, currentPage, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, venueFilter, pageSize]);
 
   const handlePaymentAction = (booking, action) => {
     setPendingPaymentAction({ booking, action });
@@ -436,7 +453,7 @@ const OwnerBookings = () => {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredBookings.map((booking) => {
+                  {paginatedBookings.map((booking) => {
                     const canVerify =
                       booking.status === "PENDING" &&
                       booking.paymentStatus === "PENDING";
@@ -582,21 +599,19 @@ const OwnerBookings = () => {
             </div>
           )}
 
-          {/* Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-gradient-to-r from-slate-50/80 to-indigo-50/30 px-6 py-5 sm:px-8">
-            <p className="text-sm text-slate-500">
-              Showing{" "}
-              <span className="font-bold text-slate-700">
-                {filteredBookings.length}
-              </span>{" "}
-              of{" "}
-              <span className="font-bold text-slate-700">
-                {bookings.length}
-              </span>{" "}
-              bookings
-            </p>
-
-            <p className="text-xs text-slate-400">
+          {/* Pagination and timezone note */}
+          <div className="px-6 pb-5 sm:px-8">
+            {!loading && !error && filteredBookings.length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredBookings.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+              />
+            )}
+            <p className="mt-3 text-right text-xs text-slate-400">
               All times are shown in Bangladesh time (UTC+6).
             </p>
           </div>

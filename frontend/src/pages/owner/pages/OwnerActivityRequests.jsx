@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../services/api";
+import Pagination from "../../../components/Pagination";
 
 const statusConfig = {
   PENDING: {
@@ -80,6 +81,8 @@ const OwnerActivityRequests = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const fetchRequests = useCallback(async () => {
     try {
@@ -126,6 +129,13 @@ const OwnerActivityRequests = () => {
       (request) => request.status === statusFilter
     );
   }, [requests, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRequests.length / pageSize));
+  const paginatedRequests = filteredRequests.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, pageSize]);
 
   return (
     <div className="relative min-h-full overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 px-5 py-8 sm:px-8 lg:px-10 xl:px-12">
@@ -322,7 +332,7 @@ const OwnerActivityRequests = () => {
           {/* Request cards */}
           {!loading && !error && filteredRequests.length > 0 && (
             <div className="divide-y divide-slate-100">
-              {filteredRequests.map((request) => {
+              {paginatedRequests.map((request) => {
                 const status =
                   statusConfig[request.status] || statusConfig.PENDING;
 
@@ -419,6 +429,19 @@ const OwnerActivityRequests = () => {
               })}
             </div>
           )}
+        {!loading && !error && filteredRequests.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredRequests.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+          />
+        )}
         </section>
       </div>
     </div>

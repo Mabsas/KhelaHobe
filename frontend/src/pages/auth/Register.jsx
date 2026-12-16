@@ -143,7 +143,7 @@ function Register() {
     "mb-2 block text-sm font-semibold text-slate-700";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-900">
+    <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-900">
       <Navbar />
 
       {/* Decorative background lighting */}
@@ -263,7 +263,7 @@ function Register() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} >
 
               {error && (
                 <div

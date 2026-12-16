@@ -26,6 +26,7 @@ import {
 
 import ownerService from "../../../services/ownerService";
 import venueService from "../../../services/venueService";
+import Pagination from "../../../components/Pagination";
 
 const initialForm = {
     name: "",
@@ -1510,6 +1511,8 @@ export default function OwnerResources() {
     const venueId = searchParams.get("venueId");
 
     const [resources, setResources] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(9);
     const [venues, setVenues] = useState([]);
     const [venue, setVenue] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -1728,6 +1731,13 @@ export default function OwnerResources() {
     };
 
 
+    const totalPages = Math.max(1, Math.ceil(resources.length / pageSize));
+    const paginatedResources = resources.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+    useEffect(() => {
+        if (currentPage > totalPages) setCurrentPage(totalPages);
+    }, [currentPage, totalPages]);
+
     if (loading) {
         return (
             <div className="px-4 py-8 sm:px-6 lg:px-8">
@@ -1868,7 +1878,7 @@ export default function OwnerResources() {
                 </div>
             ) : (
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {resources.map((resource, index) => (
+                    {paginatedResources.map((resource, index) => (
                         <ResourceCard
                             key={`${resource.venueId}-${resource.id}`}
                             resource={resource}
@@ -1884,6 +1894,20 @@ export default function OwnerResources() {
                         />
                     ))}
                 </div>
+            )}
+
+            {resources.length > 0 && (
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={resources.length}
+                    pageSize={pageSize}
+                    onPageChange={setCurrentPage}
+                    onPageSizeChange={(size) => {
+                        setPageSize(size);
+                        setCurrentPage(1);
+                    }}
+                />
             )}
 
             <AddResourceModal
