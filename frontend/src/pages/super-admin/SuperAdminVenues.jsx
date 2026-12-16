@@ -449,7 +449,7 @@ const SuperAdminVenues = () => {
                         <p className="text-sm font-semibold text-slate-700">{venue.owner_name}</p>
                         <p className="mt-1 text-xs text-slate-400">{venue.owner_email}</p>
                       </td>
-                      <td className="px-7 py-5 text-sm text-slate-600">{venue.activity_name || "—"}</td>
+                      <td className="px-7 py-5 text-sm text-slate-600">{venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name || "—"}</td>
                       <td className="px-7 py-5">
                         <p className="flex items-center gap-1.5 text-sm text-slate-600">
                           <MapPin size={13} className="shrink-0 text-indigo-500" />
@@ -603,7 +603,7 @@ const SuperAdminVenues = () => {
                           <p className="text-xs font-semibold text-indigo-600">VENUE #{selectedVenue.id}</p>
                           <h3 className="mt-2 text-xl font-bold text-slate-900">{selectedVenue.name}</h3>
                           <p className="mt-1 text-sm text-slate-500">
-                            {selectedVenue.activity_name || "Activity not assigned"}
+                            {selectedVenue.activity_names || selectedVenue.activities?.map((activity) => activity.name).join(", ") || selectedVenue.activity_name || "Activity not assigned"}
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-2">
