@@ -62,6 +62,11 @@ export const down = (pgm) => {
     )
   `);
 
+  // The legacy schema allowed either an Activity or a pending request, not both.
+  // When rolling back, retain the approved Activity association and detach
+  // any simultaneous pending request from the Venue.
+  pgm.sql(`UPDATE venues SET activity_request_id = NULL WHERE activity_id IS NOT NULL`);
+
   pgm.addConstraint("venues", "venues_activity_reference_check", {
     check: "(activity_id IS NOT NULL) <> (activity_request_id IS NOT NULL)"
   });
