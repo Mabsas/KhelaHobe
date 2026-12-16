@@ -1577,7 +1577,8 @@ export default function OwnerResources() {
                     (resource) => ({
                         ...resource,
                         venueName: selectedVenue?.name || "Selected venue",
-                        venueActivityName: selectedVenue?.activity_name || selectedVenue?.activities?.find((item) => String(item.id) === String(resource.activity_id))?.name || "",
+                        activity_name: selectedVenue?.activities?.find((item) => String(item.id) === String(resource.activity_id))?.name || "",
+                        venueActivityName: selectedVenue?.activities?.find((item) => String(item.id) === String(resource.activity_id))?.name || "",
                         venueActivities: selectedVenue?.activities || [],
                         venueStatus: selectedVenue?.status,
                         venueId,
@@ -1601,7 +1602,8 @@ export default function OwnerResources() {
                     return extractResources(response).map((resource) => ({
                         ...resource,
                         venueName: item.name,
-                        venueActivityName: item.activity_name || item.activities?.find((activity) => String(activity.id) === String(resource.activity_id))?.name || "",
+                        activity_name: item.activities?.find((activity) => String(activity.id) === String(resource.activity_id))?.name || "",
+                        venueActivityName: item.activities?.find((activity) => String(activity.id) === String(resource.activity_id))?.name || "",
                         venueActivities: item.activities || [],
                         venueStatus: item.status,
                         venueId: item.id,
