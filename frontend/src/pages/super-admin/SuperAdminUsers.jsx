@@ -423,8 +423,8 @@ const SuperAdminUsers = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {users.map((user) => (
-                    <tr key={user.id} className="transition duration-200 hover:bg-indigo-50/30">
+                  {users.map((user, index) => (
+                    <tr key={user.id} className="kh-data-enter transition duration-200 hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                       <td className="px-7 py-5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600">
