@@ -325,19 +325,28 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       throw error;
     }
 
-    // 2. Verify the new Activity reference, if provided.
-    if (updates.activityId !== undefined) {
+    // 2. Verify all replacement Activity references, if provided.
+    const hasActivityUpdate =
+      updates.activityIds !== undefined || updates.activityId !== undefined;
+    const replacementActivityIds = hasActivityUpdate
+      ? [...new Set((updates.activityIds ?? [updates.activityId]).map(Number))]
+      : null;
+
+    if (hasActivityUpdate) {
+      if (!replacementActivityIds.length ||
+          replacementActivityIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+        const error = new Error("Select one or more valid Activities");
+        error.statusCode = 400;
+        throw error;
+      }
+
       const activityResult = await client.query(
-        `
-          SELECT id
-          FROM activities
-          WHERE id = $1
-        `,
-        [updates.activityId]
+        `SELECT id FROM activities WHERE id = ANY($1::bigint[])`,
+        [replacementActivityIds]
       );
 
-      if (activityResult.rows.length === 0) {
-        const error = new Error("Activity not found");
+      if (activityResult.rows.length !== replacementActivityIds.length) {
+        const error = new Error("One or more Activities were not found");
         error.statusCode = 404;
         throw error;
       }
@@ -473,11 +482,11 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       fields.push(`${column} = $${values.length}`);
     };
 
-    if (updates.activityId !== undefined) {
-      addField("activity_id", updates.activityId);
-      addField("activity_request_id", null);
-    } else if (updates.activityRequestId !== undefined) {
-      addField("activity_id", null);
+    if (hasActivityUpdate) {
+      addField("activity_id", replacementActivityIds[0]);
+    }
+
+    if (updates.activityRequestId !== undefined) {
       addField("activity_request_id", updates.activityRequestId);
     }
 
@@ -551,6 +560,18 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
       `,
       values
     );
+
+    if (hasActivityUpdate) {
+      await client.query(
+        `DELETE FROM venue_activities WHERE venue_id = $1`,
+        [venueId]
+      );
+      await client.query(
+        `INSERT INTO venue_activities (venue_id, activity_id)
+         SELECT $1, unnest($2::bigint[])`,
+        [venueId, replacementActivityIds]
+      );
+    }
 
     await client.query("COMMIT");
 
