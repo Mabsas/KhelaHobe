@@ -1731,6 +1731,13 @@ export default function OwnerResources() {
     };
 
 
+    const totalPages = Math.max(1, Math.ceil(resources.length / pageSize));
+    const paginatedResources = resources.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+    useEffect(() => {
+        if (currentPage > totalPages) setCurrentPage(totalPages);
+    }, [currentPage, totalPages]);
+
     if (loading) {
         return (
             <div className="px-4 py-8 sm:px-6 lg:px-8">
@@ -1785,13 +1792,6 @@ export default function OwnerResources() {
     const canAddResource = venueId
         ? venue?.status === "APPROVED"
         : venues.some((item) => item.status === "APPROVED");
-
-    const totalPages = Math.max(1, Math.ceil(resources.length / pageSize));
-    const paginatedResources = resources.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-    useEffect(() => {
-        if (currentPage > totalPages) setCurrentPage(totalPages);
-    }, [currentPage, totalPages]);
 
     return (
         <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
