@@ -351,6 +351,28 @@ const updateOwnerVenue = async (ownerId, venueId, updates) => {
         error.statusCode = 404;
         throw error;
       }
+
+      const allocatedResourceResult = await client.query(
+        `
+          SELECT r.id, r.name, a.name AS activity_name
+          FROM resources r
+          LEFT JOIN activities a ON a.id = r.activity_id
+          WHERE r.venue_id = $1
+            AND r.activity_id IS NOT NULL
+            AND NOT (r.activity_id = ANY($2::bigint[]))
+          LIMIT 1
+        `,
+        [venueId, replacementActivityIds]
+      );
+
+      if (allocatedResourceResult.rows.length > 0) {
+        const resource = allocatedResourceResult.rows[0];
+        const error = new Error(
+          `Cannot remove "${resource.activity_name}" because resource "${resource.name}" is allocated to it. Reassign that resource first.`
+        );
+        error.statusCode = 409;
+        throw error;
+      }
     }
 
     // 3. Verify the new Activity request, if provided.
