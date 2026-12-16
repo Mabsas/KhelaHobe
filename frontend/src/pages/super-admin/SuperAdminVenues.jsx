@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Building2,
@@ -66,6 +66,15 @@ const SuperAdminVenues = () => {
     sortOrder: "DESC",
   });
   const [loading, setLoading] = useState(true);
+  const paginationScrollY = useRef(null);
+
+  useEffect(() => {
+    if (!loading && paginationScrollY.current !== null) {
+      const scrollY = paginationScrollY.current;
+      paginationScrollY.current = null;
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    }
+  }, [loading]);
   const [error, setError] = useState("");
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
@@ -178,6 +187,7 @@ const SuperAdminVenues = () => {
 
   const changePage = (page) => {
     if (page < 1 || page > pagination.totalPages) return;
+    paginationScrollY.current = window.scrollY;
     fetchVenues(page, filters, pagination.limit);
   };
 
