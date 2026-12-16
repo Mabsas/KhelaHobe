@@ -119,13 +119,6 @@ const verifyBookingPayment = async ({
       [booking.user_id, booking.resource_name, booking.venue_name, bookingId]
     );
 
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
-       VALUES ($1, 'BOOKING_REJECTED', 'Booking rejected',
-         'Your booking for ' || $2 || ' at ' || $3 || ' was rejected because the advance payment could not be verified.',
-         'BOOKING', $4)` ,
-      [booking.user_id, booking.resource_name, booking.venue_name, bookingId]
-    );
 
     await client.query("COMMIT");
 
@@ -200,6 +193,14 @@ const rejectBookingPayment = async ({
           payment_status AS "paymentStatus"
       `,
       [bookingId]
+    );
+
+    await client.query(
+      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
+       VALUES ($1, 'BOOKING_REJECTED', 'Booking rejected',
+         'Your booking for ' || $2 || ' at ' || $3 || ' was rejected because the advance payment could not be verified.',
+         'BOOKING', $4)` ,
+      [booking.user_id, booking.resource_name, booking.venue_name, bookingId]
     );
 
     await client.query("COMMIT");
