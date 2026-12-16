@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
 import Activities from "./pages/Activities";
+import ActivityResources from "./pages/ActivityResources";
 import VenueDetails from "./pages/customer/VenueDetails";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -64,6 +65,7 @@ function App() {
           <Route element={<GuestRoute />}>
             <Route path="/" element={<Home />} />
             <Route path="/activities" element={<Activities />} />
+            <Route path="/activities/:activityId" element={<ActivityResources />} />
             <Route path="/venues" element={<Venues />} />
             <Route path="/venues/:venueId" element={<VenueDetails />} />
             <Route path="/login" element={<Login />} />
