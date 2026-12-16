@@ -117,7 +117,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     const unreadCount = useMemo(
         () =>
             notifications.filter(
-                (notification) => !readIds.includes(notification.id)
+                (notification) => notification.isRead === false || (notification.isRead === undefined && !readIds.includes(notification.id))
             ).length,
         [notifications, readIds]
     );
@@ -155,6 +155,16 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     };
 
     const getStatusDetails = (status) => {
+        if (status === "NEW_BOOKING") {
+            return {
+                label: "New booking",
+                message: "A new booking is waiting for your review.",
+                color: "text-amber-600",
+                bg: "bg-amber-50",
+                icon: Clock3,
+            };
+        }
+
         if (status === "APPROVED") {
             return {
                 label: "Approved",
