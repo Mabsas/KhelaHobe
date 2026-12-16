@@ -168,7 +168,7 @@ function ActivityResources() {
         </div>
 
         {loading ? (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 max-h-[60vh] grid grid-cols-1 gap-6 overflow-y-auto overscroll-contain pr-2 pb-2 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div key={item} className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="h-52 bg-slate-200" />
