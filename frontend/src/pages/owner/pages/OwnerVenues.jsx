@@ -19,6 +19,7 @@ import {
 
 import venueService from "../../../services/venueService";
 import EditVenueModal from "./EditVenueModal";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 
 const statusStyles = {
@@ -436,34 +437,13 @@ function CreateVenueModal({ onClose, onCreated }) {
             </div>
 
             {activityMode === "existing" ? (
-              <select
-                name="activityIds"
-                multiple
+              <MultiSelectDropdown
+                options={activities}
                 value={form.activityIds}
-                onChange={(event) => setForm((previous) => ({
-                  ...previous,
-                  activityIds: Array.from(event.target.selectedOptions, (option) => option.value)
-                }))}
-                required
+                onChange={(activityIds) => setForm((previous) => ({ ...previous, activityIds }))}
+                placeholder={loadingActivities ? "Loading activities..." : "Select activities"}
                 disabled={loadingActivities || submitting}
-                className={fieldClass}
-              >
-                <option value="">{loadingActivities ? "Loading activities..." : "Select activity"}</option>
-                {Object.entries(
-                  activities.reduce((groups, activity) => {
-                    const category = activity.category_name || "Other";
-                    groups[category] ||= [];
-                    groups[category].push(activity);
-                    return groups;
-                  }, {})
-                ).map(([category, items]) => (
-                  <optgroup key={category} label={category}>
-                    {items.map((activity) => (
-                      <option key={activity.id} value={activity.id}>{activity.name}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              />
             ) : (
               <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                 <div>
