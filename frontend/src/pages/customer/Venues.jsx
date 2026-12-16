@@ -490,7 +490,7 @@ function Venues({ portalMode = false }) {
                   )}
 
                   <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                    {venue.activity_name}
+                    {venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name}
                   </span>
                 </div>
 
