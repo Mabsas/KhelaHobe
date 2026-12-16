@@ -190,6 +190,15 @@ function VenueDetails({ portalMode = false }) {
         }
     }, [venue, routerLocation.search]);
 
+    useEffect(() => {
+        if (!venue || routerLocation.hash !== "#available-resources") return;
+
+        document.getElementById("available-resources")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    }, [venue, routerLocation.hash]);
+
     const selectedResource = resources.find(
         (resource) => String(resource.id) === String(selectedResourceId)
     );
