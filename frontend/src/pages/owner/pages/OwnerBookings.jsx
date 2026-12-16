@@ -453,7 +453,7 @@ const OwnerBookings = () => {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {paginatedBookings.map((booking) => {
+                  {paginatedBookings.map((booking, index) => {
                     const canVerify =
                       booking.status === "PENDING" &&
                       booking.paymentStatus === "PENDING";
@@ -463,7 +463,7 @@ const OwnerBookings = () => {
                     return (
                       <tr
                         key={booking.id}
-                        className="transition duration-200 hover:bg-indigo-50/30"
+                        className="kh-data-enter transition duration-200 hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                       >
                         {/* Booking and customer */}
                         <td className="px-7 py-8">
