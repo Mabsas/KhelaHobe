@@ -85,7 +85,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                 serverId: notification.id,
                 type: notification.title,
                 name: notification.message,
-                status: notification.type.endsWith("REJECTED") ? "REJECTED" : "APPROVED",
+                status: notification.type === "NEW_BOOKING" ? "NEW_BOOKING" : notification.type.endsWith("REJECTED") ? "REJECTED" : "APPROVED",
                 date: notification.createdAt,
                 isRead: notification.isRead,
                 icon: ClipboardList,
@@ -135,8 +135,12 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     const handleNotificationClick = (notification) => {
         if (notification.serverId && !notification.isRead) {
             api.patch(`/notifications/${notification.serverId}/read`).catch((error) => console.error("Failed to mark notification as read:", error));
+            setNotifications((current) => current.map((item) => item.id === notification.id ? { ...item, isRead: true } : item));
+        } else if (!notification.serverId && !readIds.includes(notification.id)) {
+            const updatedReadIds = [...new Set([...readIds, notification.id])];
+            setReadIds(updatedReadIds);
+            localStorage.setItem(READ_KEY, JSON.stringify(updatedReadIds));
         }
-        markAllAsRead();
         setIsOpen(false);
         window.location.href = notification.path;
     };
