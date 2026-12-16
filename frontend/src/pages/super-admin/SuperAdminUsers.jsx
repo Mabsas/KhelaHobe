@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Users,
@@ -70,6 +70,15 @@ const SuperAdminUsers = () => {
     sortOrder: "DESC",
   });
   const [loading, setLoading] = useState(true);
+  const paginationScrollY = useRef(null);
+
+  useEffect(() => {
+    if (!loading && paginationScrollY.current !== null) {
+      const scrollY = paginationScrollY.current;
+      paginationScrollY.current = null;
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    }
+  }, [loading]);
   const [error, setError] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
@@ -175,6 +184,7 @@ const SuperAdminUsers = () => {
 
   const changePage = (nextPage) => {
     if (nextPage < 1 || nextPage > pagination.totalPages) return;
+    paginationScrollY.current = window.scrollY;
     fetchUsers(nextPage, filters, pagination.limit);
   };
 
