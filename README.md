@@ -24,25 +24,6 @@ KhelaHobe follows a role-based architecture with three primary user roles:
 - **Venue Owner** — Manages their venues, resources, activity allocations, operating hours, blocked slots, customer bookings, and payment verification.
 - **Super Admin** — Oversees platform administration by approving or rejecting venue submissions; adding and managing activities and areas; reviewing and approving activity and area requests; managing customer and venue owner accounts; and moderating customer reviews (hide, restore, or delete).
 
-## Demo Access
-
-Visitors can explore KhelaHobe using the available **Customer** and **Venue Owner** accounts.
-
-### Super Admin Access
-
-To explore the Super Admin Dashboard, use the following demo credentials:
-
-| Field | Credentials |
-|---|---|
-| **Email** | `khelahobesuperadmin@gmail.com` |
-| **Password** | `KhelaHobeSuperAdminAcessIsThis007!` |
-
-**Note:** KhelaHobe is currently a prototype, and all accounts and platform content are demo data created for demonstration purposes. Super Admin registration is restricted and is only available during the initial administrator setup.
-
-Visitors are requested **not to add, modify, or delete any data** on the platform, as this may affect the existing demonstration environment.
-
-Thank you for exploring KhelaHobe!
-
 ## Key Features
 
 ### 1. Customer Portal
