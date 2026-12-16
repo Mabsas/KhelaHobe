@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import ownerService from "../../../services/ownerService";
 import { Skeleton } from "../../../components/LoadingState";
+import Pagination from "../../../components/Pagination";
 
 const emptyForm = {
   name: "",
@@ -27,6 +28,8 @@ const OwnerGames = () => {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingGame, setEditingGame] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -184,6 +187,12 @@ const OwnerGames = () => {
   const filteredGames = games.filter((game) =>
     game.name.toLowerCase().includes(search.toLowerCase())
   );
+  const totalPages = Math.max(1, Math.ceil(filteredGames.length / pageSize));
+  const paginatedGames = filteredGames.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, pageSize]);
 
   return (
     <div className="min-h-full bg-slate-50 px-6 py-8 lg:px-9">
@@ -349,7 +358,7 @@ const OwnerGames = () => {
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {filteredGames.map((game) => (
+              {paginatedGames.map((game) => (
                 <div
                   key={game.id}
                   className="flex flex-col gap-4 px-5 py-5 transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
@@ -398,11 +407,19 @@ const OwnerGames = () => {
             </div>
           )}
 
-          {!loading && games.length > 0 && (
-            <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3">
-              <p className="text-xs text-slate-500">
-                Showing {filteredGames.length} of {games.length} games
-              </p>
+          {!loading && filteredGames.length > 0 && (
+            <div className="px-5">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredGames.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                }}
+              />
             </div>
           )}
         </div>
