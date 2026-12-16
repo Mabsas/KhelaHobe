@@ -359,8 +359,8 @@ const SuperAdminActivities = () => {
                   <th className="px-7 py-5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Actions</th>
                 </tr></thead>
                 <tbody className="divide-y divide-slate-100">
-                  {activities.map((activity) => (
-                    <tr key={activity.id} className="transition hover:bg-indigo-50/30">
+                  {activities.map((activity, index) => (
+                    <tr key={activity.id} className="kh-data-enter transition hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                       <td className="px-7 py-5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Activity size={19} /></div>
