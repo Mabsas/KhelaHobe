@@ -272,10 +272,10 @@ const SuperAdminAreaRequests = () => {
               <tbody className="divide-y divide-slate-100">
                 {loading ? <tr><td colSpan="6" className="px-6 py-16 text-center text-sm text-slate-400"><RefreshCw size={20} className="mx-auto mb-3 animate-spin" />Loading area requests...</td></tr>
                 : requests.length === 0 ? <tr><td colSpan="6" className="px-6 py-16 text-center"><ClipboardCheck size={26} className="mx-auto mb-3 text-slate-300" /><p className="text-sm font-semibold text-slate-600">No area requests found</p><p className="mt-1 text-xs text-slate-400">Try another status or adjust your search and filters.</p></td></tr>
-                : requests.map((request) => {
+                : requests.map((request, index) => {
                   const config = statusConfig[request.status] || statusConfig.PENDING;
                   const StatusIcon = config.icon;
-                  return <tr key={request.id} className="align-top transition hover:bg-indigo-50/30">
+                  return <tr key={request.id} className="kh-data-enter align-top transition hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                     <td className="px-6 py-5 sm:px-8"><p className="text-sm font-bold text-slate-800">{request.requested_name}</p><p className="mt-1 text-xs text-slate-400">Request #KH-{request.id}</p>{request.approved_name && <p className="mt-2 text-xs text-emerald-700">Approved as: {request.approved_name}</p>}</td>
                     <td className="px-6 py-5"><p className="text-sm font-semibold text-slate-700">{request.owner_name || "—"}</p><p className="mt-1 text-xs text-slate-500">{request.owner_email || "—"}</p>{request.owner_phone && <p className="mt-1 text-xs text-slate-500">{request.owner_phone}</p>}</td>
                     <td className="px-6 py-5"><p className="text-sm font-medium text-slate-700">{request.district_name || "—"}</p><p className="mt-1 text-xs text-slate-500">{request.division_name || "—"}</p></td>
