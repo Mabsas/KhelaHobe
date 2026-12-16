@@ -83,21 +83,38 @@ const getAllActivities = async () => {
         a.name,
         a.created_at,
         a.updated_at,
-        COUNT(b.id)::int AS booking_count
+        COUNT(DISTINCT b.id)::int AS booking_count,
+        COUNT(DISTINCT r.id)::int AS resource_count,
+        COALESCE(
+          jsonb_agg(
+            DISTINCT jsonb_build_object(
+              'id', r.id,
+              'name', r.name,
+              'description', r.description,
+              'base_price', r.base_price,
+              'venue_id', v.id,
+              'venue_name', v.name,
+              'area_name', ar.name
+            )
+          ) FILTER (WHERE r.id IS NOT NULL),
+          '[]'::jsonb
+        ) AS resources
       FROM activities a
       INNER JOIN categories c
-        ON a.category_id = c.id
-      LEFT JOIN venue_activities va
-        ON va.activity_id = a.id
-      LEFT JOIN venues v
-        ON v.id = va.venue_id
+        ON c.id = a.category_id
       LEFT JOIN resources r
-        ON r.venue_id = v.id
+        ON r.activity_id = a.id
+       AND r.status = 'ACTIVE'
+      LEFT JOIN venues v
+        ON v.id = r.venue_id
+       AND v.status = 'APPROVED'
+      LEFT JOIN areas ar
+        ON ar.id = v.area_id
       LEFT JOIN bookings b
         ON b.resource_id = r.id
        AND b.status IN ('CONFIRMED', 'COMPLETED')
       GROUP BY a.id, c.name
-      ORDER BY booking_count DESC, a.id ASC
+      ORDER BY resource_count DESC, booking_count DESC, a.id ASC
     `
   );
 
