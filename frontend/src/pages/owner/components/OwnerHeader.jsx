@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 import {
     Bell,
     Menu,
@@ -21,6 +22,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const { user } = useAuth();
+    const navigate = useNavigate();
     const [readIds, setReadIds] = useState(() => {
         try {
             return JSON.parse(localStorage.getItem(READ_KEY) || "[]");
@@ -142,7 +144,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
             localStorage.setItem(READ_KEY, JSON.stringify(updatedReadIds));
         }
         setIsOpen(false);
-        window.location.href = notification.path;
+        navigate(notification.path);
     };
 
     const formatDate = (date) => {
