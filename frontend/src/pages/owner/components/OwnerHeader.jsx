@@ -40,9 +40,10 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
         try {
             setLoading(true);
 
-            const [activityResponse, areaResponse] = await Promise.all([
+            const [activityResponse, areaResponse, notificationResponse] = await Promise.all([
                 api.get("/owner/activity-requests"),
                 api.get("/owner/area-requests"),
+                api.get("/notifications"),
             ]);
 
             const activities =
@@ -54,6 +55,8 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                 areaResponse.data.areaRequests ||
                 areaResponse.data.data ||
                 [];
+
+            const systemNotifications = notificationResponse.data.data || [];
 
             const activityNotifications = activities.map((request) => ({
                 id: `activity-${request.id}-${request.status}-${request.updated_at}`,
@@ -77,9 +80,22 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                 path: "/owner/area-requests",
             }));
 
+            const persistentNotifications = systemNotifications.map((notification) => ({
+                id: `server-${notification.id}`,
+                serverId: notification.id,
+                type: notification.title,
+                name: notification.message,
+                status: notification.type.endsWith("REJECTED") ? "REJECTED" : "APPROVED",
+                date: notification.createdAt,
+                isRead: notification.isRead,
+                icon: ClipboardList,
+                path: notification.relatedEntityType === "BOOKING" ? "/owner/bookings" : "/owner/venues",
+            }));
+
             const allNotifications = [
                 ...activityNotifications,
                 ...areaNotifications,
+                ...persistentNotifications,
             ].sort(
                 (a, b) =>
                     new Date(b.date).getTime() -
@@ -112,9 +128,14 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
 
         setReadIds(updatedReadIds);
         localStorage.setItem(READ_KEY, JSON.stringify(updatedReadIds));
+        api.patch("/notifications/read-all").catch((error) => console.error("Failed to mark persistent notifications as read:", error));
+        setNotifications((current) => current.map((item) => ({ ...item, isRead: true })));
     };
 
     const handleNotificationClick = (notification) => {
+        if (notification.serverId && !notification.isRead) {
+            api.patch(`/notifications/${notification.serverId}/read`).catch((error) => console.error("Failed to mark notification as read:", error));
+        }
         markAllAsRead();
         setIsOpen(false);
         window.location.href = notification.path;
@@ -264,7 +285,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                                                 No notifications yet
                                             </p>
                                             <p className="mt-1 text-xs text-slate-400">
-                                                Your request updates will appear here.
+                                                Your booking and request updates will appear here.
                                             </p>
                                         </div>
                                     ) : (
@@ -273,9 +294,9 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                                                 notification.status
                                             );
                                             const StatusIcon = details.icon;
-                                            const isRead = readIds.includes(
-                                                notification.id
-                                            );
+                                            const isRead = notification.isRead !== undefined
+                                                ? notification.isRead
+                                                : readIds.includes(notification.id);
 
                                             return (
                                                 <button
@@ -322,7 +343,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
 
                                 <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-3">
                                     <p className="text-center text-[11px] text-slate-400">
-                                        Activity and area request updates
+                                        Booking, venue, activity and area request updates
                                     </p>
                                 </div>
                             </div>
