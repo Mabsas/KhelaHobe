@@ -20,6 +20,7 @@ import {
 import venueService from "../../../services/venueService";
 import EditVenueModal from "./EditVenueModal";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import Pagination from "../../../components/Pagination";
 
 
 const statusStyles = {
@@ -567,6 +568,8 @@ function CreateVenueModal({ onClose, onCreated }) {
 
 export default function OwnerVenues() {
   const [venues, setVenues] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -654,6 +657,9 @@ export default function OwnerVenues() {
   useEffect(() => {
     fetchVenues();
   }, []);
+
+  const totalPages = Math.max(1, Math.ceil(venues.length / pageSize));
+  const paginatedVenues = venues.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
@@ -757,7 +763,7 @@ export default function OwnerVenues() {
       {/* Venue cards */}
       {!loading && !error && venues.length > 0 && (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {venues.map((venue, index) => (
+          {paginatedVenues.map((venue, index) => (
             <VenueCard
               key={venue.id}
               venue={venue}
@@ -768,6 +774,20 @@ export default function OwnerVenues() {
             />
           ))}
         </div>
+      )}
+
+      {!loading && !error && venues.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={venues.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
       )}
 
       {showCreateModal && (
