@@ -18,7 +18,7 @@ const getPublicVenues = async ({
 
   if (activityId) {
     values.push(activityId);
-    conditions.push(`EXISTS (SELECT 1 FROM venue_activities vaf WHERE vaf.venue_id = v.id AND vaf.activity_id = ${values.length})`);
+    conditions.push("EXISTS (SELECT 1 FROM venue_activities vaf WHERE vaf.venue_id = v.id AND vaf.activity_id = $" + values.length + ")");
   }
 
   if (divisionId) {
