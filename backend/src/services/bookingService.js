@@ -153,6 +153,8 @@ const createBooking = async ({
           r.status AS resource_status,
           r.advance_booking_days,
           v.id AS venue_id,
+          v.name AS venue_name,
+          v.owner_id,
           v.status AS venue_status
         FROM resources r
         JOIN venues v
@@ -419,6 +421,14 @@ const createBooking = async ({
         parsedPaymentMethod,
         parsedTransactionId
       ]
+    );
+
+    await client.query(
+      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
+       VALUES ($1, 'NEW_BOOKING', 'New booking received',
+         'A customer submitted a booking for ' || $2 || ' at ' || $3 || '. Review the payment details.',
+         'BOOKING', $4)` ,
+      [resource.owner_id, resource.name, resource.venue_name, bookingResult.rows[0].id]
     );
 
     await client.query("COMMIT");
