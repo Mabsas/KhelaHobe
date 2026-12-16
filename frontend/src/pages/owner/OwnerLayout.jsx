@@ -67,7 +67,7 @@ const OwnerLayout = () => {
       {mobileSidebarOpen && <button type="button" aria-label="Close navigation menu" onClick={() => setMobileSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" />}
 
       {/* Main Content */}
-      <div className={`flex h-dvh min-w-0 flex-col overflow-hidden transition-[margin] duration-300 ease-in-out ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
+      <div className={`flex h-dvh min-w-0 flex-col overflow-x-hidden overflow-y-auto transition-[margin] duration-300 ease-in-out ${sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"}`}>
 
         <OwnerHeader
           title={currentPage.title}
@@ -76,7 +76,7 @@ const OwnerLayout = () => {
           onMenuClick={() => setMobileSidebarOpen(true)}
         />
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="min-w-0 flex-1">
           <PageTransition />
         </main>
       </div>
