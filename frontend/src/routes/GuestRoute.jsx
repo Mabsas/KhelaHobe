@@ -1,9 +1,10 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { SessionLoadingScreen } from "../components/LoadingState";
 
 function GuestRoute() {
   const { user, authLoading } = useAuth();
+  const location = useLocation();
 
   const dashboardPath = {
     CUSTOMER: "/customer/dashboard",
@@ -24,7 +25,7 @@ function GuestRoute() {
     );
   }
 
-  const currentPath = window.location?.pathname || "";
+  const currentPath = location.pathname;
 
   // Authenticated users may continue browsing public marketplace pages.
   // Only authentication pages should redirect an existing session to its dashboard.
