@@ -6,6 +6,7 @@ const createResource = async ({
   ownerId,
   venueId,
   name,
+  activityId,
   description,
   capacity,
   basePrice,
@@ -46,11 +47,29 @@ const createResource = async ({
       throw error;
     }
 
-    // 3. Create the Resource.
+    // 3. Ensure the Activity is assigned to this Venue.
+    const activityResult = await client.query(
+      `
+        SELECT activity_id
+        FROM venue_activities
+        WHERE venue_id = $1
+          AND activity_id = $2
+      `,
+      [venueId, activityId]
+    );
+
+    if (activityResult.rows.length === 0) {
+      const error = new Error("Selected activity is not assigned to this venue");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // 4. Create the Resource.
     const result = await client.query(
       `
         INSERT INTO resources (
           venue_id,
+          activity_id,
           name,
           description,
           capacity,
@@ -59,10 +78,11 @@ const createResource = async ({
           advance_booking_days,
           status
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'ACTIVE')
         RETURNING
           id,
           venue_id,
+          activity_id,
           name,
           description,
           capacity,
@@ -124,6 +144,7 @@ const getResourcesByVenue = async ({ ownerId, venueId }) => {
       SELECT
         id,
         venue_id,
+        activity_id,
         name,
         description,
         capacity,
@@ -174,6 +195,7 @@ const getResourceById = async ({
       SELECT
         id,
         venue_id,
+        activity_id,
         name,
         description,
         capacity,
@@ -258,9 +280,29 @@ const updateResource = async ({
       throw error;
     }
 
-    // 4. Map API field names to database column names.
+    // 4. If changing Activity, ensure it is assigned to this Venue.
+    if (updates.activityId !== undefined) {
+      const activityResult = await client.query(
+        `
+          SELECT activity_id
+          FROM venue_activities
+          WHERE venue_id = $1
+            AND activity_id = $2
+        `,
+        [venueId, updates.activityId]
+      );
+
+      if (activityResult.rows.length === 0) {
+        const error = new Error("Selected activity is not assigned to this venue");
+        error.statusCode = 400;
+        throw error;
+      }
+    }
+
+    // 5. Map API field names to database column names.
     const columnMap = {
       name: "name",
+      activityId: "activity_id",
       description: "description",
       capacity: "capacity",
       basePrice: "base_price",
@@ -313,6 +355,7 @@ const updateResource = async ({
         RETURNING
           id,
           venue_id,
+          activity_id,
           name,
           description,
           capacity,
@@ -410,6 +453,7 @@ const updateResourceStatus = async ({
         RETURNING
           id,
           venue_id,
+          activity_id,
           name,
           description,
           capacity,
