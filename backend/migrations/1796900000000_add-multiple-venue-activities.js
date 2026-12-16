@@ -71,6 +71,24 @@ export const down = (pgm) => {
     check: "(activity_id IS NOT NULL) <> (activity_request_id IS NOT NULL)"
   });
 
+  // A venue backed only by a pending request has no official Activity
+  // to restore into the legacy NOT NULL activity_id column. Refuse rollback
+  // explicitly rather than failing later with an opaque NOT NULL violation.
+  pgm.sql(`
+    DO $
+    BEGIN
+      IF EXISTS (
+        SELECT 1
+        FROM venues
+        WHERE activity_id IS NULL
+      ) THEN
+        RAISE EXCEPTION
+          'Cannot roll back multiple venue activities while venues without an approved Activity still exist. Resolve or remove those venues first.';
+      END IF;
+    END
+    $;
+  `);
+
   pgm.alterColumn("venues", "activity_id", { notNull: true });
   pgm.dropTable("venue_activities");
 };
