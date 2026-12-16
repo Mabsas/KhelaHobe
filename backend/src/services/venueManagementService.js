@@ -323,13 +323,6 @@ const approveVenue = async (venueId) => {
       [venue.owner_id, venue.name, venueId]
     );
 
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
-       VALUES ($1, 'VENUE_REJECTED', 'Venue rejected',
-         'Your venue "' || $2 || '" was not approved. Reason: ' || $3,
-         'VENUE', $4)` ,
-      [venue.owner_id, venue.name, rejectionReason, venueId]
-    );
 
     await client.query("COMMIT");
     return updatedResult.rows[0];
@@ -492,6 +485,14 @@ const reactivateVenue = async (venueId) => {
         RETURNING *
       `,
       [venueId]
+    );
+
+    await client.query(
+      `INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id)
+       VALUES ($1, 'VENUE_REJECTED', 'Venue rejected',
+         'Your venue "' || $2 || '" was not approved. Reason: ' || $3,
+         'VENUE', $4)` ,
+      [venue.owner_id, venue.name, rejectionReason, venueId]
     );
 
     await client.query("COMMIT");
