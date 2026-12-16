@@ -332,7 +332,7 @@ const OwnerActivityRequests = () => {
           {/* Request cards */}
           {!loading && !error && filteredRequests.length > 0 && (
             <div className="divide-y divide-slate-100">
-              {paginatedRequests.map((request) => {
+              {paginatedRequests.map((request, index) => {
                 const status =
                   statusConfig[request.status] || statusConfig.PENDING;
 
@@ -341,7 +341,7 @@ const OwnerActivityRequests = () => {
                 return (
                   <article
                     key={request.id}
-                    className="px-6 py-7 transition duration-200 hover:bg-indigo-50/20 sm:px-8"
+                    className="kh-data-enter px-6 py-7 transition duration-200 hover:bg-indigo-50/20 sm:px-8" style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                   >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="min-w-0">
