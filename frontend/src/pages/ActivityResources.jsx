@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
+import Pagination from "../components/Pagination";
 import { getPublicActivities } from "../services/publicDataService";
 
 const getActivityEmoji = (name = "") => {
@@ -40,6 +41,8 @@ function ActivityResources() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
 
   const fetchActivities = async () => {
     try {
@@ -213,7 +216,7 @@ function ActivityResources() {
           </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {resources.map((resource, index) => {
+            {paginatedResources.map((resource, index) => {
               const coverImage = resource.images?.[0]?.image_url;
               const venuePath = `/venues/${resource.venue_id}`;
               const bookingPath = `${venuePath}?resourceId=${encodeURIComponent(resource.id)}#available-resources`;
@@ -290,6 +293,17 @@ function ActivityResources() {
               );
             })}
           </div>
+        )}
+
+        {!loading && !error && activity && resources.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={resources.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+          />
         )}
 
         <div className="mt-12 text-center">
