@@ -191,7 +191,7 @@ const SuperAdminReviews = () => {
               <tbody className="divide-y divide-slate-100">
                 {loading ? <tr><td colSpan="7" className="px-6 py-16 text-center text-sm text-slate-400"><RefreshCw size={20} className="mx-auto mb-3 animate-spin" />Loading reviews...</td></tr>
                   : reviews.length === 0 ? <tr><td colSpan="7" className="px-6 py-16 text-center"><MessageSquare size={26} className="mx-auto mb-3 text-slate-300" /><p className="text-sm font-semibold text-slate-600">No reviews found</p><p className="mt-1 text-xs text-slate-400">Try another status or adjust your search and filters.</p></td></tr>
-                  : reviews.map((review) => { const config = statusConfig[review.status] || statusConfig.VISIBLE; const StatusIcon = config.icon; return <tr key={review.id} className="align-top transition hover:bg-indigo-50/30">
+                  : reviews.map((review, index) => { const config = statusConfig[review.status] || statusConfig.VISIBLE; const StatusIcon = config.icon; return <tr key={review.id} className="kh-data-enter align-top transition hover:bg-indigo-50/30" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                     <td className="px-6 py-5 sm:px-8"><p className="text-sm font-bold text-slate-800">{review.reviewerName || "—"}</p><p className="mt-1 text-xs text-slate-500">{review.reviewerEmail || "—"}</p><p className="mt-1 text-xs text-slate-400">Review #{review.id}</p></td>
                     <td className="px-6 py-5"><p className="text-sm font-semibold text-slate-700">{review.venueName || "—"}</p><p className="mt-1 text-xs text-slate-400">Venue #{review.venueId}</p></td>
                     <td className="px-6 py-5"><RatingStars rating={review.rating} /></td>
