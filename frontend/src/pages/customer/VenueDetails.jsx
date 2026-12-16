@@ -176,6 +176,20 @@ function VenueDetails({ portalMode = false }) {
 
     const resources = venue?.resources || [];
 
+    // Preselect a resource when arriving from an activity resource listing.
+    useEffect(() => {
+        const requestedResourceId = new URLSearchParams(routerLocation.search).get("resourceId");
+        if (!requestedResourceId || resources.length === 0) return;
+
+        const matchingResource = resources.find(
+            (resource) => String(resource.id) === String(requestedResourceId)
+        );
+
+        if (matchingResource) {
+            setSelectedResourceId(matchingResource.id);
+        }
+    }, [venue, routerLocation.search]);
+
     const selectedResource = resources.find(
         (resource) => String(resource.id) === String(selectedResourceId)
     );
