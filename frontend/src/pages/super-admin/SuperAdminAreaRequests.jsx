@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight,
   ClipboardCheck, Clock3, Filter, Mail, MapPin, Phone, RefreshCw,
@@ -29,6 +29,15 @@ const SuperAdminAreaRequests = () => {
   const [sortBy, setSortBy] = useState("created_at");
   const [sortOrder, setSortOrder] = useState("DESC");
   const [loading, setLoading] = useState(true);
+  const paginationScrollY = useRef(null);
+
+  useEffect(() => {
+    if (!loading && paginationScrollY.current !== null) {
+      const scrollY = paginationScrollY.current;
+      paginationScrollY.current = null;
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    }
+  }, [loading]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(null);
   const [noticeVisible, setNoticeVisible] = useState(false);
@@ -171,7 +180,13 @@ const SuperAdminAreaRequests = () => {
   };
 
   const total = pagination.totalRequests || 0;
-  const firstItem = total ? (pagination.page - 1) * pagination.limit + 1 : 0;
+  const changePage = (page) => {
+    if (page < 1 || page > pagination.totalPages || loading) return;
+    paginationScrollY.current = window.scrollY;
+    fetchRequests(page, status, search, divisionId, districtId, pagination.limit, sortBy, sortOrder);
+  };
+
+    const firstItem = total ? (pagination.page - 1) * pagination.limit + 1 : 0;
   const lastItem = Math.min(pagination.page * pagination.limit, total);
 
   return (
@@ -276,8 +291,8 @@ const SuperAdminAreaRequests = () => {
               <select value={pagination.limit} onChange={(e) => fetchRequests(1, status, search, divisionId, districtId, Number(e.target.value), sortBy, sortOrder)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 outline-none"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select>
             </div>
             <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-xs font-medium text-slate-500">Page {pagination.page} of {Math.max(pagination.totalPages, 1)}</span><div className="flex gap-1.5">
-              <button type="button" disabled={pagination.page <= 1 || loading} onClick={() => fetchRequests(pagination.page - 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronLeft size={16} /></button>
-              <button type="button" disabled={pagination.page >= pagination.totalPages || loading} onClick={() => fetchRequests(pagination.page + 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronRight size={16} /></button>
+              <button type="button" disabled={pagination.page <= 1 || loading} onClick={() => changePage(pagination.page - 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronLeft size={16} /></button>
+              <button type="button" disabled={pagination.page >= pagination.totalPages || loading} onClick={() => changePage(pagination.page + 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronRight size={16} /></button>
             </div></div>
           </div>
         </section>
