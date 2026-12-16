@@ -1,6 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
 import PageTransition from "../../components/PageTransition";
+import CustomerNotificationBell from "./components/CustomerNotificationBell";
 import khelahobeEmblem from "../../assets/khelahobe-emblem.png";
 import {
   NavLink,
@@ -292,6 +293,7 @@ const CustomerLayout = () => {
         <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 kh-glass-header px-4 sm:px-8 lg:justify-end">
           <button type="button" onClick={() => setMobileSidebarOpen(true)} aria-label="Open navigation menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"><Menu size={21} /></button>
           <div className="flex items-center gap-3">
+            <CustomerNotificationBell />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-slate-800">
                 {user?.name || "Customer"}
