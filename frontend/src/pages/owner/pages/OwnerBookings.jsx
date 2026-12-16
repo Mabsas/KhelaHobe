@@ -199,6 +199,10 @@ const OwnerBookings = () => {
   }, [filteredBookings, currentPage, pageSize]);
 
   useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
+  useEffect(() => {
     setCurrentPage(1);
   }, [search, statusFilter, venueFilter, pageSize]);
 
