@@ -95,6 +95,7 @@ const createResource = async ({
       `,
       [
         venueId,
+        activityId,
         name.trim(),
         description?.trim() || null,
         capacity ?? null,
