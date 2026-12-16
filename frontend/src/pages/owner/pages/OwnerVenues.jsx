@@ -661,6 +661,10 @@ export default function OwnerVenues() {
   const totalPages = Math.max(1, Math.ceil(venues.length / pageSize));
   const paginatedVenues = venues.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
   return (
     <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Page heading */}
