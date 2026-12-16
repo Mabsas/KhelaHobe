@@ -174,7 +174,7 @@ function Register() {
           </div>
 
           {/* Registration card */}
-          <div className="rounded-3xl border border-white/80 bg-white/65 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
+          <div className="flex max-h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-3xl border border-white/80 bg-white/65 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
 
             {/* Account type selector */}
             <div className="mb-7">
@@ -263,7 +263,7 @@ function Register() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="min-h-0 overflow-y-auto overscroll-contain pr-1">
 
               {error && (
                 <div
@@ -485,7 +485,7 @@ function Register() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`group mt-7 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${isOwner
+                className={`sticky bottom-0 z-10 group mt-7 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${isOwner
                   ? "bg-gradient-to-r from-violet-600 to-indigo-600 shadow-violet-500/20 hover:from-violet-700 hover:to-indigo-700"
                   : "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-blue-500/20 hover:from-blue-700 hover:to-indigo-700"
                   }`}
