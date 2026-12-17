@@ -347,7 +347,16 @@ const SuperAdminActivities = () => {
           ) : activities.length === 0 ? (
             <div className="px-6 py-24 text-center"><Filter size={42} className="mx-auto text-slate-300" /><p className="mt-4 text-lg font-semibold text-slate-700">No activities found</p><p className="mt-2 text-sm text-slate-400">Try changing your search or category filter.</p></div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="space-y-3 p-4 sm:hidden">
+              {activities.map((activity, index) => (
+                <article key={activity.id} className="kh-data-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-bold text-slate-900">{activity.name}</p><p className="mt-1 text-xs text-slate-400">Activity ID: #{activity.id}</p></div><span className={`shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold ring-1 ring-inset ${activity.category_name === "Indoor" ? "bg-blue-50 text-blue-700 ring-blue-200" : "bg-violet-50 text-violet-700 ring-violet-200"}`}>{activity.category_name}</span></div>
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">Created: {formatDate(activity.created_at)}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => openEditor(activity)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700">Edit</button><button type="button" onClick={() => setDeleteTarget(activity)} className="rounded-xl border border-rose-200 px-3 py-2.5 text-xs font-semibold text-rose-600">Delete</button></div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[820px] text-left">
                 <thead><tr className="border-b border-slate-100 bg-slate-50/80">
                   <th className="px-7 py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Activity</th>
