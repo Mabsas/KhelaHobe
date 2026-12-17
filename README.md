@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://khela-hobe-two.vercel.app/">Live Application</a> •
+  <a href="https://khela-hobe-two.vercel.app/">Live Application</a> 
 </p>
 
 ---
