@@ -109,7 +109,7 @@ const CustomerReviews = () => {
     const reviewedCount = venues.filter((venue) => venue.review).length;
 
     return (
-        <div className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
+        <div className="min-h-screen min-w-0 bg-slate-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
             <section className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <p className="text-xs font-bold tracking-[0.15em] text-indigo-600">
@@ -181,7 +181,7 @@ const CustomerReviews = () => {
                     ))}
                 </div>
             ) : !error && venues.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center shadow-sm sm:px-6 sm:py-16">
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
                         <MessageSquare size={28} />
                     </div>
@@ -302,7 +302,7 @@ const ReviewCard = ({ venue, onReviewChange, notify }) => {
     };
 
     return (
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">
