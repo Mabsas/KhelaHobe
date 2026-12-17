@@ -416,7 +416,7 @@ const OwnerSchedule = () => {
                 </div>
 
                 {/* Venue selector and summary */}
-                <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
+                <div className="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-[1fr_220px]">
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                             <Building2 size={16} className="text-indigo-500" />
@@ -720,7 +720,7 @@ const OwnerSchedule = () => {
                             onSubmit={handleCreateBlockedSlot}
                             className="space-y-5 border-b border-slate-100 bg-slate-50/70 p-5"
                         >
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4">
                                 <div>
                                     <label className="mb-2 block text-xs font-semibold text-slate-700">
                                         Date
