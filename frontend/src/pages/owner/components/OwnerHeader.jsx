@@ -235,7 +235,7 @@ const OwnerHeader = ({ userName = "Venue Owner", onMenuClick }) => {
                                 onClick={() => setIsOpen(false)}
                             />
 
-                            <div className="absolute right-0 top-14 z-50 w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-[400px]">
+                            <div className="fixed left-3 right-3 top-[88px] z-50 mx-auto w-auto max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:mx-0 sm:w-[400px] sm:max-w-[calc(100vw-24px)]">
                                 {/* Panel header */}
                                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                                     <div>
