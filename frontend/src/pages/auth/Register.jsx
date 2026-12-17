@@ -157,7 +157,7 @@ function Register() {
           {/* Heading */}
           <div className="mb-8 text-center">
             <div className="mx-auto flex items-center justify-center gap-4">
-              <img src={khelahobeEmblem} alt="Khela Hobe emblem" className="h-24 w-24 shrink-0 object-contain drop-shadow-xl" />
+              <img src={khelahobeEmblem} alt="Khela Hobe emblem" className="h-16 w-16 shrink-0 object-contain drop-shadow-xl sm:h-24 sm:w-24" />
               <div className="text-left">
                 <p className="text-2xl font-extrabold tracking-tight text-slate-900">Khela Hobe</p>
                 <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">Play Beyond Limits</p>
@@ -174,7 +174,7 @@ function Register() {
           </div>
 
           {/* Registration card */}
-          <div className="rounded-3xl border border-white/80 bg-white/65 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
+          <div className="rounded-3xl border border-white/80 bg-white/65 p-5 shadow-2xl sm:p-9 shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
 
             {/* Account type selector */}
             <div className="mb-7">
@@ -534,7 +534,7 @@ function Register() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="registration-success-title"
-            className="w-full max-w-md rounded-3xl border border-white/80 bg-white/90 p-8 text-center shadow-2xl shadow-slate-950/20 backdrop-blur-2xl animate-[fadeIn_0.3s_ease-out]"
+            className="w-full max-w-md rounded-3xl border border-white/80 bg-white/90 p-6 text-center sm:p-8 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl animate-[fadeIn_0.3s_ease-out]"
           >
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 shadow-inner">
               <CheckCircle2
