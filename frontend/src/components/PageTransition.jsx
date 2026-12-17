@@ -6,17 +6,19 @@ const PageTransition = () => {
   const outlet = useOutlet();
   const reduceMotion = useReducedMotion();
 
+  const transition = {
+    duration: reduceMotion ? 0 : 0.24,
+    ease: [0.22, 1, 0.36, 1],
+  };
+
   return (
-    <AnimatePresence initial mode="wait">
+    <AnimatePresence initial={false} mode="wait">
       <motion.main
         key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={reduceMotion ? undefined : { opacity: 0 }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.18,
-          ease: "easeOut",
-        }}
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+        transition={transition}
         style={{ minWidth: 0 }}
       >
         {outlet}
