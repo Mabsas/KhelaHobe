@@ -7,7 +7,7 @@ const PageTransition = () => {
   const reduceMotion = useReducedMotion();
 
   const transition = {
-    duration: reduceMotion ? 0 : 0.22,
+    duration: reduceMotion ? 0 : 0.3,
     ease: [0.22, 1, 0.36, 1],
   };
 
@@ -15,9 +15,9 @@ const PageTransition = () => {
     <AnimatePresence initial={false} mode="wait">
       <motion.main
         key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={reduceMotion ? undefined : { opacity: 0, scale: 0.995 }}
+        exit={reduceMotion ? undefined : { opacity: 0, scale: 0.99 }}
         transition={transition}
         style={{ minWidth: 0, transformOrigin: "center top" }}
       >
