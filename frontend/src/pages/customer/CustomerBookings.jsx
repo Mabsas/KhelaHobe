@@ -11,6 +11,8 @@ import {
     ArrowRight,
     Ban,
     XCircle,
+    MapPin,
+    CreditCard,
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -338,14 +340,14 @@ const CustomerBookings = () => {
                                 key={booking.id}
                                 className={`kh-data-enter rounded-xl border p-4 transition hover:border-indigo-200 sm:p-5 hover:shadow-sm ${String(booking.id) === highlightedBookingId ? "border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-100" : "border-slate-200"}`} style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                             >
-                                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                                <div className="flex min-w-0 flex-col justify-between gap-4 lg:flex-row lg:items-start">
 
                                     <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                                             <ClipboardList size={22} />
                                         </div>
 
-                                        <div>
+                                        <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <h3 className="break-words font-bold text-slate-900">
                                                     {booking.resourceName || "Booked Resource"}
@@ -359,6 +361,13 @@ const CustomerBookings = () => {
                                             <p className="mt-1 text-xs font-medium text-slate-400">
                                                 Booking #KH-{booking.id}
                                             </p>
+
+                                            {booking.venueName && (
+                                                <p className="mt-2 flex min-w-0 items-start gap-1.5 break-words text-xs text-slate-500">
+                                                    <MapPin size={13} className="mt-0.5 shrink-0 text-indigo-500" />
+                                                    {booking.venueName}
+                                                </p>
+                                            )}
 
                                             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
                                                 <span className="inline-flex items-center gap-1.5">
@@ -374,7 +383,7 @@ const CustomerBookings = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center justify-between gap-5 border-t border-slate-100 pt-4 lg:justify-end lg:border-0 lg:pt-0">
+                                    <div className="grid min-w-0 grid-cols-2 items-end gap-4 border-t border-slate-100 pt-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-5 lg:justify-end lg:border-0 lg:pt-0">
                                         <div>
                                             <p className="text-[11px] font-medium text-slate-400">
                                                 Total amount
@@ -397,6 +406,12 @@ const CustomerBookings = () => {
                                             <p className="mt-1 text-[10px] font-semibold text-slate-400">
                                                 {booking.paymentStatus || "—"}
                                             </p>
+                                            {booking.paymentMethod && (
+                                                <p className="mt-1 flex items-center gap-1 text-[10px] text-slate-400">
+                                                    <CreditCard size={11} />
+                                                    {booking.paymentMethod}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <Link
