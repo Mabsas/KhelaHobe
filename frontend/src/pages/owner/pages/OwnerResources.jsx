@@ -370,7 +370,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
     return createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
             <div className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-                <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900">
                             Manage Resource Images
@@ -389,7 +389,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                     </button>
                 </div>
 
-                <div className="space-y-5 p-6">
+                <div className="space-y-5 p-4 sm:p-6">
                     {error && (
                         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                             {error}
@@ -506,7 +506,7 @@ function ResourceImageManager({ resource, onClose, onNotice }) {
                 </div>
 
 
-                <div className="flex justify-end border-t border-slate-100 px-6 py-4">
+                <div className="flex justify-end border-t border-slate-100 px-4 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
@@ -674,7 +674,7 @@ function AddResourceModal({
                     exit={{ opacity: 0, y: 20, scale: 0.97 }}
                     className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
                 >
-                    <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">
                                 Add New Resource
@@ -694,7 +694,7 @@ function AddResourceModal({
                         </button>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5 p-6">
+                    <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
                         {!selectedVenueId && (
                             <div>
                                 <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -1003,7 +1003,7 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
                     exit={{ opacity: 0, y: 20, scale: 0.97 }}
                     className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
                 >
-                    <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">Edit Resource</h2>
                             <p className="mt-1 text-sm text-slate-500">
@@ -1020,7 +1020,7 @@ function EditResourceModal({ resource, onClose, onSubmit, saving }) {
                         </button>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5 p-6">
+                    <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-slate-700">
                                 Resource Name <span className="text-rose-500">*</span>
@@ -1302,7 +1302,7 @@ function ManageGamesModal({ resource, onClose, onAssignedGamesChange, }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
             >
-                <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                     <div>
                         <div className="flex items-center gap-2">
                             <Gamepad2 size={20} className="text-indigo-600" />
@@ -1324,7 +1324,7 @@ function ManageGamesModal({ resource, onClose, onAssignedGamesChange, }) {
                     </button>
                 </div>
 
-                <div className="max-h-[70vh] space-y-6 overflow-y-auto p-6">
+                <div className="max-h-[calc(100dvh-9rem)] space-y-5 overflow-y-auto p-4 sm:max-h-[70vh] sm:space-y-6 sm:p-6">
                     {error && (
                         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                             {error}
