@@ -438,6 +438,7 @@ const SuperAdminVenues = () => {
               <p className="mt-2 text-sm text-slate-400">Try another status or search term.</p>
             </div>
           ) : (
+            <>
             <div className="space-y-3 p-4 sm:hidden">
               {venues.map((venue, index) => (
                 <article key={venue.id} className="kh-data-enter min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
@@ -553,6 +554,7 @@ const SuperAdminVenues = () => {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
