@@ -48,7 +48,7 @@ function BookingSummary({
     };
 
     return (
-        <div className="rounded-2xl border border-white bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-white bg-white p-4 shadow-sm sm:p-5">
             <p className="text-sm font-bold text-slate-900">
                 Booking summary
             </p>
@@ -81,7 +81,7 @@ function BookingSummary({
                                         <p className="text-xs text-slate-400">
                                             Booking date
                                         </p>
-                                        <p className="mt-1 text-sm font-semibold text-slate-800">
+                                        <p className="mt-1 min-w-0 break-words text-sm font-semibold text-slate-800">
                                             {formatBookingDate(selectedDate)}
                                         </p>
                                     </div>
