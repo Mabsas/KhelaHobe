@@ -132,7 +132,7 @@ const CustomerBookingDetails = () => {
     );
 
     return (
-        <div className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
+        <div className="min-h-screen min-w-0 bg-slate-50 px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
             {/* Back navigation */}
             <Link
                 to="/customer/bookings"
@@ -208,7 +208,7 @@ const CustomerBookingDetails = () => {
             {!loading && !error && booking && (
                 <div className="space-y-6">
                     {/* Booking overview */}
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                             <div className="flex items-center gap-4">
                                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
@@ -252,7 +252,7 @@ const CustomerBookingDetails = () => {
                             Your selected resource and reservation schedule.
                         </p>
 
-                        <div className="mt-7 grid gap-7 sm:grid-cols-2">
+                        <div className="mt-7 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 sm:gap-7">
                             <InfoItem
                                 icon={Hash}
                                 label="Booking ID"
@@ -448,8 +448,8 @@ const CustomerBookingDetails = () => {
 
                     {/* Cancellation confirmation modal */}
                     {showCancelModal && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm">
-                            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 px-3 py-4 backdrop-blur-sm">
+                            <div className="my-auto w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
                                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
                                     <XCircle size={28} />
                                 </div>
