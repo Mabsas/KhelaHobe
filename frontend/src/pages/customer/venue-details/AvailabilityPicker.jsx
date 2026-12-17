@@ -81,7 +81,7 @@ function AvailabilityPicker({
     setSelectedDuration,
 }) {
     return (
-        <div className="rounded-2xl border border-white bg-white p-5 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-white bg-white p-4 shadow-sm sm:p-5 lg:col-span-2">
             <p className="text-sm font-bold text-slate-900">
                 Booking availability
             </p>
@@ -202,7 +202,7 @@ function AvailabilityPicker({
                                                 Available starting times
                                             </h3>
 
-                                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                                            <div className="mt-3 grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 xl:grid-cols-4">
                                                 {availability.slots.map((slot) => {
                                                     const status = getSlotStatus(slot);
                                                     const StatusIcon = status.icon;
@@ -225,7 +225,7 @@ function AvailabilityPicker({
                                                                 slot.blockReason ||
                                                                 ""
                                                             }
-                                                            className={`rounded-xl border px-3 py-3 text-center transition duration-200 ${
+                                                            className={`rounded-xl border px-2 py-2.5 text-center transition duration-200 sm:px-3 sm:py-3 ${
                                                                 isSelected
                                                                     ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-600/20 ring-2 ring-blue-200"
                                                                     : status.className
