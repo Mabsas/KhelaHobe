@@ -185,7 +185,8 @@ const SuperAdminReviews = () => {
           </div>
 
           {error && <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:mx-8"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</div>}
-          <div className="space-y-3 p-4 sm:hidden">
+          <>
+            <div className="space-y-3 p-4 sm:hidden">
               {loading && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"><RefreshCw size={20} className="mx-auto mb-2 animate-spin text-indigo-500" />Loading reviews...</div>}
               {!loading && reviews.length === 0 && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">No reviews found. Try another status or adjust your filters.</div>}
               {reviews.map((review, index) => { const config = statusConfig[review.status] || statusConfig.VISIBLE; const StatusIcon = config.icon; return (
@@ -214,6 +215,7 @@ const SuperAdminReviews = () => {
               </tbody>
             </table>
           </div>
+            </>
           <div className="flex flex-col gap-4 border-t border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div className="flex items-center gap-2 text-xs text-slate-500">Rows per page <select value={pagination.limit} onChange={(e) => fetchReviews(1, status, search, rating, Number(e.target.value), sortBy, sortOrder)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 outline-none"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
             <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-xs font-medium text-slate-500">Page {pagination.page} of {Math.max(pagination.totalPages, 1)}</span><div className="flex gap-1.5"><button type="button" disabled={pagination.page <= 1 || loading} onClick={() => changePage(pagination.page - 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronLeft size={16} /></button><button type="button" disabled={pagination.page >= pagination.totalPages || loading} onClick={() => changePage(pagination.page + 1)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><ChevronRight size={16} /></button></div></div>
