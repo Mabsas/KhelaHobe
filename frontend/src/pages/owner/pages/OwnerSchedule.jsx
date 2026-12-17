@@ -392,7 +392,7 @@ const OwnerSchedule = () => {
     ).length;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 px-5 py-8 sm:px-8 lg:px-10">
+        <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
             <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-indigo-200/20 blur-3xl" />
 
             <div className="relative mx-auto max-w-[1500px] space-y-7 pb-10">
@@ -502,7 +502,7 @@ const OwnerSchedule = () => {
 
                 {/* Weekly schedule */}
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="flex flex-col justify-between gap-2 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center">
+                    <div className="flex flex-col justify-between gap-2 border-b border-slate-100 px-4 py-4 sm:px-5 sm:py-5 sm:flex-row sm:items-center">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">
                                 Weekly Schedule
@@ -547,7 +547,7 @@ const OwnerSchedule = () => {
                                         initial={{ opacity: 0, y: 8 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: index * 0.035 }}
-                                        className="flex flex-col gap-4 px-5 py-5 transition hover:bg-slate-50/70 lg:flex-row lg:items-center lg:justify-between"
+                                        className="flex flex-col gap-4 px-4 py-4 transition sm:px-5 sm:py-5 hover:bg-slate-50/70 lg:flex-row lg:items-center lg:justify-between"
                                     >
                                         <div className="flex items-center gap-4 lg:w-48">
                                             <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xs font-bold ${dayHours.isOpen
@@ -664,7 +664,7 @@ const OwnerSchedule = () => {
 
                 {/* Blocked Slots */}
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center">
+                    <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5 sm:py-5 sm:flex-row sm:items-center">
                         <div>
                             <div className="flex items-center gap-2">
                                 <Ban size={19} className="text-rose-500" />
