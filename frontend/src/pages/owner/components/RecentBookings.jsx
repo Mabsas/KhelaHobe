@@ -88,7 +88,7 @@ const RecentBookings = () => {
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {/* Section heading */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
         <div>
           <h3 className="text-lg font-bold text-slate-900">
             Recent Bookings
@@ -223,7 +223,7 @@ const RecentBookings = () => {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-100 px-6 py-3">
+      <div className="border-t border-slate-100 px-4 py-3 sm:px-6">
         <p className="text-xs text-slate-400">
           {loading
             ? "Loading booking activity..."
