@@ -74,7 +74,7 @@ const SummaryCard = ({
   color,
   description,
 }) => (
-  <div className="group relative overflow-hidden rounded-2xl border border-white bg-gradient-to-br from-white via-white to-indigo-50/70 p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-[0_12px_35px_rgba(79,70,229,0.10)]">
+  <div className="group relative overflow-hidden rounded-2xl border border-white bg-gradient-to-br from-white via-white to-indigo-50/70 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-[0_12px_35px_rgba(79,70,229,0.10)]">
     <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-100/50 blur-2xl transition-all duration-300 group-hover:bg-indigo-200/60" />
 
     <div className="relative flex items-start justify-between">
@@ -284,7 +284,7 @@ const OwnerBookings = () => {
         </div>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 min-[420px]:gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Total Bookings"
             value={loading ? "—" : summary.total}
@@ -322,7 +322,7 @@ const OwnerBookings = () => {
         <section className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-[0_8px_35px_rgba(15,23,42,0.05)] backdrop-blur-sm">
 
           {/* Section heading and filters */}
-          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-6 py-7 sm:px-8">
+          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -340,7 +340,7 @@ const OwnerBookings = () => {
             </div>
 
             {/* Filters */}
-            <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_230px_190px]">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-6 lg:grid-cols-[minmax(0,1fr)_230px_190px]">
               <div className="relative">
                 <Search
                   size={18}
@@ -431,7 +431,7 @@ const OwnerBookings = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1150px] text-left">
+              <table className="w-full min-w-[900px] text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
                     {[
@@ -600,7 +600,7 @@ const OwnerBookings = () => {
           )}
 
           {/* Pagination and timezone note */}
-          <div className="px-6 pb-5 sm:px-8">
+          <div className="px-4 pb-5 sm:px-6 lg:px-8">
             {!loading && !error && filteredBookings.length > 0 && (
               <Pagination
                 currentPage={currentPage}
