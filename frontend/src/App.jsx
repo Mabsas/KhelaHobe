@@ -62,8 +62,9 @@ function App() {
       <LogoutTransition />
       <ScrollToTop />
       <Routes>
-        {/* Guest-only public marketplace and authentication routes */}
+        {/* Apply the same page transition to public and authenticated routes. */}
         <Route element={<PageTransition />}>
+          {/* Guest-only public marketplace and authentication routes */}
           <Route element={<GuestRoute />}>
             <Route path="/" element={<Home />} />
             <Route path="/activities" element={<Activities />} />
@@ -73,9 +74,8 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
-        </Route>
 
-        {/* Protected owner routes */}
+          {/* Protected owner routes */}
         <Route element={<ProtectedRoute allowedRoles={["OWNER"]} />}>
           <Route path="/owner" element={<OwnerLayout />}>
             <Route path="dashboard" element={<OwnerDashboard />} />
@@ -160,8 +160,9 @@ function App() {
           </Route>
         </Route>
 
-        {/* 404 */}
-        <Route path="*" element={<NotFound />} />
+          {/* 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </div>
   );
