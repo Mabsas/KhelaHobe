@@ -109,7 +109,7 @@ function Login() {
           {/* Heading */}
           <div className="mb-8 text-center">
             <div className="mx-auto flex items-center justify-center gap-4">
-              <img src={khelahobeEmblem} alt="Khela Hobe emblem" className="h-24 w-24 shrink-0 object-contain drop-shadow-xl" />
+              <img src={khelahobeEmblem} alt="Khela Hobe emblem" className="h-16 w-16 shrink-0 object-contain drop-shadow-xl sm:h-24 sm:w-24" />
               <div className="text-left">
                 <p className="text-2xl font-extrabold tracking-tight text-slate-900">Khela Hobe</p>
                 <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">Play Beyond Limits</p>
@@ -126,7 +126,7 @@ function Login() {
           </div>
 
           {/* Login Card */}
-          <div className="rounded-3xl border border-white/80 bg-white/65 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
+          <div className="rounded-3xl border border-white/80 bg-white/65 p-5 shadow-2xl sm:p-9 shadow-slate-900/10 backdrop-blur-2xl transition duration-300 hover:shadow-blue-900/10 sm:p-9">
 
             {/* Login description */}
             <div className="mb-7 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
