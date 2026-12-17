@@ -11,6 +11,7 @@ import Venues from "./pages/customer/Venues";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
 import PageTransition from "./components/PageTransition";
+import ScrollToTop from "./components/ScrollToTop";
 import LogoutTransition from "./components/LogoutTransition";
 
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
@@ -59,6 +60,7 @@ function App() {
   return (
     <div className="min-w-0">
       <LogoutTransition />
+      <ScrollToTop />
       <Routes>
         {/* Guest-only public marketplace and authentication routes */}
         <Route element={<PageTransition />}>
