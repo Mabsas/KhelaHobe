@@ -113,7 +113,7 @@ function Activities() {
         <div className="absolute -right-28 -top-36 h-[430px] w-[430px] rounded-full bg-blue-600/25 blur-[110px] animate-pulse" />
         <div className="absolute -bottom-48 -left-24 h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[110px]" />
 
-        <div className="relative mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-8 lg:py-24">
+        <div className="relative mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
           <motion.div className="max-w-3xl" initial={reduceMotion ? false : { opacity: 0, y: 26 }} animate={reduceMotion ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-blue-100 shadow-lg backdrop-blur-xl">
               <Sparkles size={15} />
@@ -145,7 +145,7 @@ function Activities() {
       </section>
 
       {/* Activity discovery */}
-      <main className="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-20">
+      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
         <motion.div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" initial={reduceMotion ? false : { opacity: 0, y: 22 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6 }}>
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
@@ -225,7 +225,7 @@ function Activities() {
         </div>
 
         {loading ? (
-          <div className="mt-6 max-h-[60vh] grid grid-cols-1 gap-5 overflow-y-auto overscroll-contain pr-2 pb-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div
                 key={item}
@@ -276,7 +276,7 @@ function Activities() {
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {paginatedActivities.map((activity, index) => (
-              <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
+              <motion.article key={activity.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -8, scale: 1.01 }} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl transition group-hover:bg-blue-100">

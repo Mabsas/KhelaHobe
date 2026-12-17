@@ -152,14 +152,14 @@ function Home() {
       <Navbar />
 
       {/* HERO */}
-      <section className="kh-home-hero relative isolate flex min-h-[680px] items-center overflow-hidden bg-[#06172d] sm:min-h-[740px]">
+      <section className="kh-home-hero relative isolate flex min-h-[620px] items-center overflow-hidden bg-[#06172d] sm:min-h-[680px] lg:min-h-[740px]">
         <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=2200&q=90')" }} />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,12,27,.94)_0%,rgba(4,18,39,.82)_43%,rgba(4,18,39,.42)_100%)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#06172d] via-transparent to-[#06172d]/25" />
         <div className="kh-hero-orb absolute -right-32 top-20 -z-10 h-96 w-96 rounded-full bg-blue-500/25 blur-[110px]" />
         <div className="kh-hero-orb kh-hero-orb-delay absolute -bottom-40 left-1/3 -z-10 h-[28rem] w-[28rem] rounded-full bg-cyan-400/15 blur-[120px]" />
 
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-24 pt-24 sm:px-8 lg:grid-cols-[1.08fr_.92fr] lg:px-10 lg:pb-32 lg:pt-28">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-5 pb-16 pt-16 sm:gap-14 sm:px-8 sm:pb-24 sm:pt-24 lg:grid-cols-[1.08fr_.92fr] lg:px-10 lg:pb-32 lg:pt-28">
           <div className="max-w-3xl">
             <motion.div
               initial={reduceMotion ? false : { opacity: 0, y: 18 }}
@@ -175,7 +175,7 @@ function Home() {
               initial={reduceMotion ? false : { opacity: 0, y: 26 }}
               animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.08 }}
-              className="max-w-3xl text-5xl font-black leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl lg:text-[5.4rem]"
+              className="max-w-3xl text-4xl font-black leading-[1.06] tracking-[-0.045em] text-white sm:text-6xl lg:text-[5.4rem]"
             >
               Your game.
               <br />
@@ -199,12 +199,12 @@ function Home() {
               initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="mt-9 flex flex-wrap items-center gap-3"
+              className="mt-7 flex flex-col items-stretch gap-3 min-[420px]:flex-row min-[420px]:items-center sm:mt-9"
             >
-              <Link to="/venues" className="kh-primary-cta group inline-flex items-center gap-3 rounded-full bg-blue-600 px-7 py-4 text-sm font-bold text-white shadow-xl shadow-blue-950/30 transition duration-300 hover:-translate-y-1 hover:bg-blue-500 hover:shadow-blue-500/30">
+              <Link to="/venues" className="kh-primary-cta group inline-flex items-center justify-center gap-3 rounded-full bg-blue-600 px-5 py-3.5 sm:px-7 sm:py-4 text-sm font-bold text-white shadow-xl shadow-blue-950/30 transition duration-300 hover:-translate-y-1 hover:bg-blue-500 hover:shadow-blue-500/30">
                 Explore venues <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-              <Link to="/register" className="inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 px-7 py-4 text-sm font-bold text-white backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-white/50 hover:bg-white/15">
+              <Link to="/register" className="inline-flex items-center justify-center gap-3 rounded-full border border-white/25 bg-white/10 px-5 py-3.5 sm:px-7 sm:py-4 text-sm font-bold text-white backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-white/50 hover:bg-white/15">
                 Join KhelaHobe <ArrowRight size={17} />
               </Link>
             </motion.div>
@@ -213,7 +213,7 @@ function Home() {
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={reduceMotion ? undefined : { opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.5 }}
-              className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/15 pt-7 text-sm text-slate-300"
+              className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t sm:mt-12 border-white/15 pt-7 text-sm text-slate-300"
             >
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-emerald-300" /> Explore venues</span>
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-emerald-300" /> Check time slots</span>
@@ -229,7 +229,7 @@ function Home() {
             className="relative mx-auto w-full max-w-[490px] lg:mt-10"
           >
             <div className="absolute -inset-8 rounded-[3rem] bg-blue-500/25 blur-3xl" />
-            <div className="kh-glass-panel relative rounded-[2rem] border border-white/25 bg-white/[0.13] p-4 shadow-2xl shadow-black/30 backdrop-blur-2xl sm:p-5">
+            <div className="kh-glass-panel relative rounded-[1.5rem] border border-white/25 bg-white/[0.13] p-3 shadow-2xl sm:rounded-[2rem] sm:p-4 shadow-black/30 backdrop-blur-2xl sm:p-5">
               <div className="overflow-hidden rounded-[1.45rem] border border-white/15 bg-[#071a33]/75 p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -295,7 +295,7 @@ function Home() {
       </section>
 
       {/* INTRODUCTION */}
-      <section id="introduction" className="relative bg-white py-24 sm:py-28">
+      <section id="introduction" className="relative bg-white py-16 sm:py-24 lg:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[.95fr_1.05fr] lg:px-10">
           <Reveal reduceMotion={reduceMotion}>
             <SectionHeading
@@ -350,7 +350,7 @@ function Home() {
       </section>
 
       {/* ACTIVITIES */}
-      <section className="relative overflow-hidden bg-[#f5f8fc] py-24 sm:py-28">
+      <section className="relative overflow-hidden bg-[#f5f8fc] py-16 sm:py-24 lg:py-28">
         <div className="absolute -right-40 top-10 h-96 w-96 rounded-full bg-blue-100/80 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <Reveal reduceMotion={reduceMotion}>
@@ -404,7 +404,7 @@ function Home() {
       </section>
 
       {/* CUSTOMER JOURNEY */}
-      <section className="relative bg-white py-24 sm:py-28">
+      <section className="relative bg-white py-16 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <Reveal reduceMotion={reduceMotion}>
             <SectionHeading

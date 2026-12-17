@@ -438,7 +438,27 @@ const SuperAdminVenues = () => {
               <p className="mt-2 text-sm text-slate-400">Try another status or search term.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <div className="space-y-3 p-4 sm:hidden">
+              {venues.map((venue, index) => (
+                <article key={venue.id} className="kh-data-enter min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-bold text-slate-900">{venue.name}</p><p className="mt-1 text-xs text-slate-400">Venue ID: #{venue.id}</p></div><StatusBadge status={venue.status} /></div>
+                  <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm">
+                    <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Owner</p><p className="font-semibold text-slate-700">{venue.owner_name || "—"}</p><p className="break-all text-xs text-slate-500">{venue.owner_email || "—"}</p></div>
+                    <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Activities</p><p className="break-words text-slate-600">{venue.activity_names || venue.activities?.map((activity) => activity.name).join(", ") || venue.activity_name || "—"}</p></div>
+                    <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Location</p><p className="break-words text-slate-600">{venue.area_name || "—"}, {venue.district_name || "—"}, {venue.division_name || "—"}</p></div>
+                    <p className="text-xs text-slate-500">Submitted: {formatDate(venue.created_at)}</p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {venue.status === "PENDING_APPROVAL" && <><button type="button" onClick={() => startVenueAction(venue, "approve")} className="flex-1 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white">Approve</button><button type="button" onClick={() => startVenueAction(venue, "reject")} className="flex-1 rounded-xl border border-rose-200 px-3 py-2.5 text-xs font-semibold text-rose-600">Reject</button></>}
+                    {venue.status === "APPROVED" && <button type="button" onClick={() => startVenueAction(venue, "suspend")} className="flex-1 rounded-xl border border-rose-200 px-3 py-2.5 text-xs font-semibold text-rose-600">Suspend</button>}
+                    {venue.status === "SUSPENDED" && <button type="button" onClick={() => startVenueAction(venue, "reactivate")} className="flex-1 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white">Reactivate</button>}
+                    <button type="button" onClick={() => openVenueDetails(venue.id)} className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700">Details</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[1050px] text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
@@ -534,6 +554,7 @@ const SuperAdminVenues = () => {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">

@@ -127,14 +127,14 @@ const OverviewStats = () => {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 min-[420px]:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statConfig.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40"
+              className="group rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition-all sm:p-5 duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40"
             >
               <div className="flex items-start justify-between">
                 <div
@@ -153,7 +153,7 @@ const OverviewStats = () => {
                 />
               </div>
 
-              <div className="mt-5">
+              <div className="mt-4 sm:mt-5">
                 <p className="text-sm font-medium text-slate-500">
                   {stat.label}
                 </p>

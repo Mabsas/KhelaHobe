@@ -109,11 +109,11 @@ const CustomerSettings = () => {
 
     if (loading) {
         return (
-            <div className="mx-auto max-w-5xl space-y-7 px-6 py-8 lg:px-8" role="status" aria-label="Loading account settings">
+            <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:space-y-7 sm:px-6 sm:py-8 lg:px-8" role="status" aria-label="Loading account settings">
                 <div><Skeleton className="h-7 w-48" /><Skeleton className="mt-2 h-4 w-72 max-w-full" /></div>
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="border-b border-slate-100 px-6 py-5"><Skeleton className="h-6 w-52" /><Skeleton className="mt-2 h-3 w-64 max-w-full" /></div>
-                    <div className="space-y-6 p-6">
+                    <div className="border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5"><Skeleton className="h-6 w-52" /><Skeleton className="mt-2 h-3 w-64 max-w-full" /></div>
+                    <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
                         {[1, 2, 3].map((item) => <div key={item}><Skeleton className="mb-2 h-4 w-28" /><Skeleton className="h-12 w-full rounded-xl" /></div>)}
                         <div className="flex justify-end border-t border-slate-100 pt-5"><Skeleton className="h-11 w-36 rounded-xl" /></div>
                     </div>
@@ -123,7 +123,7 @@ const CustomerSettings = () => {
     }
 
     return (
-        <div className="mx-auto max-w-5xl space-y-7 px-6 py-8 lg:px-8">
+        <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
 
             <div>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -137,7 +137,7 @@ const CustomerSettings = () => {
 
             <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                <div className="border-b border-slate-100 px-6 py-5">
+                <div className="border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                     <div className="flex items-center gap-3">
 
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -157,7 +157,7 @@ const CustomerSettings = () => {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6 p-6">
+                <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:space-y-6 sm:p-6">
 
                     <div>
                         <label

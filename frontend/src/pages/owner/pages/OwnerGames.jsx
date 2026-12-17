@@ -199,7 +199,7 @@ const OwnerGames = () => {
   }, [search, pageSize]);
 
   return (
-    <div className="min-h-full bg-slate-50 px-6 py-8 lg:px-9">
+    <div className="min-h-full min-w-0 bg-slate-50 px-4 py-5 sm:px-6 sm:py-8 lg:px-9">
       <div className="mx-auto max-w-7xl">
         {/* Page heading */}
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
@@ -440,7 +440,7 @@ const OwnerGames = () => {
               exit={{ opacity: 0, y: 15, scale: 0.98 }}
               className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">
                     {editingGame ? "Edit Game" : "Add New Game"}
@@ -460,7 +460,7 @@ const OwnerGames = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5 p-6">
+              <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
                     Game Name <span className="text-rose-500">*</span>
@@ -540,7 +540,7 @@ const OwnerGames = () => {
               initial={{ opacity: 0, y: 15, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 15, scale: 0.98 }}
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+              className="my-auto w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                 <Trash2 size={22} />

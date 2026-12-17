@@ -74,7 +74,7 @@ const SummaryCard = ({
   color,
   description,
 }) => (
-  <div className="group relative overflow-hidden rounded-2xl border border-white bg-gradient-to-br from-white via-white to-indigo-50/70 p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-[0_12px_35px_rgba(79,70,229,0.10)]">
+  <div className="group relative overflow-hidden rounded-2xl border border-white bg-gradient-to-br from-white via-white to-indigo-50/70 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-[0_12px_35px_rgba(79,70,229,0.10)]">
     <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-100/50 blur-2xl transition-all duration-300 group-hover:bg-indigo-200/60" />
 
     <div className="relative flex items-start justify-between">
@@ -284,7 +284,7 @@ const OwnerBookings = () => {
         </div>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 min-[420px]:gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Total Bookings"
             value={loading ? "—" : summary.total}
@@ -322,7 +322,7 @@ const OwnerBookings = () => {
         <section className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-[0_8px_35px_rgba(15,23,42,0.05)] backdrop-blur-sm">
 
           {/* Section heading and filters */}
-          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-6 py-7 sm:px-8">
+          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -340,7 +340,7 @@ const OwnerBookings = () => {
             </div>
 
             {/* Filters */}
-            <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_230px_190px]">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-6 lg:grid-cols-[minmax(0,1fr)_230px_190px]">
               <div className="relative">
                 <Search
                   size={18}
@@ -430,8 +430,83 @@ const OwnerBookings = () => {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1150px] text-left">
+            <>
+              {/* Mobile booking cards */}
+              <div className="space-y-3 p-4 sm:hidden">
+                {paginatedBookings.map((booking) => {
+                  const canVerify =
+                    booking.status === "PENDING" &&
+                    booking.paymentStatus === "PENDING";
+                  const busy = actionId === booking.id;
+
+                  return (
+                    <article key={booking.id} className="kh-data-enter min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900">#KH-{booking.id}</p>
+                          <p className="mt-1 break-words text-sm font-semibold text-slate-700">{booking.customerName || "Unknown Customer"}</p>
+                          <p className="mt-0.5 text-xs text-slate-400">Customer #{booking.customerId}</p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${statusStyles[booking.status] || "bg-slate-100 text-slate-600 ring-slate-200"}`}>
+                          {booking.status}
+                        </span>
+                      </div>
+
+                      <div className="my-3 border-t border-slate-100" />
+
+                      <div className="space-y-2.5 text-sm">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <ClipboardList size={15} className="mt-0.5 shrink-0 text-indigo-500" />
+                          <div className="min-w-0">
+                            <p className="break-words font-semibold text-slate-800">{booking.resourceName}</p>
+                            <p className="mt-0.5 flex min-w-0 items-start gap-1.5 break-words text-xs text-slate-500"><MapPin size={13} className="mt-0.5 shrink-0" />{booking.venueName}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2 text-slate-600">
+                          <CalendarDays size={15} className="mt-0.5 shrink-0 text-indigo-500" />
+                          <div>
+                            <p className="font-medium">{formatDate(booking.startTime)}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">{formatTime(booking.startTime)} – {formatTime(booking.endTime)}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 rounded-xl bg-slate-50 p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-xs text-slate-500">Total amount</span>
+                          <span className="text-sm font-bold text-slate-900">{formatAmount(booking.totalPrice)}</span>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between gap-3">
+                          <span className="text-xs text-slate-500">Advance payment</span>
+                          <span className="text-xs font-semibold text-slate-700">{formatAmount(booking.advanceAmount)}</span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-xs text-slate-500"><CreditCard size={13} />{booking.paymentMethod || "No payment method"}</span>
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${paymentStyles[booking.paymentStatus] || "bg-slate-100 text-slate-600 ring-slate-200"}`}>{booking.paymentStatus || "UNKNOWN"}</span>
+                        </div>
+                        {booking.transactionId && <p className="mt-2 break-all text-[11px] text-slate-400">Transaction: {booking.transactionId}</p>}
+                      </div>
+
+                      {canVerify ? (
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          <button onClick={() => handlePaymentAction(booking, "verify")} disabled={busy} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+                            <CheckCircle2 size={15} />{busy ? "Processing..." : "Verify"}
+                          </button>
+                          <button onClick={() => handlePaymentAction(booking, "reject")} disabled={busy} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-2.5 text-xs font-bold text-rose-600 disabled:opacity-50">
+                            <XCircle size={15} />Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-center text-xs text-slate-400">No action required</p>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Desktop/tablet table */}
+              <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[900px] text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
                     {[
@@ -596,11 +671,12 @@ const OwnerBookings = () => {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
 
           {/* Pagination and timezone note */}
-          <div className="px-6 pb-5 sm:px-8">
+          <div className="px-4 pb-5 sm:px-6 lg:px-8">
             {!loading && !error && filteredBookings.length > 0 && (
               <Pagination
                 currentPage={currentPage}

@@ -170,8 +170,8 @@ const SuperAdminDashboard = () => {
   const firstName = user?.name?.trim()?.split(/\\s+/)[0] || "Administrator";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
-      <section className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <main className="min-h-screen min-w-0 bg-slate-50 px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
+      <section className="mb-6 flex min-w-0 flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
         <div>
           <p className="text-[11px] font-bold tracking-[0.16em] text-indigo-600">
             SUPER ADMIN OVERVIEW
@@ -219,7 +219,7 @@ const SuperAdminDashboard = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {statCards.map((card) => {
             const Icon = card.icon;
             const value = dashboard?.[card.section]?.[card.value];
@@ -227,7 +227,7 @@ const SuperAdminDashboard = () => {
             return (
               <article
                 key={card.label}
-                className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40"
+                className="group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40"
               >
                 <div className="flex items-start justify-between">
                   <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.iconStyle}`}>
@@ -239,7 +239,7 @@ const SuperAdminDashboard = () => {
                   />
                 </div>
                 <div className="mt-5">
-                  <p className="text-sm font-medium text-slate-500">{card.label}</p>
+                  <p className="text-xs font-medium leading-4 text-slate-500 sm:text-sm">{card.label}</p>
                   <h3 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
                     {loading ? (
                       <Skeleton className="h-8 w-20" />
@@ -255,7 +255,7 @@ const SuperAdminDashboard = () => {
         </div>
       </section>
 
-      <section className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <section className="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:mt-8 sm:gap-5 xl:grid-cols-2">
         <DashboardPanel
           title="User Overview"
           description="Account roles and current account status."
@@ -297,7 +297,7 @@ const SuperAdminDashboard = () => {
         </DashboardPanel>
       </section>
 
-      <section className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <section className="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:mt-8 sm:gap-5 xl:grid-cols-2">
         <DashboardPanel
           title="Recent Registrations"
           description="The five most recently registered accounts."

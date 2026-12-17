@@ -213,7 +213,7 @@ const OwnerAreaRequests = () => {
         {/* Request history */}
         <section className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-[0_8px_35px_rgba(15,23,42,0.05)] backdrop-blur-sm">
           {/* Header */}
-          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-6 py-7 sm:px-8">
+          <div className="border-b border-slate-100 bg-gradient-to-r from-white via-white to-indigo-50/40 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -278,7 +278,7 @@ const OwnerAreaRequests = () => {
 
           {/* Loading state */}
           {loading && (
-            <div className="space-y-5 p-6 sm:p-8">
+            <div className="space-y-4 p-4 sm:space-y-5 sm:p-8">
               {[1, 2, 3].map((item) => (
                 <div
                   key={item}
@@ -346,7 +346,7 @@ const OwnerAreaRequests = () => {
                 return (
                   <article
                     key={request.id}
-                    className="kh-data-enter px-6 py-7 transition duration-200 hover:bg-indigo-50/20 sm:px-8" style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
+                    className="kh-data-enter px-4 py-5 transition duration-200 hover:bg-indigo-50/20 sm:px-6 sm:py-7 lg:px-8" style={{ animationDelay: `${Math.min(index * 35, 210)}ms` }}
                   >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="min-w-0">

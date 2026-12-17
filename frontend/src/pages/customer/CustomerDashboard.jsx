@@ -137,7 +137,7 @@ const CustomerDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-8 lg:px-10">
+    <div className="min-h-screen min-w-0 bg-slate-50 px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
 
       {/* Welcome section */}
       <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
@@ -185,14 +185,14 @@ const CustomerDashboard = () => {
       )}
 
       {/* Statistics */}
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
         {statistics.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition sm:p-5 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-slate-500">
@@ -219,7 +219,7 @@ const CustomerDashboard = () => {
       </section>
 
       {/* Upcoming bookings */}
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
