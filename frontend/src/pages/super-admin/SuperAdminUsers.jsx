@@ -407,7 +407,26 @@ const SuperAdminUsers = () => {
               <p className="mt-2 text-sm text-slate-400">Try changing your search or filters.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="space-y-3 p-4 sm:hidden">
+              {users.map((user, index) => (
+                <article key={user.id} className="kh-data-enter min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600">{(user.name || "U").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</div>
+                      <div className="min-w-0"><p className="break-words text-sm font-bold text-slate-900">{user.name}</p><p className="mt-1 break-all text-xs text-slate-500">{user.email}</p></div>
+                    </div>
+                    <span className="shrink-0"><Badge value={user.status} styles={statusStyles} /></span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                    <Badge value={user.role} styles={roleStyles} />
+                    <span>User ID: #{user.id}</span>
+                    <span>{formatDate(user.created_at)}</span>
+                  </div>
+                  <button type="button" onClick={() => openUserDetails(user.id)} className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700">View details</button>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[900px] text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
