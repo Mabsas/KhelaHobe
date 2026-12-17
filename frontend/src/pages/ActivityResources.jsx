@@ -107,7 +107,7 @@ function ActivityResources() {
 
       <section className="relative isolate overflow-hidden bg-[#071426] text-white">
         <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_80%_15%,rgba(37,99,235,0.38),transparent_38%),radial-gradient(circle_at_10%_90%,rgba(6,182,212,0.18),transparent_35%)]" />
-        <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <Link
             to="/activities"
             className="inline-flex items-center gap-2 text-sm font-semibold text-blue-100 transition hover:text-white"
@@ -158,7 +158,7 @@ function ActivityResources() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-600">
@@ -185,7 +185,7 @@ function ActivityResources() {
         </div>
 
         {loading ? (
-          <div className="mt-8 max-h-[60vh] grid grid-cols-1 gap-6 overflow-y-auto overscroll-contain pr-2 pb-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div key={item} className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="h-52 bg-slate-200" />
@@ -247,7 +247,7 @@ function ActivityResources() {
                   transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.2) }}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/10"
                 >
-                  <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#071426] to-blue-800">
+                  <div className="relative h-44 overflow-hidden bg-gradient-to-br sm:h-52 from-[#071426] to-blue-800">
                     {coverImage ? (
                       <img
                         src={coverImage}
@@ -265,7 +265,7 @@ function ActivityResources() {
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
                     <h3 className="text-xl font-bold text-slate-950">{resource.name}</h3>
                     {resource.description && (
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
