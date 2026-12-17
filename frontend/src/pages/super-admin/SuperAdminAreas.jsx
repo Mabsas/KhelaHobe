@@ -310,7 +310,16 @@ const SuperAdminAreas = () => {
 
           {error && <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:mx-8"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</div>}
 
-          <div className="overflow-x-auto">
+          <div className="space-y-3 p-4 sm:hidden">
+              {areas.map((area, index) => (
+                <article key={area.id} className="kh-data-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-bold text-slate-900">{area.name}</p><p className="mt-1 text-xs text-slate-400">Area ID: #{area.id}</p></div><span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-600">Area</span></div>
+                  <div className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm"><p className="text-slate-700"><span className="text-xs text-slate-400">District: </span>{area.district_name}</p><p className="text-slate-700"><span className="text-xs text-slate-400">Division: </span>{area.division_name}</p><p className="text-xs text-slate-500">Created: {area.created_at ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date(area.created_at)) : "—"}</p></div>
+                  <button type="button" onClick={() => openEditor(area)} className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700">Edit area</button>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[850px] text-left">
               <thead className="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
