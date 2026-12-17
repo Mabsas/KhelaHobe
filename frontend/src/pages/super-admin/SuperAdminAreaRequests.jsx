@@ -263,6 +263,8 @@ const SuperAdminAreaRequests = () => {
 
           {error && <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:mx-8"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</div>}
           <div className="space-y-3 p-4 sm:hidden">
+              {loading && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"><RefreshCw size={20} className="mx-auto mb-2 animate-spin text-indigo-500" />Loading area requests...</div>}
+              {!loading && requests.length === 0 && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">No area requests found. Try another status or adjust your filters.</div>}
               {requests.map((request, index) => { const config = statusConfig[request.status] || statusConfig.PENDING; const StatusIcon = config.icon; return (
                 <article key={request.id} className="kh-data-enter min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
                   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-bold text-slate-900">{request.requested_name}</p><p className="mt-1 text-xs text-slate-400">Request #KH-{request.id}</p>{request.approved_name && <p className="mt-1 text-xs text-emerald-700">Approved as: {request.approved_name}</p>}</div><span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-semibold ring-1 ring-inset ${config.badge}`}><StatusIcon size={12} />{config.label}</span></div>
