@@ -347,6 +347,7 @@ const SuperAdminActivities = () => {
           ) : activities.length === 0 ? (
             <div className="px-6 py-24 text-center"><Filter size={42} className="mx-auto text-slate-300" /><p className="mt-4 text-lg font-semibold text-slate-700">No activities found</p><p className="mt-2 text-sm text-slate-400">Try changing your search or category filter.</p></div>
           ) : (
+            <>
             <div className="space-y-3 p-4 sm:hidden">
               {activities.map((activity, index) => (
                 <article key={activity.id} className="kh-data-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}>
@@ -390,6 +391,7 @@ const SuperAdminActivities = () => {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
