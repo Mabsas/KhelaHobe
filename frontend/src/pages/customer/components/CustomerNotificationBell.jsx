@@ -77,7 +77,7 @@ const CustomerNotificationBell = () => {
       {isOpen && (
         <>
           <button type="button" aria-label="Close notifications" onClick={() => setIsOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-          <section className="absolute right-0 z-50 mt-3 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <section className="fixed left-3 right-3 top-[88px] z-50 mx-auto w-auto max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-[380px] sm:max-w-[calc(100vw-24px)]">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div><h3 className="text-sm font-bold text-slate-800">Notifications</h3><p className="mt-0.5 text-xs text-slate-500">{visibleUnread ? `${visibleUnread} unread notifications` : "You are all caught up"}</p></div>
               <div className="flex items-center gap-1">
