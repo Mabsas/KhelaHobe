@@ -195,7 +195,7 @@ function Venues({ portalMode = false }) {
           <div className="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-blue-500/25 blur-[110px]" />
           <div className="absolute -bottom-44 left-1/3 -z-10 h-96 w-96 rounded-full bg-cyan-400/15 blur-[110px]" />
         </>}
-        <div className={`w-full px-6 lg:px-10 ${portalMode ? "py-8" : "mx-auto max-w-7xl py-12 lg:px-8"
+        <div className={`w-full px-4 sm:px-6 lg:px-10 ${portalMode ? "py-8" : "mx-auto max-w-7xl py-12 lg:px-8"
           }`}>
           <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 12 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className={"flex flex-wrap items-center gap-2 text-sm " + (portalMode ? "text-slate-400" : "text-blue-100/70")}>
             <Link
@@ -208,12 +208,12 @@ function Venues({ portalMode = false }) {
             <span className={portalMode ? "font-semibold text-slate-700" : "font-semibold text-white"}>Explore venues</span>
           </motion.div>
 
-          <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 24 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }} className="mt-7 max-w-2xl">
+          <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 24 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }} className="mt-5 max-w-2xl sm:mt-7">
             <p className={"text-sm font-bold uppercase tracking-widest " + (portalMode ? "text-blue-600" : "text-blue-200")}>
               Discover your next game
             </p>
 
-            <h1 className={"mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl " + (portalMode ? "text-slate-950" : "text-white")}>
+            <h1 className={"mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl " + (portalMode ? "text-slate-950" : "text-white")}>
               Find your perfect
               <span className={portalMode ? "text-blue-600" : "block bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent"}> playing space.</span>
             </h1>
@@ -224,7 +224,7 @@ function Venues({ portalMode = false }) {
             </p>
           </motion.div>
 
-          <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 18 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="mt-8 flex flex-wrap gap-8">
+          <motion.div initial={reduceMotion || portalMode ? false : { opacity: 0, y: 18 }} animate={reduceMotion || portalMode ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="mt-6 flex flex-wrap gap-x-7 gap-y-4 sm:mt-8 sm:gap-8">
             <div>
               <p className={"text-2xl font-extrabold " + (portalMode ? "text-slate-900" : "text-white")}>
                 {loading ? "..." : venues.length}
@@ -246,7 +246,7 @@ function Venues({ portalMode = false }) {
       {!portalMode && (
         <section className="relative overflow-hidden bg-[#f5f8fc] py-16 sm:py-20">
           <div className="pointer-events-none absolute -right-28 top-0 h-80 w-80 rounded-full bg-blue-200/40 blur-[100px]" />
-          <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-600">One platform, two journeys</p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">From finding a venue to hosting the game.</h2>
@@ -309,9 +309,9 @@ function Venues({ portalMode = false }) {
       )}
 
       {/* Search and filters */}
-      <section className={`w-full px-6 pt-8 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
+      <section className={`w-full px-4 pt-6 sm:px-6 sm:pt-8 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
         }`}>
-        <motion.form onSubmit={handleSearch} initial={reduceMotion ? false : { opacity: 0, y: 22 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.6 }} className={"rounded-3xl border p-5 shadow-xl sm:p-7 " + (portalMode ? "border-slate-200 bg-white shadow-slate-200/50" : "border-white/70 bg-white/85 shadow-blue-950/10 backdrop-blur-2xl")}>
+        <motion.form onSubmit={handleSearch} initial={reduceMotion ? false : { opacity: 0, y: 22 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.6 }} className={"rounded-3xl border p-4 shadow-xl sm:p-7 " + (portalMode ? "border-slate-200 bg-white shadow-slate-200/50" : "border-white/70 bg-white/85 shadow-blue-950/10 backdrop-blur-2xl")}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
@@ -405,7 +405,7 @@ function Venues({ portalMode = false }) {
       </section>
 
       {/* Venue listing */}
-      <section className={`w-full px-6 py-10 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
+      <section className={`w-full px-4 py-8 sm:px-6 sm:py-10 lg:px-10 ${portalMode ? "" : "mx-auto max-w-7xl lg:px-8"
         }`}>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -479,11 +479,11 @@ function Venues({ portalMode = false }) {
             </button>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {paginatedVenues.map((venue, index) => (
               <motion.article key={venue.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: Math.min(index * 0.06, 0.24) }} whileHover={reduceMotion ? undefined : { y: -7 }} className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-2xl hover:shadow-blue-900/10"
               >
-                <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#071426] via-blue-800 to-blue-500">
+                <div className="relative h-44 overflow-hidden bg-gradient-to-br sm:h-56 from-[#071426] via-blue-800 to-blue-500">
                   {venue.primary_image ? (
                     <img
                       src={venue.primary_image}
