@@ -262,7 +262,8 @@ const SuperAdminAreaRequests = () => {
           </div>
 
           {error && <div className="mx-6 mt-5 flex items-start gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:mx-8"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</div>}
-          <div className="space-y-3 p-4 sm:hidden">
+          <>
+            <div className="space-y-3 p-4 sm:hidden">
               {loading && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"><RefreshCw size={20} className="mx-auto mb-2 animate-spin text-indigo-500" />Loading area requests...</div>}
               {!loading && requests.length === 0 && <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">No area requests found. Try another status or adjust your filters.</div>}
               {requests.map((request, index) => { const config = statusConfig[request.status] || statusConfig.PENDING; const StatusIcon = config.icon; return (
@@ -304,6 +305,7 @@ const SuperAdminAreaRequests = () => {
               </tbody>
             </table>
           </div>
+            </>
           <div className="flex flex-col gap-4 border-t border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div className="flex items-center gap-2 text-xs text-slate-500">Rows per page
               <select value={pagination.limit} onChange={(e) => fetchRequests(1, status, search, divisionId, districtId, Number(e.target.value), sortBy, sortOrder)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 outline-none"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select>
