@@ -19,8 +19,8 @@ function BookingForm({
     };
 
     return (
-        <div className="rounded-2xl border border-white bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
+        <div className="rounded-2xl border border-white bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                     <CreditCard size={20} />
                 </div>
@@ -40,7 +40,7 @@ function BookingForm({
                     Amount to pay
                 </p>
 
-                <p className="mt-1 text-2xl font-extrabold text-slate-950">
+                <p className="mt-1 text-xl font-extrabold text-slate-950 sm:text-2xl">
                     {formatPrice(advanceAmount)}
                 </p>
 
