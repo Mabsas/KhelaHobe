@@ -57,7 +57,7 @@ function VenueCard({ venue, index, onEdit, onDelete, deleting }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
       whileHover={{ y: -6 }}
-      className="group relative rounded-2xl p-[1.5px] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-indigo-100/70"
+      className="group relative w-full min-w-0 rounded-2xl p-[1.5px] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-indigo-100/70"
       style={{
         backgroundImage:
           "linear-gradient(120deg, #60a5fa, #818cf8, #c084fc, #38bdf8, #60a5fa)",
@@ -65,11 +65,11 @@ function VenueCard({ venue, index, onEdit, onDelete, deleting }) {
         animation: "venue-gradient 7s ease infinite",
       }}
     >
-      <div className="relative h-full overflow-hidden rounded-[15px] bg-white">
+      <div className="relative h-full min-w-0 overflow-hidden rounded-[15px] bg-white">
         {/* Soft gradient glow */}
         <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-indigo-100/60 blur-3xl transition-all duration-500 group-hover:bg-violet-200/70" />
 
-        <div className="relative p-5 sm:p-6">
+        <div className="relative min-w-0 p-4 sm:p-6">
           <div className="mb-5 flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-200">
@@ -129,7 +129,7 @@ function VenueCard({ venue, index, onEdit, onDelete, deleting }) {
             </p>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div className="mt-5 flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
