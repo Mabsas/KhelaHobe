@@ -48,7 +48,7 @@ const VenueOverview = () => {
     return (
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             {/* Section Header */}
-            <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5">
+            <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
                 <div>
                     <h3 className="text-lg font-semibold tracking-tight text-slate-900">
                         My Venues
@@ -68,7 +68,7 @@ const VenueOverview = () => {
             </div>
 
             {/* Venue List */}
-            <div className="space-y-4 p-6">
+            <div className="space-y-4 p-4 sm:p-6">
                 {loading ? (
                     <div className="space-y-4" aria-label="Loading venues">
                         {[1, 2, 3].map((item) => <div key={item} className="rounded-xl border border-slate-100 p-5"><Skeleton className="h-5 w-1/3" /><Skeleton className="mt-3 h-3 w-2/3" /><Skeleton className="mt-3 h-3 w-1/2" /></div>)}
@@ -94,7 +94,7 @@ const VenueOverview = () => {
                     venues.map((venue) => (
                         <div
                             key={venue.id}
-                            className="rounded-xl border border-slate-200 p-5 transition hover:border-indigo-200 hover:shadow-sm"
+                            className="rounded-xl border border-slate-200 p-4 transition sm:p-5 hover:border-indigo-200 hover:shadow-sm"
                         >
                             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                                 <div className="min-w-0">
