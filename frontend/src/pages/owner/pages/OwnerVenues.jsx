@@ -382,7 +382,7 @@ function CreateVenueModal({ onClose, onCreated }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/50 p-3 py-4 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !submitting) onClose();
       }}
@@ -390,7 +390,7 @@ function CreateVenueModal({ onClose, onCreated }) {
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
           <div>
@@ -666,7 +666,7 @@ export default function OwnerVenues() {
   }, [currentPage, totalPages]);
 
   return (
-    <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-full min-w-0 px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Page heading */}
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
@@ -705,7 +705,7 @@ export default function OwnerVenues() {
 
       {/* Loading */}
       {loading && (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
@@ -766,7 +766,7 @@ export default function OwnerVenues() {
 
       {/* Venue cards */}
       {!loading && !error && venues.length > 0 && (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           {paginatedVenues.map((venue, index) => (
             <VenueCard
               key={venue.id}
