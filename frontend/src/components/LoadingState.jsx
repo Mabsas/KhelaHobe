@@ -33,12 +33,12 @@ export function SessionLoadingScreen({ message = "Preparing your experience..." 
 
 export function DashboardCardSkeleton({ count = 4 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div key={index} className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-5">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-10 w-10 rounded-xl" />
+            <Skeleton className="h-4 w-20 sm:w-28" />
+            <Skeleton className="h-9 w-9 rounded-xl sm:h-10 sm:w-10" />
           </div>
           <Skeleton className="mt-6 h-8 w-20" />
           <Skeleton className="mt-3 h-3 w-32" />
