@@ -20,7 +20,7 @@ const Field = ({ label, icon: Icon, className = "", ...props }) => (
 );
 const Section = ({ icon: Icon, title, description, children }) => (
   <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
+    <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Icon size={20} /></div>
       <div><h3 className="font-semibold text-slate-900">{title}</h3><p className="mt-0.5 text-xs text-slate-500">{description}</p></div>
     </div>
@@ -105,7 +105,7 @@ const SuperAdminSettings = () => {
       <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Administrator</p><h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Account Settings</h1><p className="mt-1 text-sm text-slate-500">Manage your administrator profile and account security.</p></div>
 
       <Section icon={UserRound} title="Personal Information" description="Update the name displayed across your administrator account.">
-        <form onSubmit={handleProfile} className="space-y-5 p-6">
+        <form onSubmit={handleProfile} className="space-y-5 p-4 sm:p-6">
           <Field label="Full name" icon={UserRound} value={profile.name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} required maxLength={100} placeholder="Enter your full name" />
           <Notice notice={notice.profile} />
           <div className="flex justify-end border-t border-slate-100 pt-5">{submitButton(saving.profile, "Save Changes")}</div>
@@ -113,7 +113,7 @@ const SuperAdminSettings = () => {
       </Section>
 
       <Section icon={Mail} title="Email Address" description="Change the email address used to sign in to KhelaHobe.">
-        <form onSubmit={handleEmail} className="space-y-5 p-6">
+        <form onSubmit={handleEmail} className="space-y-5 p-4 sm:p-6">
           <Field label="Current email" icon={Mail} type="email" value={profile.email} readOnly className="bg-slate-50 text-slate-500" />
           <Field label="New email address" icon={Mail} type="email" value={emailForm.newEmail} onChange={(e) => setEmailForm((p) => ({ ...p, newEmail: e.target.value }))} required placeholder="Enter your new email address" />
           <div className="relative">
@@ -127,7 +127,7 @@ const SuperAdminSettings = () => {
       </Section>
 
       <Section icon={ShieldCheck} title="Password & Security" description="Keep your administrator account protected with a strong password.">
-        <form onSubmit={handlePassword} className="space-y-5 p-6">
+        <form onSubmit={handlePassword} className="space-y-5 p-4 sm:p-6">
           {[
             ["currentPassword", "Current password", "current"],
             ["newPassword", "New password", "next"],
